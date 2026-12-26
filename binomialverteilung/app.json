@@ -1,0 +1,11 @@
+{
+  "titel": "Binomialverteilung",
+  "kurz": "Beobachten, wie n und p Lage, Breite und Form der Verteilung bestimmen.",
+  "autor": ["J. Baldauf"],
+  "stufen": [12, 13],
+  "thema": "Stochastik",
+  "schlagwoerter": ["Wahrscheinlichkeit", "Bernoulli-Kette", "Histogramm", "Erwartungswert", "Standardabweichung", "Trefferwahrscheinlichkeit", "Sigma-Regeln"],
+  "bild": "vorschau.png",
+  "lizenz": "CC BY-SA 4.0",
+  "stand": "2026-12-22"
+}

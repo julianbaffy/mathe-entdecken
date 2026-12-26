@@ -1,0 +1,103 @@
+.applet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 368px;
+  height: 100vh; height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.buehne { display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; min-height: 0; }
+
+/* Ungleichungskette: Anzeige und Schalter zugleich */
+.kette { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--linie); }
+.kleiner { font-size: 1.75rem; color: var(--tinte-2); padding: 0 4px; }
+.wert {
+  display: grid; gap: 2px; justify-items: center; min-height: 72px; align-content: center;
+  padding: 6px 4px; border: 0; border-radius: var(--radius); background: transparent;
+  color: var(--ton); font: inherit; cursor: pointer; touch-action: manipulation;
+  transition: transform 140ms var(--ease-out), background-color 140ms ease;
+}
+.wert:active { transform: scale(0.98); background: var(--flaeche); }
+.unten { --ton: var(--blau); } .oben { --ton: var(--orange); } .mitte { --ton: var(--tinte); }
+.name { display: inline-flex; align-items: center; gap: 8px; font-weight: 550; }
+.name svg { width: 20px; height: 20px; fill: none; stroke: var(--ton); stroke-width: 1.8; }
+.name path { stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+.wert[aria-pressed="true"] rect { fill: var(--ton); }
+.wert[aria-pressed="true"] path { opacity: 1; }
+.wert[aria-pressed="false"] { --ton: var(--tinte-2); }
+.zahl { font-size: 1.5rem; line-height: 1.3; font-weight: 550; white-space: nowrap; }
+.zahl math { font-size: 1em; }
+
+.zeichnung { position: relative; min-height: 0; overflow: hidden; }
+.zeichnung canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.zeichnung canvas:active { cursor: grabbing; }
+.funktionsname { position: absolute; left: 16px; top: 12px; font-size: 1.375rem; pointer-events: none; padding: 2px 8px; border-radius: 6px; background: rgb(255 255 255 / 0.88); }
+.ansicht { position: absolute; right: 12px; top: 12px; }
+.hinweis { position: absolute; left: 50%; bottom: 72px; transform: translateX(-50%); width: min(88%, 420px); padding: 14px 18px; border: 1px solid var(--linie); border-radius: var(--radius); background: #fff; text-align: center; pointer-events: none; }
+
+/* Griffe für die Grenzen: a hängt links, b rechts an seiner Linie, damit sie sich nie verdecken */
+.grenze {
+  position: absolute; left: 0; bottom: 8px; height: 44px; min-width: 76px; padding: 0 12px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--tinte); color: #fff; font-weight: 550; white-space: nowrap;
+  touch-action: none; cursor: ew-resize; will-change: transform;
+}
+.grenze::before { content: ""; position: absolute; inset: -14px -10px; }
+.grenze.a { border-radius: var(--radius) 0 0 var(--radius); }
+.grenze.b { border-radius: 0 var(--radius) var(--radius) 0; }
+.grenze.a::before { right: 0; } .grenze.b::before { left: 0; }
+.grenze.zieht { background: #3a4659; }
+
+.bedienung { display: flex; flex-direction: column; gap: 18px; min-height: 0; overflow-y: auto; padding: 16px; background: var(--flaeche); border-left: 1px solid var(--linie); }
+.block { display: flex; flex-direction: column; gap: 10px; }
+.funktion { position: relative; }
+.eingabe { display: flex; align-items: center; gap: 6px; height: 50px; padding: 0 12px; background: #fff; border: 1px solid #8f9bab; border-radius: var(--radius); }
+.eingabe:focus-within { border-color: var(--blau); box-shadow: inset 0 0 0 1px var(--blau); }
+.eingabe math { flex: none; }
+.eingabe input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; padding: 0; background: transparent; color: inherit; font: 500 1.125rem var(--schrift); caret-color: var(--blau); -webkit-user-select: text; user-select: text; }
+.fehler { color: var(--fehler); font-size: 0.9375rem; }
+.beispiele { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.beispiele .knopf { padding: 0 4px; min-height: 52px; }
+.beispiele .knopf math { font-size: 1em; }
+.tastatur { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.tastatur .knopf { min-width: 0; padding: 0; font-size: 1.0625rem; }
+.tastatur .fertig { grid-column: span 2; }
+.tastatur .zeichen { background: #e4e8ee; }
+
+.streifen { flex: 1; min-height: 0; }
+.anzahl { display: flex; align-items: center; justify-content: space-between; }
+.breite { color: var(--tinte-2); font-size: 0.9375rem; }
+.zaehler { display: flex; align-items: center; }
+.zaehler output { min-width: 116px; text-align: center; font-size: 1.25rem; font-weight: 600; }
+.verlauf { flex: 1 1 180px; min-height: 150px; max-height: 300px; display: flex; flex-direction: column; }
+.verlauf canvas { flex: 1; width: 100%; height: 0; min-height: 0; display: block; }
+.verlauf .regler { flex: none; }
+.abstand { text-align: center; }
+.aktionen { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.aktionen .knopf { padding: 0 8px; }
+
+/* Hochformat: Zeichnung oben, Bedienung in zwei Spalten darunter */
+@media (max-width: 960px) {
+  .applet { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+  .bedienung { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; row-gap: 12px; align-items: start; border-left: 0; border-top: 1px solid var(--linie); }
+  h1 { grid-column: 1 / -1; }
+  .verlauf { flex: none; height: 180px; }
+}
+@media (max-width: 640px) {
+  .applet { height: auto; grid-template-rows: auto auto; }
+  .buehne { grid-template-rows: auto 52vh; }
+  .bedienung { grid-template-columns: minmax(0, 1fr); overflow: visible; }
+  .kette { padding: 6px 4px; }
+  .name { font-size: 0.8125rem; gap: 4px; }
+  .name svg { width: 16px; height: 16px; }
+  .zahl { font-size: 1rem; }
+  .kleiner { font-size: 1.125rem; padding: 0; }
+  .funktionsname { left: 8px; font-size: 1.125rem; }
+}
+/* Handy: neben dem X-Knopf ist zu wenig Breite, deshalb rückt die Kopfzeile darunter. */
+@media (max-width: 640px) { html.vollbild .kette { padding-left: 4px; padding-top: 56px; } }
+/* Zu niedrig für beides übereinander (Handy quer): Die Seite scrollt, die Zeichnung behält ihre Höhe. */
+@media (min-width: 641px) and (max-width: 960px) and (max-height: 600px) {
+  .applet { height: auto; grid-template-rows: auto auto; }
+  .buehne { grid-template-rows: auto 300px; }
+  .zeichnung canvas { touch-action: pan-y; } /* sonst käme man mit dem Finger nicht an der Zeichnung vorbei */
+  .bedienung { overflow: visible; }
+}

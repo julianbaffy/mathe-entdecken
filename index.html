@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f2f4f7">
+<meta name="description" content="Interaktive Applets für den Mathematikunterricht, nach Klassen und Schlagwörtern durchsuchbar.">
+<title>Mathe-Applets</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="shared/applet.css">
+<link rel="stylesheet" href="uebersicht/uebersicht.css">
+</head>
+<body>
+<header class="kopf">
+  <div class="innen">
+    <h1 id="titel">Mathe-Applets</h1>
+    <form class="filter" id="filter" role="search">
+      <div class="suchfeld">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.7 12.7L17 17"/></svg>
+        <input id="suche" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Thema, Begriff oder Name" aria-label="Applets durchsuchen">
+        <button type="button" id="leeren" aria-label="Suchfeld leeren" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
+      </div>
+      <div class="stufen" role="group" aria-labelledby="stufenname">
+        <span id="stufenname">Klasse</span>
+        <div class="stufenknoepfe" id="stufen"></div>
+      </div>
+    </form>
+  </div>
+</header>
+<main class="innen">
+  <p class="anzahl" id="anzahl" role="status"></p>
+  <ul class="karten" id="karten"></ul>
+  <div class="leer" id="leer" hidden>
+    <p id="leertext"></p>
+    <button class="knopf" id="zurueck" type="button">Suche und Filter zurücksetzen</button>
+  </div>
+  <noscript><p>Die Übersicht braucht JavaScript. Bitte schalte es im Browser ein.</p></noscript>
+</main>
+<footer class="innen fuss" id="fuss" hidden></footer>
+<script src="uebersicht/suche.js"></script>
+<script src="uebersicht/uebersicht.js"></script>
+</body>
+</html>

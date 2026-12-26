@@ -1,0 +1,11 @@
+{
+  "titel": "Transformationen von Funktionen",
+  "kurz": "Graphen strecken, stauchen, spiegeln und verschieben: ganzrationale Funktionen und Sinus.",
+  "autor": ["J. Baldauf"],
+  "stufen": [10, 11],
+  "thema": "Funktionen",
+  "schlagwoerter": ["Streckung", "Stauchung", "Verschiebung", "Spiegelung", "Parameter", "ganzrationale Funktion", "Polynomfunktion", "Sinusfunktion", "Kosinusfunktion", "Amplitude", "Periode", "Phasenverschiebung"],
+  "bild": "vorschau.svg",
+  "lizenz": "CC BY-SA 4.0",
+  "stand": "2026-12-26"
+}

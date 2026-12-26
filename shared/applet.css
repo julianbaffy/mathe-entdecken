@@ -1,0 +1,71 @@
+/* Gemeinsame Grundlage aller Applets. Farbe ist dem mathematischen Inhalt vorbehalten. */
+:root {
+  --tinte: #18202c;
+  --tinte-2: #505b6b;
+  --grund: #ffffff;
+  --flaeche: #f2f4f7;
+  --linie: #d5dbe3;
+  --blau: #1a5bb8;
+  --blau-hell: #b9d3f5;
+  --orange: #b84e05;
+  --orange-hell: #ffcf9e;
+  --fehler: #a5231b;
+  --radius: 10px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --schrift: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overscroll-behavior: none; }
+body {
+  margin: 0;
+  background: var(--grund);
+  color: var(--tinte);
+  font: 400 1rem/1.4 var(--schrift);
+  font-variant-numeric: tabular-nums;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none;
+}
+h1, h2, p { margin: 0; }
+h1 { font-size: 1.25rem; font-weight: 650; line-height: 1.25; }
+h2 { font-size: 1rem; font-weight: 600; }
+math { font-size: 1.12em; }
+::selection { background: var(--blau-hell); }
+:focus-visible { outline: 3px solid var(--blau); outline-offset: 2px; }
+
+.knopf {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-width: 48px; min-height: 48px; padding: 0 14px;
+  border: 1px solid var(--linie); border-radius: var(--radius);
+  background: var(--grund); color: var(--tinte);
+  font: 500 1rem/1.2 var(--schrift);
+  touch-action: manipulation; cursor: pointer;
+  transition: transform 140ms var(--ease-out), background-color 140ms ease, border-color 140ms ease;
+}
+.knopf:active { transform: scale(0.97); background: #e6eaf0; }
+.knopf[aria-pressed="true"] { border-color: var(--tinte); box-shadow: inset 0 0 0 1px var(--tinte); }
+.knopf.haupt { background: var(--tinte); border-color: var(--tinte); color: #fff; }
+.knopf.haupt:active { background: #313c4d; }
+.knopf:disabled { color: #8a94a3; background: transparent; cursor: default; transform: none; }
+.knopf svg { width: 20px; height: 20px; flex: none; }
+@media (hover: hover) and (pointer: fine) {
+  .knopf:not(:disabled):hover { border-color: #8f9bab; }
+  .knopf.haupt:hover { background: #2a3546; }
+}
+
+.regler { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 44px; margin: 0; background: transparent; touch-action: none; cursor: pointer; }
+.regler::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: #c3cbd6; }
+.regler::-moz-range-track { height: 6px; border-radius: 3px; background: #c3cbd6; }
+.regler::-webkit-slider-thumb { -webkit-appearance: none; width: 32px; height: 32px; margin-top: -13px; border: 0; border-radius: 50%; background: var(--tinte); }
+.regler::-moz-range-thumb { width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--tinte); }
+.regler:focus-visible { outline-offset: -4px; border-radius: var(--radius); }
+
+@media (prefers-reduced-motion: reduce) {
+  .knopf { transition: background-color 140ms ease; }
+  .knopf:active { transform: none; }
+}
+
+/* Vollbild in der Rahmenseite: Platz für den X-Knopf (44 px, 8 px vom Rand), siehe shared/rahmen.js */
+html.vollbild .ecke-frei { padding-left: 60px; }

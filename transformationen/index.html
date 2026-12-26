@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Transformationen von Funktionen</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../shared/applet.css">
+<link rel="stylesheet" href="transformationen.css">
+</head>
+<body>
+<main class="applet">
+  <section class="buehne" aria-label="Darstellung">
+    <div class="anzeige ecke-frei">
+      <div class="terme">
+        <div class="term" id="term"></div>
+        <div class="eingesetzt" id="eingesetzt"></div>
+      </div>
+      <div class="punkte" id="punkte" hidden><span id="textP"></span><span id="textQ"></span></div>
+    </div>
+    <div class="zeichnung" id="zeichnung">
+      <canvas id="graph" role="img"></canvas>
+      <div class="legende" id="legende" aria-hidden="true"><span class="lf"><math><mi>f</mi></math></span><span class="lg"><math><mi>g</mi></math></span></div>
+      <button class="knopf ansicht" id="ansicht" hidden>Ansicht zurücksetzen</button>
+      <div class="griff" id="griff" role="slider" tabindex="0" aria-label="Stelle des Punktes P" hidden></div>
+    </div>
+  </section>
+
+  <aside class="bedienung" id="bedienung" aria-label="Bedienung">
+    <h1>Transformationen</h1>
+    <section class="funktion" id="funktion" aria-label="Ausgangsfunktion f">
+      <label class="eingabe">
+        <math aria-hidden="true"><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo></math>
+        <input id="feld" type="text" maxlength="80" inputmode="none" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Funktionsterm f von x" aria-describedby="fehler">
+      </label>
+      <p class="fehler" id="fehler" role="status" hidden></p>
+      <div class="beispiele" id="beispiele" role="group" aria-label="Beispielfunktionen"></div>
+      <div class="tastatur" id="tastatur" role="group" aria-label="Eingabetasten" hidden></div>
+    </section>
+    
+    <section class="parameter a" aria-label="Parameter a">
+      <div class="kopf">
+        <output class="wert" aria-live="off" id="wert-a" for="regler-a"></output>
+        <p class="wirkung" id="wirkung-a"></p>
+      </div>
+      <button class="knopf weniger" id="weniger-a" aria-label="a verkleinern"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <input class="regler" id="regler-a" type="range" autocomplete="off" aria-label="Parameter a">
+      <button class="knopf mehr" id="mehr-a" aria-label="a vergrößern"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M10 4v12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <div class="skala" id="skala-a" aria-hidden="true"></div>
+    </section>
+    <section class="parameter b" aria-label="Parameter b">
+      <div class="kopf">
+        <output class="wert" aria-live="off" id="wert-b" for="regler-b"></output>
+        <p class="wirkung" id="wirkung-b"></p>
+      </div>
+      <button class="knopf weniger" id="weniger-b" aria-label="b verkleinern"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <input class="regler" id="regler-b" type="range" autocomplete="off" aria-label="Parameter b">
+      <button class="knopf mehr" id="mehr-b" aria-label="b vergrößern"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M10 4v12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <div class="skala" id="skala-b" aria-hidden="true"></div>
+    </section>
+    <section class="parameter c" aria-label="Parameter c">
+      <div class="kopf">
+        <output class="wert" aria-live="off" id="wert-c" for="regler-c"></output>
+        <p class="wirkung" id="wirkung-c"></p>
+      </div>
+      <button class="knopf weniger" id="weniger-c" aria-label="c verkleinern"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <input class="regler" id="regler-c" type="range" autocomplete="off" aria-label="Parameter c">
+      <button class="knopf mehr" id="mehr-c" aria-label="c vergrößern"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M10 4v12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <div class="skala" id="skala-c" aria-hidden="true"></div>
+    </section>
+    <section class="parameter d" aria-label="Parameter d">
+      <div class="kopf">
+        <output class="wert" aria-live="off" id="wert-d" for="regler-d"></output>
+        <p class="wirkung" id="wirkung-d"></p>
+      </div>
+      <button class="knopf weniger" id="weniger-d" aria-label="d verkleinern"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <input class="regler" id="regler-d" type="range" autocomplete="off" aria-label="Parameter d">
+      <button class="knopf mehr" id="mehr-d" aria-label="d vergrößern"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M10 4v12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <div class="skala" id="skala-d" aria-hidden="true"></div>
+    </section>
+    <div class="aktionen">
+      <button class="knopf schalter" id="zeigeWirkung" aria-pressed="false"><svg class="haken" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="4"/><path d="M5.5 10.5l3 3 6-7"/></svg>Wirkung erklären</button>
+      <button class="knopf" id="zurueck">Zurücksetzen</button>
+    </div>
+  </aside>
+  <p class="ansage" id="ansage" role="status"></p>
+</main>
+<script src="../shared/rahmen.js"></script>
+<script src="funktion.js"></script>
+<script src="transformationen.js"></script>
+</body>
+</html>

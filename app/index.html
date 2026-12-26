@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f2f4f7">
+<title>Mathe-Applets</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../shared/applet.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="leiste">
+  <a class="zurueck" id="zurueck" href="../"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6"/></svg><span>Alle <span class="lang">Applets</span></span></a>
+  <p class="titel" id="titel"></p>
+  <nav aria-label="Rechtliches">
+    <a href="../impressum/">Impressum</a>
+    <a href="../datenschutz/">Datenschutz</a>
+  </nav>
+  <button class="vollbild" id="vollbild" type="button" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.5V3h4.5M12.5 3H17v4.5M17 12.5V17h-4.5M7.5 17H3v-4.5"/></svg><span class="lang">Vollbild</span></button>
+</header>
+<main id="buehne">
+  <button class="schliessen" id="schliessen" type="button" aria-label="Vollbild beenden" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
+  <div class="meldung" id="meldung" role="status" hidden>
+    <p id="meldungstext"></p>
+    <a class="knopf" id="meldungslink" href="../">Zur Übersicht</a>
+  </div>
+  <noscript><p class="meldung">Die Applets brauchen JavaScript. Bitte schalte es im Browser ein.</p></noscript>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

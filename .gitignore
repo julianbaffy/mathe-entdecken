@@ -1,0 +1,4 @@
+.DS_Store
+# wird beim Veröffentlichen erzeugt
+/apps.json
+/_site/
