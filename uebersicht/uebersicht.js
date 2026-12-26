@@ -2,6 +2,13 @@
   'use strict';
   const $ = (id) => document.getElementById(id);
   const feld = $('suche');
+
+  // Den Titel beim Ankommen und beim Neuladen animieren, aber nicht bei jeder Rückkehr aus einem Applet.
+  // Beim Neuladen bleibt document.referrer erhalten, deshalb zählt er nur bei „navigate“.
+  const besuch = (performance.getEntriesByType('navigation')[0] || {}).type;
+  const ausApplet = document.referrer.startsWith(new URL('app/', location.href).href);
+  if (besuch === 'back_forward' || (besuch === 'navigate' && ausApplet)) $('worte').classList.add('ruhig');
+
   let alle = [], eintraege = [], stufen = [], gewaehlt = [];
 
   function knoten(art, klasse, text) {
@@ -149,7 +156,7 @@
     .then((d) => {
       alle = d.apps; stufen = d.stufen;
       eintraege = Suche.vorbereiten(alle);
-      document.title = $('titel').textContent = d.titel;
+      document.title = d.titel;
       ausAdresse();
       stufenknoepfe();
       zeige();

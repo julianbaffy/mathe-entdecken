@@ -70,6 +70,6 @@ Einmalig nötig: auf GitHub unter **Settings → Pages → Source** „GitHub Ac
 
 ## Einstellungen
 
-`sammlung.json` enthält Titel, Klassen und Themen. Unter `links` stehen die Links der Fußzeile.
+`sammlung.json` enthält Titel, Klassen und Themen. Die animierte Überschrift der Übersicht steht in `index.html`. Unter `links` stehen die Links der Fußzeile.
 
 Impressum und Datenschutzerklärung liegen in `impressum/` und `datenschutz/`. Prüfe sie, wenn sich etwas Wesentliches ändert, zum Beispiel wenn eine App Daten speichert oder Inhalte von fremden Servern lädt.
