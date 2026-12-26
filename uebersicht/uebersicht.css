@@ -41,13 +41,19 @@ h1 { font-size: 1.75rem; }
 .suchfeld button { position: absolute; right: 0; top: 0; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: var(--radius); background: none; color: var(--tinte-2); cursor: pointer; touch-action: manipulation; }
 
 .stufen { display: flex; align-items: center; gap: 12px; font-weight: 550; }
-.stufenknoepfe { display: flex; flex-wrap: wrap; gap: 6px; }
-.stufenknoepfe .knopf { padding: 0; }
-.stufenknoepfe .knopf:first-child { padding: 0 12px; }
-.stufenknoepfe .knopf[aria-pressed="true"] { background: var(--tinte); color: #fff; }
+.filterknoepfe { display: flex; flex-wrap: wrap; gap: 6px; }
+.filterknoepfe .knopf { padding: 0; }
+.filterknoepfe .knopf:first-child, .themen .knopf { padding: 0 12px; }
+.themenzeile { grid-column: 1 / -1; }
+.stufen[hidden] { display: none; }
+.filterknoepfe .knopf[aria-pressed="true"] { background: var(--tinte); color: #fff; }
 
 .anzahl { margin: 18px 0 12px; color: var(--tinte-2); }
-.karten { list-style: none; margin: 0; padding: 0 0 48px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 20px; }
+.karten { position: relative; list-style: none; margin: 0; padding: 0 0 48px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 20px; }
+.geht { position: absolute; pointer-events: none; }
+/* Beim Ankommen erscheinen die Karten kurz nacheinander von unten. */
+.ankunft > li { animation: karte-herein 420ms var(--ease-out) backwards; animation-delay: calc(120ms + var(--platz) * 60ms); }
+@keyframes karte-herein { from { opacity: 0; transform: translateY(16px); } }
 .karte {
   display: flex; flex-direction: column; height: 100%; overflow: hidden;
   border: 1px solid var(--linie); border-radius: 12px; background: var(--grund); color: inherit; text-decoration: none;
@@ -83,6 +89,7 @@ h1 { font-size: 1.75rem; }
   .stufen { align-items: start; flex-direction: column; gap: 6px; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .ankunft > li { animation-name: wort-ein; }
   .worte span { --dauer: 200ms; animation-name: wort-ein, wort-aus; animation-timing-function: ease; }
   .worte span:nth-child(3) { animation-name: wort-ein, none; }
   .karte { transition: border-color 140ms ease; }
@@ -90,3 +97,9 @@ h1 { font-size: 1.75rem; }
 }
 @keyframes wort-ein { from { opacity: 0; } }
 @keyframes wort-aus { to { opacity: 0; } }
+
+/* Übergang Karte ↔ Applet, gleich in uebersicht.css und app.css */
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+::view-transition-group(applet) { animation-duration: 380ms; animation-timing-function: var(--ease-out); }
+::view-transition-old(applet), ::view-transition-new(applet) { height: 100%; object-fit: cover; object-position: top; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 220ms; }

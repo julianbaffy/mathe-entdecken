@@ -28,7 +28,7 @@ Interaktive Applets für den Mathematikunterricht mit einer durchsuchbaren Über
 | `kurz` | ein Satz, höchstens 140 Zeichen |
 | `autor` | Liste; nur Namen, deren Nennung zugestimmt wurde |
 | `stufen` | alle passenden Klassen als Zahlen |
-| `thema` | eines der Themen aus `sammlung.json` |
+| `thema` | genau eines: Zahlen und Rechnen, Terme und Gleichungen, Funktionen, Geometrie, Analysis, Analytische Geometrie, Stochastik |
 | `schlagwoerter` | auch Synonyme, nach denen jemand suchen könnte |
 | `bild` | Dateiname im selben Ordner: webp, png, jpg oder svg |
 | `stand` | Datum der letzten Änderung, Jahr-Monat-Tag |
@@ -70,6 +70,6 @@ Einmalig nötig: auf GitHub unter **Settings → Pages → Source** „GitHub Ac
 
 ## Einstellungen
 
-`sammlung.json` enthält Titel, Klassen und Themen. Die animierte Überschrift der Übersicht steht in `index.html`. Unter `links` stehen die Links der Fußzeile.
+`sammlung.json` enthält Titel, Klassen und Themen. Die Übersicht zeigt als Filter nur Themen, zu denen es Apps gibt. Neue Themen dort eintragen und oben in der Tabelle ergänzen. Die animierte Überschrift der Übersicht steht in `index.html`. Unter `links` stehen die Links der Fußzeile.
 
 Impressum und Datenschutzerklärung liegen in `impressum/` und `datenschutz/`. Prüfe sie, wenn sich etwas Wesentliches ändert, zum Beispiel wenn eine App Daten speichert oder Inhalte von fremden Servern lädt.

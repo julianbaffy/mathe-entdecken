@@ -7,9 +7,10 @@
   // Beim Neuladen bleibt document.referrer erhalten, deshalb zählt er nur bei „navigate“.
   const besuch = (performance.getEntriesByType('navigation')[0] || {}).type;
   const ausApplet = document.referrer.startsWith(new URL('app/', location.href).href);
-  if (besuch === 'back_forward' || (besuch === 'navigate' && ausApplet)) $('worte').classList.add('ruhig');
+  const ankunft = !(besuch === 'back_forward' || (besuch === 'navigate' && ausApplet));
+  if (!ankunft) $('worte').classList.add('ruhig');
 
-  let alle = [], eintraege = [], stufen = [], gewaehlt = [];
+  let alle = [], eintraege = [], stufen = [], gewaehlt = [], themen = [], gewaehlteThemen = [];
 
   function knoten(art, klasse, text) {
     const k = document.createElement(art);
@@ -28,11 +29,12 @@
     return teile.map(([a, b]) => (a === b ? `${a}` : `${a}–${b}`)).join(', ');
   }
 
-  /* ---------- Zustand in der Adresse: ?suche=parabel&stufe=8,9 ---------- */
+  /* ---------- Zustand in der Adresse: ?suche=parabel&stufe=8,9&thema=Funktionen ---------- */
   function ausAdresse() {
     const p = new URLSearchParams(location.search);
     feld.value = p.get('suche') || '';
     gewaehlt = (p.get('stufe') || '').split(',').map(Number).filter((s) => stufen.includes(s));
+    gewaehlteThemen = (p.get('thema') || '').split(',').filter((t) => themen.includes(t));
   }
   let uhr = 0;
   function inAdresse() {
@@ -41,6 +43,7 @@
       const teile = [];
       if (feld.value.trim()) teile.push(`suche=${encodeURIComponent(feld.value.trim())}`);
       if (gewaehlt.length) teile.push(`stufe=${gewaehlt.join(',')}`);
+      if (gewaehlteThemen.length) teile.push(`thema=${gewaehlteThemen.map(encodeURIComponent).join(',')}`);
       history.replaceState(null, '', location.pathname + (teile.length ? `?${teile.join('&')}` : ''));
     }, 250);
   }
@@ -99,44 +102,84 @@
 
   function zeige() {
     const text = feld.value.trim();
-    const treffer = Suche.finde(eintraege, text, gewaehlt);
+    const treffer = Suche.finde(eintraege, text, gewaehlt).filter((a) => !gewaehlteThemen.length || gewaehlteThemen.includes(a.thema));
     $('karten').replaceChildren(...treffer.map(karte));
     $('karten').hidden = !treffer.length;
     $('leeren').hidden = !feld.value;
-    for (const k of $('stufen').children) k.setAttribute('aria-pressed', k.dataset.stufe ? gewaehlt.includes(Number(k.dataset.stufe)) : !gewaehlt.length);
+    markiere('stufen', gewaehlt);
+    markiere('themen', gewaehlteThemen);
 
     const wort = (n) => (n === 1 ? 'Applet' : 'Applets');
-    const gefiltert = text || gewaehlt.length;
+    const gefiltert = text || gewaehlt.length || gewaehlteThemen.length;
     $('anzahl').textContent = gefiltert ? `${treffer.length} von ${alle.length} ${wort(alle.length)}` : `${alle.length} ${wort(alle.length)}`;
     $('leer').hidden = treffer.length > 0;
     $('zurueck').hidden = !gefiltert;
     if (!treffer.length) {
-      const klasse = gewaehlt.length ? ` für Klasse ${bereiche(gewaehlt)}` : '';
+      const klasse = (gewaehlt.length ? ` für Klasse ${bereiche(gewaehlt)}` : '')
+        + (gewaehlteThemen.length ? ` zum Thema ${gewaehlteThemen.join(' oder ')}` : '');
       $('leertext').textContent = !gefiltert ? 'Die Sammlung ist noch leer.'
         : text ? `Kein Applet${klasse} passt zu „${text}“. Versuche einen kürzeren oder allgemeineren Begriff.`
         : `Es gibt noch kein Applet${klasse}.`;
     }
   }
 
-  function stufenknoepfe() {
-    const belegt = new Set(alle.flatMap((a) => a.stufen));
-    const jede = knoten('button', 'knopf', 'Alle');
-    jede.type = 'button';
-    jede.setAttribute('aria-label', 'Alle Klassen');
-    jede.addEventListener('click', () => { gewaehlt = []; zeige(); inAdresse(); });
-    $('stufen').replaceChildren(jede, ...stufen.map((s) => {
-      const k = knoten('button', 'knopf', s);
+  /* Eine Zeile mit Filterknöpfen: „Alle“ und ein Knopf je Wert. `setze` bekommt die neue Auswahl in der Reihenfolge der Werte. */
+  function filterzeile(ort, werte, name, alleName, lies, setze) {
+    const knopf = (text, label, klick) => {
+      const k = knoten('button', 'knopf', text);
       k.type = 'button';
-      k.dataset.stufe = s;
-      k.setAttribute('aria-label', `Klasse ${s}`);
-      k.disabled = !belegt.has(s) && !gewaehlt.includes(s);
-      k.addEventListener('click', () => {
-        gewaehlt = gewaehlt.includes(s) ? gewaehlt.filter((g) => g !== s) : [...gewaehlt, s].sort((a, b) => a - b);
-        zeige();
-        inAdresse();
-      });
+      k.setAttribute('aria-label', label);
+      k.addEventListener('click', () => { klick(); gleite(zeige); inAdresse(); });
+      return k;
+    };
+    $(ort).replaceChildren(knopf('Alle', alleName, () => setze([])), ...werte.map((w) => {
+      const k = knopf(w, `${name} ${w}`, () => setze(werte.filter((x) => (x === w) !== lies().includes(x))));
+      k.dataset.wert = w;
       return k;
     }));
+  }
+  function markiere(ort, auswahl) {
+    for (const k of $(ort).children) k.setAttribute('aria-pressed', k.dataset.wert ? auswahl.map(String).includes(k.dataset.wert) : !auswahl.length);
+  }
+  function filterknoepfe() {
+    filterzeile('stufen', stufen, 'Klasse', 'Alle Klassen', () => gewaehlt, (a) => { gewaehlt = a; });
+    filterzeile('themen', themen, 'Thema', 'Alle Themen', () => gewaehlteThemen, (a) => { gewaehlteThemen = a; });
+    const belegt = new Set(alle.flatMap((a) => a.stufen));
+    for (const k of $('stufen').children) k.disabled = !!k.dataset.wert && !belegt.has(Number(k.dataset.wert)) && !gewaehlt.includes(Number(k.dataset.wert));
+  }
+
+  /* ---------- Bewegung beim Filtern ---------- */
+  /* Orte vorher merken, Liste ändern, Orte nachher messen: Jede Karte startet optisch am alten Ort und gleitet
+     an den neuen. Bewegt wird nur `transform`, deshalb muss der Browser das Layout nicht ständig neu berechnen. */
+  const ruhig = matchMedia('(prefers-reduced-motion: reduce)');
+  const EASE = 'cubic-bezier(0.23, 1, 0.32, 1)';
+  function gleite(aendere) {
+    const liste = $('karten');
+    liste.classList.remove('ankunft');
+    liste.querySelectorAll('.geht').forEach((k) => k.remove());
+    const rahmen = liste.getBoundingClientRect(), vorher = new Map();
+    for (const li of liste.children) vorher.set(li, li.getBoundingClientRect()); // auch mitten in einer Bewegung richtig
+    for (const li of liste.children) li.getAnimations().forEach((a) => a.cancel());
+    aendere();
+    for (const li of [...liste.children]) {
+      const alt = vorher.get(li), neu = li.getBoundingClientRect();
+      vorher.delete(li);
+      if (!alt) li.animate({ opacity: [0, 1], transform: [ruhig.matches ? 'none' : 'scale(0.96)', 'none'] }, { duration: 220, easing: EASE });
+      else if (!ruhig.matches && (alt.left !== neu.left || alt.top !== neu.top)) {
+        li.animate({ transform: [`translate(${alt.left - neu.left}px, ${alt.top - neu.top}px)`, 'none'] }, { duration: 280, easing: EASE });
+      }
+    }
+    // Was wegfällt, blendet als Kopie am alten Ort aus; die Liste selbst ist schon fertig und bedienbar.
+    if (liste.hidden) return;
+    for (const [li, alt] of vorher) {
+      const k = li.cloneNode(true);
+      k.className = 'geht';
+      k.inert = true;
+      k.setAttribute('aria-hidden', 'true');
+      Object.assign(k.style, { left: `${alt.left - rahmen.left}px`, top: `${alt.top - rahmen.top}px`, width: `${alt.width}px`, height: `${alt.height}px` });
+      liste.append(k);
+      k.animate({ opacity: [1, 0] }, { duration: 140, easing: 'ease', fill: 'forwards' }).finished.then(() => k.remove(), () => {});
+    }
   }
 
   /* ---------- Bedienung ---------- */
@@ -145,9 +188,26 @@
   $('leeren').addEventListener('click', () => { feld.value = ''; zeige(); inAdresse(); feld.focus(); });
   $('zurueck').addEventListener('click', () => {
     if (!alle.length) { location.reload(); return; }
-    feld.value = ''; gewaehlt = [];
-    zeige();
+    feld.value = ''; gewaehlt = []; gewaehlteThemen = [];
+    gleite(zeige);
     inAdresse();
+  });
+
+  /* ---------- Übergang zum Applet und zurück ---------- */
+  /* Das Bild der Karte und die Fläche in app/ tragen für den Seitenwechsel denselben Namen („applet“).
+     Der Browser macht daraus selbst eine Bewegung; ohne Unterstützung wechselt die Seite wie gewohnt. */
+  function benenne(adresse, uebergang) {
+    const u = adresse && new URL(adresse), id = u && u.pathname.endsWith('/app/') && u.searchParams.get('id');
+    const eintrag = id && karten.get(alle.find((a) => a.id === id));
+    if (!eintrag || !eintrag.li.isConnected) return;
+    const bild = eintrag.li.querySelector('img');
+    bild.style.viewTransitionName = 'applet';
+    uebergang.finished.finally(() => { bild.style.viewTransitionName = ''; });
+  }
+  addEventListener('pageswap', (ev) => { if (ev.viewTransition && ev.activation) benenne(ev.activation.entry.url, ev.viewTransition); });
+  addEventListener('pagereveal', (ev) => {
+    const a = window.navigation && navigation.activation;
+    if (ev.viewTransition && a && a.from) benenne(a.from.url, ev.viewTransition);
   });
 
   /* ---------- Start ---------- */
@@ -157,9 +217,15 @@
       alle = d.apps; stufen = d.stufen;
       eintraege = Suche.vorbereiten(alle);
       document.title = d.titel;
+      themen = d.themen.filter((t) => alle.some((a) => a.thema === t)); // nur Themen, zu denen es etwas gibt
       ausAdresse();
-      stufenknoepfe();
+      filterknoepfe();
       zeige();
+      $('themenzeile').hidden = themen.length < 2;
+      if (ankunft) {
+        [...$('karten').children].forEach((li, i) => li.style.setProperty('--platz', Math.min(i, 8)));
+        $('karten').classList.add('ankunft');
+      }
       if (d.links.length) {
         $('fuss').replaceChildren(...d.links.map((l) => { const a = knoten('a', '', l.text); a.href = l.url; return a; }));
         $('fuss').hidden = false;

@@ -10,6 +10,14 @@
     const von = new URL(document.referrer);
     if (von.origin === uebersicht.origin && von.pathname.replace(/index\.html$/, '') === uebersicht.pathname) $('zurueck').href = von.href;
   } catch { /* direkt geöffnet */ }
+  // Kam man direkt aus der Übersicht, führt der Knopf im Verlauf zurück: Sie steht dann genau so da wie vorher.
+  $('zurueck').addEventListener('click', (ev) => {
+    if (!window.navigation || ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
+    const davor = navigation.entries()[navigation.currentEntry.index - 1];
+    if (!davor || davor.url !== $('zurueck').href) return;
+    ev.preventDefault();
+    navigation.traverseTo(davor.key);
+  });
 
   function melde(text, link, linktext) {
     $('meldungstext').textContent = text;

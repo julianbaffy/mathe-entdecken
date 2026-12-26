@@ -124,8 +124,8 @@ for (const h of hinweise) console.warn(process.env.GITHUB_ACTIONS ? `::warning::
 if (fehler.length) ende(fehler);
 
 apps.sort((a, b) => a.titel.localeCompare(b.titel, 'de'));
-const { titel, stufen, links = [] } = sammlung;
-const ausgabe = `${JSON.stringify({ titel, stufen, links, apps }, null, 2)}\n`;
+const { titel, stufen, themen, links = [] } = sammlung;
+const ausgabe = `${JSON.stringify({ titel, stufen, themen, links, apps }, null, 2)}\n`;
 console.log(`${apps.length} Apps geprüft, alles in Ordnung.`);
 
 if (!nurPruefen) {
