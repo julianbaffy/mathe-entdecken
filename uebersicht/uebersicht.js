@@ -227,8 +227,8 @@
         $('karten').classList.add('ankunft');
       }
       if (d.links.length) {
-        $('fuss').replaceChildren(...d.links.map((l) => { const a = knoten('a', '', l.text); a.href = l.url; return a; }));
-        $('fuss').hidden = false;
+        $('fusslinks').replaceChildren(...d.links.map((l) => { const a = knoten('a', '', l.text); a.href = l.url; return a; }));
+        $('fusslinks').hidden = false;
       }
     })
     .catch((e) => {
