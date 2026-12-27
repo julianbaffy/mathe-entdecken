@@ -46,6 +46,8 @@ Die Übersicht öffnet jede App in der Rahmenseite `app/ordnername/` mit Navigat
 - JavaScript-Module (`type="module"`) funktionieren auf GitHub Pages, aber nicht mit dem einfachen lokalen Server unten.
 - Soll eine Einstellung als Link weitergegeben werden können, meldet die App sie dem Rahmen: `parent.postMessage({ typ: 'adresse', hash: '#a=2' }, '*')`. Beim Öffnen steht sie wieder in `location.hash`. Beispiel: `scheitelpunktform/`.
 
+Der Knopf „Teilen“ in der Leiste zeigt genau diese Adresse samt Einstellung, kopiert sie und erzeugt dazu einen QR-Code als PNG-Datei. Der Code entsteht im Browser (`app/qr.js`), ohne fremden Dienst.
+
 ### Eine App nur verlinken
 
 Lege den Ordner unter `extern/` an. Er enthält nur das Vorschaubild und die `app.json`, zusätzlich mit `"url": "https://…"`. Das Feld `lizenz` ist hier freiwillig.

@@ -28,9 +28,86 @@
     $('meldung').hidden = false;
   }
 
+  /* ---------- Teilen ---------- */
+  /* Geteilt wird die Adresse des Rahmens samt der Einstellung, die das Applet gerade meldet.
+     Der QR-Code entsteht im Browser (qr.js), die Adresse geht an keinen fremden Dienst. */
+  function teilen(app) {
+    const knopf = $('teilen'), menue = $('teilmenue'), feld = $('link'), kopieren = $('kopieren'), hinweis = $('teilhinweis');
+    let uhr = 0;
+    function setzeOrt() {
+      // Rechtsbündig zum Knopf, auf schmalen Bildschirmen so weit nach rechts gerückt, dass links 8 px frei bleiben.
+      const k = knopf.getBoundingClientRect(), fenster = document.documentElement.clientWidth, breite = Math.min(320, fenster - 16);
+      const rechts = Math.max(8, Math.min(Math.round(fenster - k.right), fenster - breite - 8));
+      menue.style.setProperty('--oben', `${Math.round(k.bottom + 5)}px`);
+      menue.style.setProperty('--rechts', `${rechts}px`);
+      menue.style.setProperty('--ursprung', `${k.left + k.width / 2 - (fenster - rechts - breite)}px`); // wächst aus dem Knopf heraus
+    }
+    function ruhe() { clearTimeout(uhr); kopieren.classList.remove('kopiert'); hinweis.textContent = ''; hinweis.classList.remove('still'); }
+
+    knopf.hidden = false;
+    knopf.setAttribute('aria-expanded', 'false');
+    knopf.addEventListener('click', () => {
+      ruhe();
+      if (feld.value !== location.href) { feld.value = location.href; $('qr').hidden = true; $('qrErzeugen').hidden = false; }
+      setzeOrt();
+      menue.showModal();
+      knopf.setAttribute('aria-expanded', 'true');
+    });
+    menue.addEventListener('close', () => knopf.setAttribute('aria-expanded', 'false'));
+    // Tippen daneben schließt; beginnt eine Textauswahl im Menü, darf sie draußen enden.
+    let daneben = false;
+    menue.addEventListener('pointerdown', (ev) => { daneben = ev.target === menue; });
+    menue.addEventListener('click', (ev) => { if (daneben && ev.target === menue) menue.close(); });
+    addEventListener('resize', () => { if (menue.open) setzeOrt(); });
+
+    feld.addEventListener('focus', () => feld.select());
+    feld.addEventListener('blur', () => { feld.setSelectionRange(0, 0); feld.scrollLeft = 0; }); // wieder den Anfang zeigen
+    kopieren.addEventListener('click', async () => {
+      let ok = false;
+      try { await navigator.clipboard.writeText(feld.value); ok = true; } catch { // ohne https oder ohne Erlaubnis
+        feld.focus(); feld.setSelectionRange(0, feld.value.length);
+        try { ok = document.execCommand('copy'); } catch { /* bleibt markiert */ }
+        if (ok) kopieren.focus();
+      }
+      ruhe();
+      kopieren.classList.toggle('kopiert', ok);
+      hinweis.classList.toggle('still', ok);
+      hinweis.textContent = ok ? 'Link kopiert' : 'Kopieren nicht möglich. Der Link ist markiert.';
+      uhr = setTimeout(ruhe, 2500);
+    });
+
+    const bild = $('qrBild');
+    $('qrErzeugen').addEventListener('click', () => {
+      ruhe();
+      let punkte;
+      try { punkte = QR.erzeuge(feld.value); } catch { hinweis.textContent = 'Der Link ist zu lang für einen QR-Code.'; return; }
+      // 4 Kästchen heller Rand gehören zum Code; mindestens 1000 Pixel, damit er auch gedruckt scharf ist.
+      const rand = 4, n = punkte.length + 2 * rand, s = Math.ceil(1000 / n), c = bild.getContext('2d');
+      bild.width = bild.height = n * s;
+      c.fillStyle = '#fff'; c.fillRect(0, 0, n * s, n * s);
+      c.fillStyle = '#000';
+      punkte.forEach((zeile, y) => zeile.forEach((an, x) => { if (an) c.fillRect((x + rand) * s, (y + rand) * s, s, s); }));
+      bild.setAttribute('aria-label', `QR-Code zum Applet „${app.titel}“`);
+      $('qr').hidden = false; $('qrErzeugen').hidden = true;
+      $('qrLaden').focus({ preventScroll: true });
+      $('qrLaden').scrollIntoView({ block: 'nearest' });
+    });
+    $('qrLaden').addEventListener('click', () => {
+      bild.toBlob((blob) => {
+        const t = new Date(), zwei = (z) => String(z).padStart(2, '0'), a = document.createElement('a');
+        const name = app.titel.replace(/[\\/:*?"<>|]+/g, '-'); // in Dateinamen nicht erlaubt
+        a.href = URL.createObjectURL(blob);
+        a.download = `QR-Code ${name} ${t.getFullYear()}-${zwei(t.getMonth() + 1)}-${zwei(t.getDate())}.png`;
+        menue.append(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      }, 'image/png');
+    });
+  }
+
   function oeffne(app, sammlung) {
     document.title = `${app.titel} – ${sammlung}`;
     $('titel').textContent = app.titel;
+    teilen(app);
     if (app.extern) { // fremde Websites werden nie eingebettet, sondern erst auf Wunsch geöffnet
       melde(`„${app.titel}“ liegt auf einer anderen Website.`, app.url, `${new URL(app.url).hostname} öffnen`);
       return;
