@@ -28,37 +28,52 @@
     $('meldung').hidden = false;
   }
 
-  /* ---------- Teilen ---------- */
-  /* Geteilt wird die Adresse des Rahmens samt der Einstellung, die das Applet gerade meldet.
-     Der QR-Code entsteht im Browser (qr.js), die Adresse geht an keinen fremden Dienst. */
-  function teilen(app) {
-    const knopf = $('teilen'), menue = $('teilmenue'), feld = $('link'), kopieren = $('kopieren'), hinweis = $('teilhinweis');
-    let uhr = 0;
-    function setzeOrt() {
-      // Rechtsbündig zum Knopf, auf schmalen Bildschirmen so weit nach rechts gerückt, dass links 8 px frei bleiben.
-      const k = knopf.getBoundingClientRect(), fenster = document.documentElement.clientWidth, breite = Math.min(320, fenster - 16);
-      const rechts = Math.max(8, Math.min(Math.round(fenster - k.right), fenster - breite - 8));
-      menue.style.setProperty('--oben', `${Math.round(k.bottom + 5)}px`);
-      menue.style.setProperty('--rechts', `${rechts}px`);
-      menue.style.setProperty('--ursprung', `${k.left + k.width / 2 - (fenster - rechts - breite)}px`); // wächst aus dem Knopf heraus
-    }
-    function ruhe() { clearTimeout(uhr); kopieren.classList.remove('kopiert'); hinweis.textContent = ''; hinweis.classList.remove('still'); }
-
-    knopf.hidden = false;
-    knopf.setAttribute('aria-expanded', 'false');
-    knopf.addEventListener('click', () => {
-      ruhe();
-      if (feld.value !== location.href) { feld.value = location.href; $('qr').hidden = true; $('qrErzeugen').hidden = false; }
-      setzeOrt();
-      menue.showModal();
-      knopf.setAttribute('aria-expanded', 'true');
-    });
-    menue.addEventListener('close', () => knopf.setAttribute('aria-expanded', 'false'));
+  /* ---------- Menüs unter einem Knopf der Leiste ---------- */
+  /* Als <dialog>: Klicks ins Applet (iframe) kämen hier sonst nicht an und könnten das Menü nicht schließen. */
+  const menues = [$('mehrmenue'), $('teilmenue')], zu = new Map(); // Menü → Knopf und Breite
+  function setzeOrt(menue) {
+    // Rechtsbündig zum Knopf, auf schmalen Bildschirmen so weit nach rechts gerückt, dass links 8 px frei bleiben.
+    const { knopf, wunsch } = zu.get(menue), k = knopf.getBoundingClientRect();
+    if (!k.width) { menue.close(); return; } // der Knopf ist nach dem Drehen nicht mehr zu sehen
+    const fenster = document.documentElement.clientWidth, breite = Math.min(wunsch, fenster - 16);
+    const rechts = Math.max(8, Math.min(Math.round(fenster - k.right), fenster - breite - 8));
+    menue.style.setProperty('--breite', `${wunsch}px`);
+    menue.style.setProperty('--oben', `${Math.round(k.bottom + 5)}px`);
+    menue.style.setProperty('--rechts', `${rechts}px`);
+    menue.style.setProperty('--ursprung', `${k.left + k.width / 2 - (fenster - rechts - breite)}px`); // wächst aus dem Knopf heraus
+  }
+  const zustand = () => { for (const k of [$('teilen'), $('mehr')]) k.setAttribute('aria-expanded', menues.some((m) => m.open && zu.get(m).knopf === k)); };
+  function klappe(menue, knopf, wunsch) {
+    zu.set(menue, { knopf, wunsch });
+    setzeOrt(menue);
+    menue.showModal();
+    zustand();
+  }
+  for (const menue of menues) {
+    menue.addEventListener('close', zustand);
     // Tippen daneben schließt; beginnt eine Textauswahl im Menü, darf sie draußen enden.
     let daneben = false;
     menue.addEventListener('pointerdown', (ev) => { daneben = ev.target === menue; });
     menue.addEventListener('click', (ev) => { if (daneben && ev.target === menue) menue.close(); });
-    addEventListener('resize', () => { if (menue.open) setzeOrt(); });
+  }
+  addEventListener('resize', () => { for (const m of menues) if (m.open) setzeOrt(m); });
+  $('mehr').addEventListener('click', () => klappe($('mehrmenue'), $('mehr'), 220));
+
+  /* ---------- Teilen ---------- */
+  /* Geteilt wird die Adresse des Rahmens samt der Einstellung, die das Applet gerade meldet.
+     Der QR-Code entsteht im Browser (qr.js), die Adresse geht an keinen fremden Dienst. */
+  function teilen(app) {
+    const teilmenue = $('teilmenue'), feld = $('link'), kopieren = $('kopieren'), hinweis = $('teilhinweis');
+    let uhr = 0;
+    function ruhe() { clearTimeout(uhr); kopieren.classList.remove('kopiert'); hinweis.textContent = ''; hinweis.classList.remove('still'); }
+    function zeige(knopf) {
+      ruhe();
+      if (feld.value !== location.href) { feld.value = location.href; $('qr').hidden = true; $('qrErzeugen').hidden = false; }
+      klappe(teilmenue, knopf, 320);
+    }
+    $('teilen').hidden = $('mehrTeilen').hidden = false;
+    $('teilen').addEventListener('click', () => zeige($('teilen')));
+    $('mehrTeilen').addEventListener('click', () => { $('mehrmenue').close(); zeige($('mehr')); });
 
     feld.addEventListener('focus', () => feld.select());
     feld.addEventListener('blur', () => { feld.setSelectionRange(0, 0); feld.scrollLeft = 0; }); // wieder den Anfang zeigen
@@ -98,7 +113,7 @@
         const name = app.titel.replace(/[\\/:*?"<>|]+/g, '-'); // in Dateinamen nicht erlaubt
         a.href = URL.createObjectURL(blob);
         a.download = `QR-Code ${name} ${t.getFullYear()}-${zwei(t.getMonth() + 1)}-${zwei(t.getDate())}.png`;
-        menue.append(a); a.click(); a.remove();
+        teilmenue.append(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(a.href), 60000);
       }, 'image/png');
     });

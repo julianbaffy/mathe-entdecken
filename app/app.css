@@ -39,19 +39,30 @@ iframe { display: block; width: 100%; height: 100%; border: 0; background: var(-
 @media (hover: hover) and (pointer: fine) { .schliessen:hover { background: var(--flaeche); } }
 @media (prefers-reduced-motion: reduce) { .schliessen:active { transform: none; } }
 
-/* Teilen: Menü unter dem Knopf. app.js setzt --oben, --rechts und --ursprung passend zum Knopf. */
-.teilmenue {
+/* Menüs unter einem Knopf der Leiste (Teilen, drei Punkte). app.js setzt --oben, --rechts und --ursprung passend zum Knopf. */
+.klappmenue {
   position: fixed; inset: var(--oben, 48px) var(--rechts, 8px) auto auto; margin: 0; padding: 0;
-  --abstand: 8px; width: min(320px, calc(100vw - 16px)); max-width: none; max-height: calc(100vh - var(--oben, 48px) - 8px); max-height: calc(100dvh - var(--oben, 48px) - 8px); overflow: hidden auto;
+  --abstand: 8px; width: min(var(--breite, 320px), calc(100vw - 16px)); max-width: none; max-height: calc(100vh - var(--oben, 48px) - 8px); max-height: calc(100dvh - var(--oben, 48px) - 8px); overflow: hidden auto;
   border: 1px solid var(--linie); border-radius: calc(var(--radius) + var(--abstand)); /* innen --radius, also gleicher Mittelpunkt */
   background: var(--grund); color: var(--tinte);
   box-shadow: 0 10px 30px rgba(24, 32, 44, 0.16), 0 2px 6px rgba(24, 32, 44, 0.08);
   transform-origin: var(--ursprung, 100%) 0; transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
 }
-@starting-style { .teilmenue[open] { opacity: 0; transform: scale(0.96); } }
-.teilmenue::backdrop { background: transparent; }
-.teilmenue .inhalt { display: grid; grid-template-columns: minmax(0, 1fr); padding: calc(var(--abstand) - 1px); } /* 1px ist der Rahmen */
-.teilmenue .knopf svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+@starting-style { .klappmenue[open] { opacity: 0; transform: scale(0.96); } }
+.klappmenue::backdrop { background: transparent; }
+.klappmenue .inhalt { display: grid; grid-template-columns: minmax(0, 1fr); padding: calc(var(--abstand) - 1px); } /* 1px ist der Rahmen */
+.klappmenue .knopf svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.leiste .mehr { display: none; }
+.leiste .mehr svg { stroke-width: 3.2; }
+.eintraege a, .eintraege button {
+  display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border: 0; border-radius: var(--radius); background: none;
+  color: var(--tinte); font: 500 1rem var(--schrift); text-align: left; text-decoration: none; cursor: pointer; touch-action: manipulation; transition: background-color 140ms ease;
+}
+.eintraege svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.leiste .pfeil, .eintraege .pfeil { fill: currentColor; stroke-width: 1.4; } /* gefüllt, alle anderen Symbole sind Linien */
+.eintraege a:active, .eintraege button:active { background: #dfe4eb; }
+@media (hover: hover) and (pointer: fine) { .eintraege a:hover, .eintraege button:hover { background: var(--flaeche); } }
+.eintraege :focus-visible { outline-offset: -3px; }
 .link { display: flex; gap: 8px; }
 .link input {
   flex: 1; width: 0; min-width: 0; height: 48px; padding: 0 12px; /* width: 0, sonst drückt die Eigenbreite des Felds das Menü rechts auf */
@@ -68,15 +79,21 @@ iframe { display: block; width: 100%; height: 100%; border: 0; background: var(-
 .qr { display: grid; gap: 8px; }
 .qr canvas { width: 100%; height: auto; border: 1px solid var(--linie); border-radius: var(--radius); }
 @media (prefers-reduced-motion: reduce) {
-  .teilmenue { transition: opacity 160ms ease; }
-  @starting-style { .teilmenue[open] { opacity: 0; transform: none; } }
+  .klappmenue { transition: opacity 160ms ease; }
+  @starting-style { .klappmenue[open] { opacity: 0; transform: none; } }
 }
 
 @media (max-width: 600px) {
   .lang { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .titel { visibility: hidden; padding: 0; } /* das Applet nennt seinen Namen selbst */
 }
-@media (max-width: 374px) { .leiste { gap: 0; } .leiste nav a { padding: 0 4px; font-size: 0.8125rem; } }
+/* Schmal: Der Titel darf zweizeilig werden. Noch schmaler liegen Teilen und Rechtliches hinter den drei Punkten. */
+@media (max-width: 900px) {
+  .titel { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; padding: 0 4px; font-size: 0.875rem; line-height: 1.2; white-space: normal; text-wrap: balance; }
+}
+@media (max-width: 700px) and (scripting: enabled) {
+  .leiste nav, .leiste .teilen { display: none; }
+  .leiste .mehr { display: inline-flex; }
+}
 
 /* Übergang Karte ↔ Applet, gleich in uebersicht.css und app.css */
 @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }

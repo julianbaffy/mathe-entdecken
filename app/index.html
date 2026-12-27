@@ -20,8 +20,9 @@
     <a href="../impressum/">Impressum</a>
     <a href="../datenschutz/">Datenschutz</a>
   </nav>
-  <button class="teilen" id="teilen" type="button" aria-haspopup="dialog" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 12.5V2.5M6.5 5.5L10 2l3.5 3.5M6.5 8.5H4V18h12V8.5h-2.5"/></svg><span class="lang">Teilen</span></button>
+  <button class="teilen" id="teilen" type="button" aria-haspopup="dialog" hidden><svg class="pfeil" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 17.6C.9 9.6 5 5 11.3 4.6V2.2L18.6 8l-7.3 5.8v-2.6C6.8 11.4 3.6 13.4 2 17.6z"/></svg><span class="lang">Teilen</span></button>
   <button class="vollbild" id="vollbild" type="button" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.5V3h4.5M12.5 3H17v4.5M17 12.5V17h-4.5M7.5 17H3v-4.5"/></svg><span class="lang">Vollbild</span></button>
+  <button class="mehr" id="mehr" type="button" aria-label="Weitere Optionen" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v.01M10 10v.01M10 16v.01"/></svg></button>
 </header>
 <main id="buehne">
   <button class="schliessen" id="schliessen" type="button" aria-label="Vollbild beenden" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
@@ -31,12 +32,19 @@
   </div>
   <noscript><p class="meldung">Die Applets brauchen JavaScript. Bitte schalte es im Browser ein.</p></noscript>
 </main>
-<dialog class="teilmenue" id="teilmenue" aria-label="Applet teilen">
+<dialog class="klappmenue" id="mehrmenue" aria-label="Weitere Optionen">
+  <div class="inhalt eintraege">
+    <button type="button" id="mehrTeilen" hidden><svg class="pfeil" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 17.6C.9 9.6 5 5 11.3 4.6V2.2L18.6 8l-7.3 5.8v-2.6C6.8 11.4 3.6 13.4 2 17.6z"/></svg>Teilen</button>
+    <a href="../datenschutz/"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5l6 2.2v4.8c0 3.9-2.5 6.6-6 8-3.5-1.4-6-4.1-6-8V4.7z"/></svg>Datenschutz</a>
+    <a href="../impressum/"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 9.5V14M10 6.5v.01"/></svg>Impressum</a>
+  </div>
+</dialog>
+<dialog class="klappmenue" id="teilmenue" aria-label="Applet teilen">
   <div class="inhalt">
     <div class="link">
       <input id="link" type="text" readonly aria-label="Link zum Applet">
       <button class="knopf" id="kopieren" type="button" aria-label="Link kopieren" title="Link kopieren" autofocus>
-        <svg class="blatt" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7h10v10H7zM13 7V3H3v10h4"/></svg>
+        <svg class="blatt" viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="7" width="10.5" height="10.5" rx="2.5"/><path d="M13 7V5a2.5 2.5 0 0 0-2.5-2.5H5A2.5 2.5 0 0 0 2.5 5v5.5A2.5 2.5 0 0 0 5 13h2"/></svg>
         <svg class="haken" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>
       </button>
     </div>
