@@ -33,6 +33,9 @@
     const steigung = istE() ? X : z.a === 1 ? '' : mn(zahl(k)) + X;
     $('term-t').innerHTML = `<math>${kopf('<mi>t</mi>')}${gleich}${steigung}${steigung ? '<mo>+</mo>' : ''}<mn>1</mn></math>`;
     $('term-t').hidden = !z.tangente;
+    // Beim Treffer steht der Wert von e dabei, mit Basis e auch, warum der Faktor ln(a) wegfällt.
+    $('treffer').hidden = !istE();
+    $('treffer').innerHTML = `<math>${E}<mo>≈</mo><mn>2,718</mn></math>` + (z.basis ? `<math><mi>ln</mi><mo stretchy="false">(</mo>${E}<mo stretchy="false">)</mo><mo>=</mo><mn>1</mn></math>` : '');
   }
   function befund() {
     const k = zahl(Math.log(z.a)), ca = exakt() ? '' : 'etwa ';
@@ -41,20 +44,19 @@
     const t = `f′ ist das ${ca ? 'etwa ' : ''}${k}‑Fache von f.`;
     return z.tangente ? `${t} Die Tangente hat die Steigung f′(0) ≈ ${k}.` : t;
   }
-  const beschreibung = () => `a gleich ${istE() ? 'e' : zahl(z.a)}. ${befund()}`.replace(/−/g, 'minus ').replace(/′/g, ' Strich').replace('≈', 'ungefähr gleich');
+  const beschreibung = () => `a gleich ${istE() ? 'e, ungefähr 2,718' : zahl(z.a)}. ${istE() && z.basis ? 'ln von e ist 1. ' : ''}${befund()}`.replace(/−/g, 'minus ').replace(/′/g, ' Strich').replace('≈', 'ungefähr gleich');
 
   const symbol = (d) => `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="${d}" fill="currentColor"/></svg>`;
   function texte() {
     terme();
     $('befund').textContent = befund();
-    $('wert').innerHTML = `<math><mi>a</mi><mo>=</mo>${istE() ? E : ''}</math> ${istE() ? '≈ 2,72' : zahl(z.a)}`;
+    $('wert').innerHTML = `<math><mi>a</mi><mo>=</mo>${istE() ? E : ''}</math> ${istE() ? '' : zahl(z.a)}`;
     $('regler').value = z.a;
-    $('regler').setAttribute('aria-valuetext', istE() ? 'e, ungefähr 2,72' : zahl(z.a));
+    $('regler').setAttribute('aria-valuetext', istE() ? 'e, ungefähr 2,718' : zahl(z.a));
     $('weniger').disabled = z.a <= MIN;
     $('mehr').disabled = z.a >= MAX;
     $('basis').setAttribute('aria-pressed', z.basis);
     $('tangente').setAttribute('aria-pressed', z.tangente);
-    $('setzeE').disabled = istE();
     $('zurueck').disabled = !z.lauf && Object.keys(START).every((k) => z[k] === START[k]);
     if (!z.lauf) graph.setAttribute('aria-label', `Graphen von f und f′. ${beschreibung()}`);
     merke();
@@ -78,7 +80,8 @@
       if (window.parent !== window) window.parent.postMessage({ typ: 'adresse', hash }, '*'); // Rahmenseite app/ übernimmt die Einstellung
     }, 300);
   }
-  const passend = (v) => Math.max(MIN, Math.min(MAX, Number(v.toFixed(2))));
+  // 2,72 gilt als Treffer: Dann wird mit dem genauen Wert von e gerechnet.
+  const passend = (v) => { const r = Number(v.toFixed(2)); return r === 2.72 ? Math.E : Math.max(MIN, Math.min(MAX, r)); };
   function lies() {
     const t = new URLSearchParams(location.hash.slice(1)), a = parseFloat((t.get('a') || '').replace(',', '.'));
     z.a = t.get('a') === 'e' ? Math.E : Number.isFinite(a) ? passend(a) : START.a;
@@ -230,29 +233,33 @@
   }
   function stelle(a) { halteAn(); z.a = a; texte(); male(); sageAn(); }
 
-  // Der Regler springt in Zehnteln, − und + suchen in Hundertsteln nach e.
-  $('regler').addEventListener('input', (ev) => stelle(passend(Math.round(Number(ev.target.value) * 10) / 10)));
+  // Der Regler springt in Zehnteln und bleibt bei e etwas hängen, − und + gehen in Hundertsteln.
+  $('regler').addEventListener('input', (ev) => {
+    const v = Number(ev.target.value);
+    stelle(v > 2.65 && v < 2.82 ? Math.E : passend(Math.round(v * 10) / 10));
+  });
   $('regler').addEventListener('keydown', (ev) => {
     const r = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[ev.key];
-    if (r) { ev.preventDefault(); stelle(passend(Math.round(z.a * 10 + r) / 10)); }
+    if (r) { ev.preventDefault(); const n = passend(Math.round((istE() && r < 0 ? 2.8 : z.a) * 10 + r) / 10); stelle((z.a - Math.E) * (n - Math.E) < 0 ? Math.E : n); }
   });
   $('weniger').addEventListener('click', () => stelle(passend((istE() ? 2.72 : z.a) - 0.01)));
-  $('mehr').addEventListener('click', () => stelle(passend((istE() ? 2.71 : z.a) + 0.01)));
-  $('setzeE').addEventListener('click', () => stelle(Math.E));
+  $('mehr').addEventListener('click', () => stelle(passend((istE() ? 2.72 : z.a) + 0.01)));
   for (const k of ['basis', 'tangente']) $(k).addEventListener('click', () => { z[k] = !z[k]; texte(); male(); if (!z.lauf) sageAn(); });
   $('zurueck').addEventListener('click', () => { z.basis = START.basis; z.tangente = START.tangente; stelle(START.a); });
 
-  /* a läuft gleichmäßig zwischen 0,1 und 5 hin und her, bis man anhält oder selbst eingreift. */
+  /* a läuft gleichmäßig zwischen 0,1 und 5 hin und her, bis man anhält oder selbst eingreift. Bei e hält es kurz inne. */
   $('spielen').addEventListener('click', () => {
     if (z.lauf) { stelle(passend(z.a)); return; }
-    z.lauf = { bild: 0, zeit: 0, richtung: z.a >= MAX ? -1 : 1 };
+    z.lauf = { bild: 0, zeit: 0, warte: 0, richtung: z.a >= MAX ? -1 : 1 };
     spielknopf();
     const schritt = (jetzt) => {
       const l = z.lauf;
-      if (l.zeit) {
+      if (l.zeit && jetzt >= l.warte) {
+        const vor = z.a;
         z.a += l.richtung * 0.6 * Math.min(0.1, (jetzt - l.zeit) / 1000);
         if (z.a >= MAX) { z.a = MAX; l.richtung = -1; }
         if (z.a <= MIN) { z.a = MIN; l.richtung = 1; }
+        if ((vor - Math.E) * (z.a - Math.E) < 0) { z.a = Math.E; l.warte = jetzt + 1000; }
       }
       l.zeit = jetzt;
       texte(); zeichne();

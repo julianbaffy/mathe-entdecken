@@ -21,6 +21,10 @@
 .t::before { height: 2px; }
 .term.t { font-size: 1.25rem; }
 
+.rechts { flex: none; }
+.treffer { display: flex; align-items: center; justify-content: flex-end; gap: 24px; height: 44px; font-size: 1.25rem; }
+.treffer[hidden] { display: none; }
+
 .zeichnung { position: relative; min-height: 0; overflow: hidden; }
 .zeichnung canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
 .zeichnung canvas:active { cursor: grabbing; }
@@ -41,9 +45,8 @@ h1 { font-size: 1.125rem; }
 /* Platz für zwei Zeilen, damit beim Ziehen nichts verrutscht */
 .befund { min-height: 2.8em; margin-top: 12px; line-height: 1.4; font-weight: 500; text-wrap: balance; }
 
-.aktionen { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.aktionen { display: grid; gap: 8px; }
 .aktionen .knopf { padding: 0 8px; }
-.schalter { grid-column: 1 / -1; }
 .aktionen .schalter { justify-content: flex-start; padding: 0 14px; }
 .haken { fill: none; stroke: var(--tinte-2); stroke-width: 1.8; }
 .haken path { stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
@@ -80,9 +83,11 @@ h1 { font-size: 1.125rem; }
 
 /* Anzeige nach der Breite der Zeichnung; schmal steht die Tangente in einer dritten Zeile */
 @container buehne (max-width: 620px) {
-  .anzeige { flex-direction: column; align-items: stretch; justify-content: center; gap: 0; padding: 0 14px; }
+  .anzeige { position: relative; flex-direction: column; align-items: stretch; justify-content: center; gap: 0; padding: 0 14px; }
   .term, .term.t { height: 32px; font-size: 1.1875rem; }
   .term.t { height: 28px; font-size: 1rem; }
+  /* Bei a = e sind die Terme kurz, rechts daneben ist Platz. */
+  .treffer { position: absolute; top: 0; right: 14px; height: 100%; flex-direction: column; align-items: flex-end; justify-content: center; gap: 6px; font-size: 1.0625rem; }
 }
 @container buehne (max-width: 330px) {
   .term { font-size: 1.0625rem; gap: 7px; }
@@ -90,5 +95,5 @@ h1 { font-size: 1.125rem; }
 }
 @container buehne (max-width: 270px) {
   .term { font-size: 0.9375rem; }
-  .term.t { font-size: 0.875rem; }
+  .term.t, .treffer { font-size: 0.875rem; }
 }
