@@ -1,4 +1,4 @@
-# Mathe entdecken
+# Mathe erforschen
 
 Interaktive Applets für den Mathematikunterricht mit einer durchsuchbaren Übersicht.
 

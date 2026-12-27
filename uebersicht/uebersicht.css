@@ -7,7 +7,7 @@ body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100
 }
 h1 { font-size: 1.75rem; }
 
-/* Titel: „sehen“ steht schon da, „verstehen“ und „entdecken“ federn nacheinander von unten herein, das letzte Wort bleibt stehen.
+/* Titel: „sehen“ steht schon da, „verstehen“ und „erforschen“ federn nacheinander von unten herein, das letzte Wort bleibt stehen.
    Alle Wörter liegen in derselben Zelle, deshalb verschiebt sich nichts. */
 .worte { display: inline-grid; justify-items: start; clip-path: inset(-0.1em -100vw -0.1em -0.2em); } /* rechts offen für den aufgeklappten Titel */
 .worte span {
@@ -25,9 +25,9 @@ h1 { font-size: 1.75rem; }
 .worte.ruhig span { animation: none; }
 .worte.ruhig span:not(:last-child) { opacity: 0; transform: translateX(var(--x, 0px)); }
 
-/* Aufgeklappt stehen alle drei Wörter nebeneinander: „Mathe sehen, verstehen, entdecken“.
+/* Aufgeklappt stehen alle drei Wörter nebeneinander: „Mathe sehen, verstehen, erforschen“.
    uebersicht.js misst die Plätze (--x), die Gesamtbreite und die Verkleinerung für schmale Bildschirme (--mass).
-   „entdecken“ rückt nach rechts, die beiden anderen blenden an ihrem Platz ein.
+   „erforschen“ rückt nach rechts, die beiden anderen blenden an ihrem Platz ein.
    Die Fläche wird sofort so breit wie der ganze Satz, damit die Maus zwischen den Wörtern nicht herausfällt. */
 .titel {
   position: relative; display: block; width: max-content; padding: 0; border: 0; background: none; color: inherit;

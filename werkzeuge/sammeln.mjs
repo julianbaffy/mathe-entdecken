@@ -154,7 +154,7 @@ function ogTags(seite) {
 const mitTags = (html, seite) => (/property=["']?og:/i.test(html) ? html : html.replace(/<\/head>/i, (ende) => ogTags(seite) + ende));
 
 async function schreibeVorschau(ziel) {
-  const START = { bild: 'shared/startbild.png', alt: 'Der Graph einer Funktion in Form des Buchstabens M, darunter „Mathe entdecken“' };
+  const START = { bild: 'shared/startbild.png', alt: 'Der Graph einer Funktion in Form des Buchstabens M, darunter „Mathe erforschen“' };
   const ergaenze = (datei, seite) => writeFileSync(join(ziel, datei), mitTags(readFileSync(join(ziel, datei), 'utf8'), seite));
   const kurz = /<meta name="description" content="([^"]*)"/.exec(readFileSync(join(ziel, 'index.html'), 'utf8'))[1];
 
