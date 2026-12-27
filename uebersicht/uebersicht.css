@@ -47,7 +47,12 @@ h1 { font-size: 1.75rem; }
 .titel[aria-expanded="true"] .worte span:nth-child(2) { transition-delay: 110ms; }
 
 .kopf { overflow-x: clip; background: var(--flaeche); padding: calc(28px + env(safe-area-inset-top)) 0 20px; }
-.filter { display: grid; grid-template-columns: minmax(260px, 1fr) auto; gap: 16px 28px; align-items: center; margin-top: 18px; }
+/* Breit: links Titel und Suche, rechts daneben die beiden Filterzeilen. Bis 960 px stehen sie unter der Suche. */
+.kopf .innen { display: grid; grid-template-columns: minmax(260px, 1fr) auto; gap: 8px 40px; align-items: center; }
+.filter { display: contents; }
+.suchfeld { grid-area: 2 / 1; }
+.stufen { grid-area: 1 / 2; }
+.themenzeile { grid-area: 2 / 2; }
 .suchfeld { position: relative; }
 .suchfeld svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .suchfeld > svg { position: absolute; left: 15px; top: 14px; color: var(--tinte-2); pointer-events: none; }
@@ -61,13 +66,25 @@ h1 { font-size: 1.75rem; }
 .suchfeld input:focus { outline: 0; border-color: var(--blau); box-shadow: inset 0 0 0 1px var(--blau); }
 .suchfeld button { position: absolute; right: 0; top: 0; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: var(--radius); background: none; color: var(--tinte-2); cursor: pointer; touch-action: manipulation; }
 
-.stufen { display: flex; align-items: center; gap: 12px; font-weight: 550; }
-.filterknoepfe { display: flex; flex-wrap: wrap; gap: 6px; }
-.filterknoepfe .knopf { padding: 0; border-color: transparent; } /* Weiß auf Grau genügt; nur das Suchfeld behält eine Linie, damit es als Eingabefeld zu erkennen ist */
+/* Filter treten zurück: feine Schrift ohne Fläche, nur die Auswahl ist dunkel und fett. */
+.stufen { display: grid; grid-template-columns: 3.75rem minmax(0, 1fr); gap: 8px; align-items: center; font-weight: 550; }
+.filterknoepfe { display: flex; flex-wrap: wrap; gap: 0 2px; }
+/* Zu sehen sind 40 px, antippbar bleiben 48 px: Der durchsichtige Rand oben und unten gehört zum Knopf. */
+.filterknoepfe .knopf {
+  flex-direction: column; gap: 0; padding: 0; font-weight: 400;
+  border: solid transparent; border-width: 4px 0; border-radius: var(--radius) / calc(var(--radius) + 4px);
+  background-color: transparent; background-clip: padding-box;
+}
 .filterknoepfe .knopf:first-child, .themen .knopf { padding: 0 12px; }
-.themenzeile { grid-column: 1 / -1; }
-.stufen[hidden] { display: none; }
-.filterknoepfe .knopf[aria-pressed="true"] { background: var(--tinte); color: #fff; box-shadow: none; }
+/* Unsichtbare fette Kopie: hält den Platz frei, damit beim Auswählen nichts verrutscht. */
+.filterknoepfe .knopf::after { content: attr(data-text); height: 0; overflow: hidden; visibility: hidden; font-weight: 600; }
+.filterknoepfe .knopf:active { background-color: #dfe4eb; }
+.filterknoepfe .knopf[aria-pressed="true"] { background-color: var(--tinte); color: #fff; font-weight: 600; box-shadow: none; }
+@media (hover: hover) and (pointer: fine) {
+  .filterknoepfe .knopf:not(:disabled):hover { border-color: transparent; }
+  .filterknoepfe .knopf:not([aria-pressed="true"]):hover { background-color: #e4e8ee; }
+}
+.auswahl { display: none; } /* nur auf dem Handy, siehe unten */
 
 .anzahl { margin: 18px 0 12px; color: var(--tinte-2); }
 .karten { position: relative; list-style: none; margin: 0; padding: 0 0 48px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 32px 20px; }
@@ -121,12 +138,39 @@ h1 { font-size: 1.75rem; }
 .fusslinks a { display: inline-flex; align-items: center; min-height: 44px; }
 
 @media (max-width: 960px) {
-  .filter { grid-template-columns: minmax(0, 1fr); }
+  .kopf .innen { display: block; }
+  .filter { display: grid; margin-top: 18px; }
+  .suchfeld, .stufen { grid-area: auto; }
+  .suchfeld { margin-bottom: 8px; }
 }
 @media (max-width: 600px) {
   .innen { padding-left: 16px; padding-right: 16px; }
   .kopf { padding-top: calc(20px + env(safe-area-inset-top)); }
-  .stufen { align-items: start; flex-direction: column; gap: 6px; }
+
+  /* Zwei Auswahlfelder unter der Suche; die Werte klappen darunter auf und verschieben die Karten nicht. */
+  .kopf { position: relative; z-index: 1; }
+  .filter { position: relative; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .suchfeld { grid-column: 1 / -1; margin: 0; }
+  .stufen { display: block; }
+  .stufen > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .auswahl { display: flex; width: 100%; justify-content: start; border-color: transparent; font-weight: 550; }
+  .auswahl span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; line-height: 1.4; }
+  .auswahl small { margin-left: 6px; color: var(--tinte-2); font-size: 1rem; font-weight: 400; }
+  .auswahl svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform 160ms var(--ease-out); }
+  .auswahl[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .auswahl.gesetzt { background: var(--tinte); color: #fff; }
+  .filterknoepfe {
+    --abstand: 8px; /* bis zu den Knöpfen; Außenradius = Innenradius + Abstand */
+    position: absolute; left: 0; right: 0; top: calc(100% + 6px); display: none; gap: 6px; padding: calc(var(--abstand) - 1px);
+    border: 1px solid var(--linie); border-radius: calc(var(--radius) + var(--abstand)); background: var(--grund);
+    box-shadow: 0 8px 24px rgb(24 32 44 / 0.14); transform-origin: 25% 0; transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
+  }
+  .themen { transform-origin: 75% 0; }
+  .offen .filterknoepfe { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .offen .themen { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @starting-style { .offen .filterknoepfe { opacity: 0; transform: scale(0.97); } }
+  .filterknoepfe .knopf { border-width: 0; border-radius: var(--radius); }
+  .filterknoepfe .knopf:not([aria-pressed="true"], :active) { background-color: var(--flaeche); }
 
   /* Karten als Reihe: Bild links und ganz zu sehen, Text rechts, immer eine Spalte. */
   .karten { grid-template-columns: minmax(0, 1fr); gap: 16px; }
@@ -140,6 +184,10 @@ h1 { font-size: 1.75rem; }
   .kurz { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 0.9375rem; line-height: 1.35; }
   .angaben { gap: 0 10px; padding-top: 4px; font-size: 0.8125rem; }
 }
+@media (max-width: 350px) {
+  .auswahl { padding: 0 6px 0 10px; gap: 0; }
+  .auswahl small { margin-left: 4px; }
+}
 /* Zwischen Handy und zwei Spalten: Das Bild ist so breit, dass es im Format 8:5 die Kartenhöhe etwa füllt. */
 @media (min-width: 480px) and (max-width: 600px) {
   .karte { --bild: min(42%, 224px); min-height: 140px; }
@@ -152,7 +200,7 @@ h1 { font-size: 1.75rem; }
   .titel { transition: none; }
   .worte.klappt span, .worte.klappt span:last-child { transition: none; }
   .titel[aria-expanded="true"] .worte span:not(:last-child) { transition: opacity 200ms ease; }
-  .karte { transition: none; }
+  .karte, .filterknoepfe, .auswahl svg { transition: none; }
   .karte:active { transform: none; }
 }
 @keyframes wort-ein { from { opacity: 0; } }

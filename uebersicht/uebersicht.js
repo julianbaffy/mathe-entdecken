@@ -163,6 +163,9 @@
     $('leeren').hidden = !feld.value;
     markiere('stufen', gewaehlt);
     markiere('themen', gewaehlteThemen);
+    const klassen = bereiche(gewaehlt);
+    beschrifte('stufen', 'Klasse', gewaehlt, klassen.length > 5 ? `${gewaehlt.length} Klassen` : `Klasse ${klassen}`);
+    beschrifte('themen', 'Thema', gewaehlteThemen, gewaehlteThemen.length > 1 ? `${gewaehlteThemen.length} Themen` : gewaehlteThemen[0]);
 
     const wort = (n) => (n === 1 ? 'Applet' : 'Applets');
     const gefiltert = text || gewaehlt.length || gewaehlteThemen.length;
@@ -183,6 +186,7 @@
     const knopf = (text, label, klick) => {
       const k = knoten('button', 'knopf', text);
       k.type = 'button';
+      k.dataset.text = text;
       k.setAttribute('aria-label', label);
       k.addEventListener('click', () => { klick(); gleite(zeige); inAdresse(); });
       return k;
@@ -199,9 +203,43 @@
   function filterknoepfe() {
     filterzeile('stufen', stufen, 'Klasse', 'Alle Klassen', () => gewaehlt, (a) => { gewaehlt = a; });
     filterzeile('themen', themen, 'Thema', 'Alle Themen', () => gewaehlteThemen, (a) => { gewaehlteThemen = a; });
+    // Klassen ohne Applets erscheinen erst, wenn es dort etwas gibt
     const belegt = new Set(alle.flatMap((a) => a.stufen));
-    for (const k of $('stufen').children) k.disabled = !!k.dataset.wert && !belegt.has(Number(k.dataset.wert)) && !gewaehlt.includes(Number(k.dataset.wert));
+    for (const k of $('stufen').children) k.hidden = !!k.dataset.wert && !belegt.has(Number(k.dataset.wert)) && !gewaehlt.includes(Number(k.dataset.wert));
   }
+
+  /* ---------- Auswahlfelder auf dem Handy ---------- */
+  /* Dort liegen die Filterknöpfe unter zwei Feldern. Ein Feld bleibt offen, damit man mehrere Werte antippen kann. */
+  const zeilen = [...document.querySelectorAll('.stufen')];
+  const auswahlfeld = (zeile) => zeile.querySelector('.auswahl');
+  function oeffne(zeile) {
+    for (const z of zeilen) {
+      z.classList.toggle('offen', z === zeile);
+      auswahlfeld(z).setAttribute('aria-expanded', z === zeile);
+    }
+  }
+  function beschrifte(ort, name, auswahl, kurz) {
+    const k = auswahlfeld($(ort).parentElement);
+    k.classList.toggle('gesetzt', auswahl.length > 0);
+    k.firstElementChild.replaceChildren(...(auswahl.length ? [kurz] : [name, knoten('small', '', 'Alle')]));
+    k.setAttribute('aria-label', `${name}: ${auswahl.join(', ') || 'Alle'}`);
+  }
+  for (const z of zeilen) {
+    const k = knoten('button', 'knopf auswahl'), liste = z.querySelector('.filterknoepfe');
+    k.type = 'button';
+    k.setAttribute('aria-expanded', 'false');
+    k.setAttribute('aria-controls', liste.id);
+    k.innerHTML = '<span></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 8l4.5 4.5L14.5 8"/></svg>';
+    k.addEventListener('click', () => oeffne(z.classList.contains('offen') ? null : z));
+    liste.before(k);
+  }
+  for (const art of ['pointerdown', 'focusin']) document.addEventListener(art, (ev) => { if (!ev.target.closest('.offen')) oeffne(null); });
+  document.addEventListener('keydown', (ev) => {
+    const z = zeilen.find((x) => x.classList.contains('offen'));
+    if (ev.key !== 'Escape' || !z) return;
+    oeffne(null);
+    auswahlfeld(z).focus();
+  });
 
   /* ---------- Bewegung beim Filtern ---------- */
   /* Orte vorher merken, Liste ändern, Orte nachher messen: Jede Karte startet optisch am alten Ort und gleitet
