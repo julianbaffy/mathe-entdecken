@@ -1,0 +1,11 @@
+{
+  "titel": "Flächeninhalt eines Rechtecks",
+  "kurz": "Ein Rechteck Reihe für Reihe mit Einheitsquadraten füllen und so seinen Flächeninhalt bestimmen.",
+  "autor": ["J. Baldauf"],
+  "stufen": [5],
+  "thema": "Geometrie",
+  "schlagwoerter": ["Rechteck", "Quadrat", "Fläche", "Flächeninhalt", "Einheitsquadrat", "Quadratmeter", "Reihen", "Länge mal Breite"],
+  "bild": "vorschau.svg",
+  "lizenz": "CC BY-SA 4.0",
+  "stand": "2026-12-27"
+}

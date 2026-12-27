@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Flächeninhalt eines Rechtecks</title>
+<link rel="icon" href="../shared/logo/symbol-32.png" sizes="32x32">
+<link rel="icon" href="../shared/logo/symbol.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../shared/logo/symbol-180.png">
+<link rel="stylesheet" href="../shared/applet.css">
+<link rel="stylesheet" href="rechteckflaeche.css">
+</head>
+<body>
+<main class="applet">
+  <section class="buehne" aria-label="Darstellung">
+    <div class="anzeige ecke-frei">
+      <p class="anzahl"><span class="vorsatz"><span class="kurz">Anzahl der </span>Quadrate:</span> <span id="anzahl"></span></p>
+      <p class="flaeche" id="flaeche"></p>
+    </div>
+    <div class="zeichnung" id="zeichnung"><svg id="bild" role="img"></svg></div>
+  </section>
+
+  <aside class="bedienung" aria-label="Bedienung">
+    <h1>Flächeninhalt eines Rechtecks</h1>
+    <section class="gruppe" aria-labelledby="t-rechteck">
+      <h2 id="t-rechteck">Rechteck</h2>
+      <div class="zeile a">
+        <div class="kopf"><span class="name">Länge <math aria-hidden="true"><mi>a</mi></math></span><output class="wert" id="wert-a" for="regler-a" aria-live="off"></output></div>
+        <button class="knopf" id="weniger-a" type="button" aria-label="Länge a verkleinern"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        <input class="regler" id="regler-a" type="range" min="1" step="1" autocomplete="off" aria-label="Länge a">
+        <button class="knopf" id="mehr-a" type="button" aria-label="Länge a vergrößern"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M10 4v12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      </div>
+      <div class="zeile b">
+        <div class="kopf"><span class="name">Breite <math aria-hidden="true"><mi>b</mi></math></span><output class="wert" id="wert-b" for="regler-b" aria-live="off"></output></div>
+        <button class="knopf" id="weniger-b" type="button" aria-label="Breite b verkleinern"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        <input class="regler" id="regler-b" type="range" min="1" step="1" autocomplete="off" aria-label="Breite b">
+        <button class="knopf" id="mehr-b" type="button" aria-label="Breite b vergrößern"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M10 4v12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      </div>
+    </section>
+    <div class="quadrate">
+      <section class="gruppe" aria-labelledby="t-reihe">
+        <h2 id="t-reihe">Untere Reihe</h2>
+      <div class="zeile a">
+        <div class="kopf"><span class="name">nebeneinander</span><output class="wert" id="wert-x" for="regler-x" aria-live="off"></output></div>
+        <button class="knopf" id="weniger-x" type="button" aria-label="Quadrate nebeneinander verkleinern"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        <input class="regler" id="regler-x" type="range" min="1" step="1" autocomplete="off" aria-label="Quadrate nebeneinander">
+        <button class="knopf" id="mehr-x" type="button" aria-label="Quadrate nebeneinander vergrößern"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M10 4v12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      </div>
+      </section>
+      <section class="gruppe" aria-labelledby="t-reihen">
+        <h2 id="t-reihen">Anzahl der Reihen</h2>
+      <div class="zeile b">
+        <div class="kopf"><span class="name">übereinander</span><output class="wert" id="wert-y" for="regler-y" aria-live="off"></output></div>
+        <button class="knopf" id="weniger-y" type="button" aria-label="Reihen übereinander verkleinern"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        <input class="regler" id="regler-y" type="range" min="1" step="1" autocomplete="off" aria-label="Reihen übereinander">
+        <button class="knopf" id="mehr-y" type="button" aria-label="Reihen übereinander vergrößern"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M10 4v12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      </div>
+      </section>
+    </div>
+    <div class="aktionen">
+      <button class="knopf" id="masse" type="button" aria-pressed="true"><svg class="haken" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="4"/><path d="M5.5 10.5l3 3 6-7"/></svg>Bemaßung</button>
+      <button class="knopf" id="zurueck" type="button">Zurücksetzen</button>
+    </div>
+  </aside>
+  <p class="ansage" id="ansage" role="status"></p>
+</main>
+<script src="../shared/rahmen.js"></script>
+<script src="rechteckflaeche.js"></script>
+</body>
+</html>
