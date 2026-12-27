@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="de">
+<!-- Vorlage für shared/startbild.png, das Vorschaubild der Startseite beim Teilen (1200 × 630).
+     Neu erzeugen: node werkzeuge/teilbilder.mjs --startbild
+     Alles Wichtige steht in der Mitte: WhatsApp zeigt manchmal nur das mittlere Quadrat. -->
+<meta charset="utf-8">
+<style>
+  body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #fff; color: #18202c; }
+  svg { position: absolute; inset: 0; }
+  p { position: absolute; left: 0; right: 0; bottom: 56px; margin: 0; text-align: center; font: 700 76px/1 system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: -0.02em; }
+</style>
+<svg id="bild" width="1200" height="630" viewBox="0 0 1200 630" fill="none"></svg>
+<p>Mathe entdecken</p>
+<script>
+  // Der Graph des Logos, f(x) = −x⁴ + 2x² + 1/2, im Koordinatensystem
+  const ux = 150, uy = 210, ox = 600, oy = 424, f = (x) => -(x ** 4) + 2 * x * x + 0.5;
+  const X = (x) => ox + x * ux, Y = (y) => oy - y * uy;
+  let gitter = '', d = '';
+  for (let x = 0; x <= 1200; x += 75) gitter += `M${x} 0V${oy}`;
+  for (let y = oy; y >= 0; y -= 52.5) gitter += `M0 ${y}H1200`;
+  let r = 1.5; for (let i = 0; i < 20; i++) r -= f(r) / (-4 * r ** 3 + 4 * r);
+  for (let i = -4; i <= 204; i++) { const x = -r + (2 * r * i) / 200; // etwas über die Achse hinaus, unten abgeschnitten
+    d += `${d ? 'L' : 'M'}${X(x).toFixed(1)} ${Y(f(x)).toFixed(1)}`; }
+  document.getElementById('bild').innerHTML = `
+    <clipPath id="oben"><path d="M0 0H1200V${oy}H0z"/></clipPath>
+    <path d="${gitter}" stroke="#e6e9ee" stroke-width="2"/>
+    <path d="${d}Z" fill="#b9d3f5" clip-path="url(#oben)"/>
+    <path d="${d}" stroke="#18202c" stroke-width="16" stroke-linejoin="round" clip-path="url(#oben)"/>
+    <path d="M0 ${oy}H1200M${ox} 0V${oy}" stroke="#18202c" stroke-width="3"/>
+    <circle cx="${X(1)}" cy="${Y(1.5)}" r="25" fill="#c2560b" stroke="#fff" stroke-width="9"/>`;
+</script>
+</html>

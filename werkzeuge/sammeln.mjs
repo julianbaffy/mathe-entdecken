@@ -2,15 +2,17 @@
 
    node werkzeuge/sammeln.mjs               prüfen und apps.json schreiben (zum lokalen Testen)
    node werkzeuge/sammeln.mjs --pruefen     nur prüfen
-   node werkzeuge/sammeln.mjs --site _site  zusätzlich die fertige Website nach _site kopieren */
+   node werkzeuge/sammeln.mjs --site _site  die fertige Website nach _site schreiben, mit Vorschau für geteilte Links */
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { BREITE, HOEHE, teilbild } from './teilbilder.mjs';
 
 const WURZEL = resolve(process.env.SAMMLUNG_WURZEL || join(dirname(fileURLToPath(import.meta.url)), '..'));
 const KEINE_APPS = new Set(['shared', 'uebersicht', 'app', 'impressum', 'datenschutz', 'werkzeuge', 'extern', 'node_modules']);
 const PFLICHT = ['titel', 'kurz', 'autor', 'stufen', 'thema', 'schlagwoerter', 'bild', 'published', 'stand'];
-const ERLAUBT = new Set([...PFLICHT, 'lizenz', 'url']);
+const ERLAUBT = new Set([...PFLICHT, 'lizenz', 'url', 'ausschnitt']);
+const AUSSCHNITTE = ['oben', 'mitte', 'unten'];
 const KURZ_MAX = 140;
 const BILD_MAX_KB = 300;
 
@@ -71,6 +73,8 @@ function pruefe(pfad, extern, sammlung) {
     else if (statSync(join(pfad, app.bild)).size > BILD_MAX_KB * 1024) melde(`Vorschaubild ist größer als ${BILD_MAX_KB} KB`);
   }
 
+  if (da('ausschnitt') && !AUSSCHNITTE.includes(app.ausschnitt)) melde(`„ausschnitt“ muss einer dieser Werte sein: ${AUSSCHNITTE.join(', ')}`);
+
   if (extern) {
     let ok = false;
     try { ok = new URL(app.url).protocol === 'https:'; } catch { /* wird unten gemeldet */ }
@@ -82,6 +86,7 @@ function pruefe(pfad, extern, sammlung) {
   }
   if (fehler.length > vorher) return null;
 
+  ausschnitte.set(basename(pfad), app.ausschnitt || 'mitte');
   const ordner = `${extern ? 'extern/' : ''}${encodeURIComponent(basename(pfad))}/`;
   return {
     id: basename(pfad),
@@ -102,8 +107,9 @@ function pruefe(pfad, extern, sammlung) {
 
 const sammlung = lies(join(WURZEL, 'sammlung.json'));
 if (!sammlung) ende(fehler);
+if (!/^https:\/\/.+\/$/.test(sammlung.adresse)) fehler.push('sammlung.json: „adresse“ muss mit https:// beginnen und mit / enden');
 
-const apps = [], appOrdner = [];
+const apps = [], appOrdner = [], ausschnitte = new Map();
 for (const o of ordnerIn(WURZEL)) {
   if (KEINE_APPS.has(o)) continue;
   const pfad = join(WURZEL, o);
@@ -121,13 +127,65 @@ for (const a of apps.filter(Boolean)) {
   ids.add(a.id);
 }
 
-for (const h of hinweise) console.warn(process.env.GITHUB_ACTIONS ? `::warning::${h}` : `Hinweis: ${h}`);
+const weiseHin = (h) => console.warn(process.env.GITHUB_ACTIONS ? `::warning::${h}` : `Hinweis: ${h}`);
+hinweise.forEach(weiseHin);
 if (fehler.length) ende(fehler);
 
 apps.sort((a, b) => a.titel.localeCompare(b.titel, 'de'));
 const { titel, stufen, themen, links = [] } = sammlung;
-const ausgabe = `${JSON.stringify({ titel, stufen, themen, links, apps }, null, 2)}\n`;
+const alsText = (liste) => `${JSON.stringify({ titel, stufen, themen, links, apps: liste }, null, 2)}\n`;
 console.log(`${apps.length} Apps geprüft, alles in Ordnung.`);
+
+/* ---------- Vorschau für geteilte Links (Open Graph) ---------- */
+/* WhatsApp und andere Dienste führen kein JavaScript aus. Deshalb bekommt jede App beim Veröffentlichen eine eigene
+   Rahmenseite app/ordnername/ mit fertigen Angaben und einem PNG im passenden Format. */
+const geschuetzt = (t) => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function ogTags(seite) {
+  const voll = (pfad) => new URL(pfad, sammlung.adresse).href;
+  return [
+    ['property', 'og:type', 'website'], ['property', 'og:locale', 'de_DE'], ['property', 'og:site_name', titel],
+    ['property', 'og:title', seite.titel], ['property', 'og:description', seite.kurz], ['property', 'og:url', voll(seite.pfad)],
+    ['property', 'og:image', voll(seite.bild)], ['property', 'og:image:type', 'image/png'],
+    ['property', 'og:image:width', String(BREITE)], ['property', 'og:image:height', String(HOEHE)], ['property', 'og:image:alt', seite.alt],
+    ['name', 'twitter:card', 'summary_large_image'],
+  ].map(([art, name, wert]) => `<meta ${art}="${name}" content="${geschuetzt(wert)}">\n`).join('');
+}
+// Ersetzt mit Funktionen, damit ein $ im Text nichts auslöst.
+const mitTags = (html, seite) => (/property=["']?og:/i.test(html) ? html : html.replace(/<\/head>/i, (ende) => ogTags(seite) + ende));
+
+async function schreibeVorschau(ziel) {
+  const START = { bild: 'shared/startbild.png', alt: 'Der Graph einer Funktion in Form des Buchstabens M, darunter „Mathe entdecken“' };
+  const ergaenze = (datei, seite) => writeFileSync(join(ziel, datei), mitTags(readFileSync(join(ziel, datei), 'utf8'), seite));
+  const kurz = /<meta name="description" content="([^"]*)"/.exec(readFileSync(join(ziel, 'index.html'), 'utf8'))[1];
+
+  mkdirSync(join(ziel, 'teilbilder'));
+  const rahmen = readFileSync(join(ziel, 'app', 'index.html'), 'utf8');
+  const offen = [...apps];
+  const arbeite = async () => {
+    for (let a = offen.shift(); a; a = offen.shift()) {
+      let bild = { bild: `teilbilder/${encodeURIComponent(a.id)}.png`, alt: `Vorschaubild zu „${a.titel}“` };
+      try {
+        await teilbild(join(WURZEL, a.extern ? 'extern' : '', a.id, basename(a.bild)), join(ziel, 'teilbilder', `${a.id}.png`), ausschnitte.get(a.id));
+      } catch (e) { // Ein fehlendes Bild soll die Veröffentlichung nicht aufhalten.
+        weiseHin(`${a.id}: Bild zum Teilen nicht erzeugt, stattdessen gilt das der Startseite (${e.message.split('\n')[0]})`);
+        bild = START;
+      }
+      const seite = { titel: a.titel, kurz: a.kurz, pfad: a.seite, ...bild };
+      mkdirSync(join(ziel, 'app', a.id));
+      writeFileSync(join(ziel, 'app', a.id, 'index.html'), mitTags(rahmen, seite)
+        .replace(/<html /, () => `<html data-app="${geschuetzt(a.id)}" `)
+        .replace(/<meta charset="utf-8">/, (m) => `${m}\n<base href="../">`)
+        .replace(/<title>.*?<\/title>/, () => `<title>${geschuetzt(`${a.titel} – ${titel}`)}</title>\n<meta name="description" content="${geschuetzt(a.kurz)}">`));
+      if (!a.extern) ergaenze(join(a.id, 'index.html'), seite);
+    }
+  };
+  await Promise.all([arbeite(), arbeite(), arbeite()]);
+
+  ergaenze('index.html', { titel, kurz, pfad: '', ...START });
+  ergaenze(join('app', 'index.html'), { titel, kurz, pfad: '', ...START });
+  ergaenze(join('impressum', 'index.html'), { titel: `Impressum – ${titel}`, kurz, pfad: 'impressum/', ...START });
+  ergaenze(join('datenschutz', 'index.html'), { titel: `Datenschutzerklärung – ${titel}`, kurz, pfad: 'datenschutz/', ...START });
+}
 
 if (!nurPruefen) {
   if (site) {
@@ -138,10 +196,12 @@ if (!nurPruefen) {
     const filter = (p) => !basename(p).startsWith('.');
     for (const o of ['index.html', 'shared', 'uebersicht', 'app', 'impressum', 'datenschutz', ...appOrdner]) cpSync(join(WURZEL, o), join(ziel, o), { recursive: true, filter });
     if (existsSync(join(WURZEL, 'extern'))) cpSync(join(WURZEL, 'extern'), join(ziel, 'extern'), { recursive: true, filter });
-    writeFileSync(join(ziel, 'apps.json'), ausgabe);
+    for (const a of apps) a.seite = `app/${encodeURIComponent(a.id)}/`;
+    await schreibeVorschau(ziel);
+    writeFileSync(join(ziel, 'apps.json'), alsText(apps));
     console.log(`Website liegt in ${site}/`);
   } else {
-    writeFileSync(join(WURZEL, 'apps.json'), ausgabe);
+    writeFileSync(join(WURZEL, 'apps.json'), alsText(apps));
     console.log('apps.json geschrieben.');
   }
 }

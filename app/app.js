@@ -1,11 +1,14 @@
-/* Zeigt ein Applet der Sammlung im Rahmen: app/?id=binomialverteilung#einstellung */
+/* Zeigt ein Applet der Sammlung im Rahmen: app/binomialverteilung/#einstellung
+   Diese Seiten mit Vorschau für geteilte Links entstehen erst beim Veröffentlichen, lokal gilt app/?id=binomialverteilung.
+   Pfade gehen von document.baseURI aus: Das ist in beiden Fällen app/. */
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
-  const id = new URLSearchParams(location.search).get('id') || '';
+  const eigene = document.documentElement.dataset.app;
+  const id = eigene || new URLSearchParams(location.search).get('id') || '';
 
   // Zurück zur Übersicht mit der Suche und dem Filter, von denen man kam.
-  const uebersicht = new URL('../', location.href);
+  const uebersicht = new URL('../', document.baseURI);
   try {
     const von = new URL(document.referrer);
     if (von.origin === uebersicht.origin && von.pathname.replace(/index\.html$/, '') === uebersicht.pathname) $('zurueck').href = von.href;
@@ -32,7 +35,7 @@
       melde(`„${app.titel}“ liegt auf einer anderen Website.`, app.url, `${new URL(app.url).hostname} öffnen`);
       return;
     }
-    const adresse = () => new URL(`../${app.url}`, location.href).href + location.hash;
+    const adresse = () => new URL(`../${app.url}`, document.baseURI).href + location.hash;
     const rahmen = document.createElement('iframe');
     rahmen.title = app.titel;
     // Ohne allow-same-origin: Das Applet kann nicht auf den Rahmen und den Rest der Website zugreifen.
@@ -85,7 +88,9 @@
     .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
     .then((d) => {
       const app = d.apps.find((a) => a.id === id);
-      if (app) oeffne(app, d.titel); else melde('Dieses Applet gibt es in der Sammlung nicht oder nicht mehr.');
+      // Ältere Links und QR-Codes führen auf die eigene Seite weiter, damit auch von dort richtig geteilt wird.
+      if (app && app.seite && !eigene) location.replace(new URL(`../${app.seite}`, document.baseURI).href + location.hash);
+      else if (app) oeffne(app, d.titel); else melde('Dieses Applet gibt es in der Sammlung nicht oder nicht mehr.');
     })
     .catch((e) => {
       console.error(e);

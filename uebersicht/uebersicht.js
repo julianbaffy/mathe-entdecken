@@ -131,7 +131,7 @@
 
   function baueKarte(app) {
     const li = knoten('li'), a = knoten('a', 'karte'), inhalt = knoten('div', 'inhalt');
-    a.href = app.extern ? app.url : `app/?id=${encodeURIComponent(app.id)}`;
+    a.href = app.extern ? app.url : app.seite || `app/?id=${encodeURIComponent(app.id)}`;
     const bild = knoten('img');
     bild.src = app.bild; bild.alt = ''; bild.loading = 'lazy'; bild.width = 640; bild.height = 400;
     const einordnung = knoten('p', 'einordnung');
@@ -252,7 +252,8 @@
   /* Das Bild der Karte und die Fläche in app/ tragen für den Seitenwechsel denselben Namen („applet“).
      Der Browser macht daraus selbst eine Bewegung; ohne Unterstützung wechselt die Seite wie gewohnt. */
   function benenne(adresse, uebergang) {
-    const u = adresse && new URL(adresse), id = u && u.pathname.endsWith('/app/') && u.searchParams.get('id');
+    const u = adresse && new URL(adresse), m = u && /\/app\/(?:([^/]+)\/)?$/.exec(u.pathname);
+    const id = m && (m[1] ? decodeURIComponent(m[1]) : u.searchParams.get('id'));
     const eintrag = id && karten.get(alle.find((a) => a.id === id));
     if (!eintrag || !eintrag.li.isConnected) return;
     const bild = eintrag.li.querySelector('img');

@@ -32,12 +32,13 @@ Interaktive Applets für den Mathematikunterricht mit einer durchsuchbaren Über
 | `thema` | genau eines: Zahlen und Rechnen, Terme und Gleichungen, Funktionen, Geometrie, Analysis, Analytische Geometrie, Stochastik |
 | `schlagwoerter` | auch Synonyme, nach denen jemand suchen könnte |
 | `bild` | Dateiname im selben Ordner: webp, png, jpg oder svg |
+| `ausschnitt` | freiwillig: `oben`, `mitte` (Standard) oder `unten`; welcher Teil des Bildes beim Teilen stehen bleibt, siehe unten |
 | `published` | Datum der ersten Veröffentlichung, Jahr-Monat-Tag; bleibt bei Änderungen gleich. Die drei neuesten Apps tragen 30 Tage lang das Schild „Neu“ |
 | `stand` | Datum der letzten Änderung, Jahr-Monat-Tag |
 
 ### Die App im Rahmen
 
-Die Übersicht öffnet jede App in der Rahmenseite `app/?id=ordnername` mit Navigation, Impressum und Datenschutz. Für Links und QR-Codes nimm immer diese Adresse. Die App läuft dort abgeschottet in einem `iframe`. Deshalb gilt:
+Die Übersicht öffnet jede App in der Rahmenseite `app/ordnername/` mit Navigation, Impressum und Datenschutz. Ältere Links der Form `app/?id=ordnername` führen dorthin weiter; lokal gibt es nur diese Form. Für Links und QR-Codes nimm immer diese Adresse. Die App läuft dort abgeschottet in einem `iframe`. Deshalb gilt:
 
 - Cookies und `localStorage` stehen nicht zur Verfügung. Eine App, die sie ohne Absicherung verwendet, kann stehen bleiben.
 - Links zu anderen Websites brauchen `target="_blank"`.
@@ -54,6 +55,18 @@ Lege den Ordner unter `extern/` an. Er enthält nur das Vorschaubild und die `ap
 - Der Code läuft unter der Adresse der Sammlung: Was tut er, und lädt er etwas von fremden Servern nach?
 - Lizenz und Namensnennung sind mit der Autorin oder dem Autor geklärt.
 - Die App lässt sich am iPad mit dem Finger bedienen.
+
+## Vorschau beim Teilen
+
+Beim Veröffentlichen erhält jede Seite Open-Graph-Angaben, damit WhatsApp und andere Dienste zu einem Link Titel, Beschreibung und Bild zeigen. Bei Apps sind das `titel`, `kurz` und das Vorschaubild, automatisch als PNG auf 1200 × 630 Pixel zugeschnitten. Dabei fallen von einem Bild im Format 8:5 insgesamt 16 % der Höhe weg, normalerweise oben und unten je zur Hälfte. Stört das, hilft das Feld `ausschnitt`.
+
+Das Bild der Startseite ist `shared/startbild.png`. Nach einer Änderung an `werkzeuge/startbild.html` neu erzeugen:
+
+```bash
+node werkzeuge/teilbilder.mjs --startbild
+```
+
+Die Adresse der Website steht in `sammlung.json` unter `adresse`. Nach einem Umzug dort ändern. Dienste merken sich eine Vorschau oft tagelang, Änderungen erscheinen dort also verzögert.
 
 ## Lokal ansehen
 
