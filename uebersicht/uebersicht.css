@@ -46,7 +46,7 @@ h1 { font-size: 1.75rem; }
 .titel[aria-expanded="true"] .worte span:nth-child(1) { transition-delay: 60ms; }
 .titel[aria-expanded="true"] .worte span:nth-child(2) { transition-delay: 110ms; }
 
-.kopf { overflow-x: clip; background: var(--flaeche); border-bottom: 1px solid var(--linie); padding: calc(28px + env(safe-area-inset-top)) 0 20px; }
+.kopf { overflow-x: clip; background: var(--flaeche); padding: calc(28px + env(safe-area-inset-top)) 0 20px; }
 .filter { display: grid; grid-template-columns: minmax(260px, 1fr) auto; gap: 16px 28px; align-items: center; margin-top: 18px; }
 .suchfeld { position: relative; }
 .suchfeld svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
@@ -63,39 +63,43 @@ h1 { font-size: 1.75rem; }
 
 .stufen { display: flex; align-items: center; gap: 12px; font-weight: 550; }
 .filterknoepfe { display: flex; flex-wrap: wrap; gap: 6px; }
-.filterknoepfe .knopf { padding: 0; }
+.filterknoepfe .knopf { padding: 0; border-color: transparent; } /* Weiß auf Grau genügt; nur das Suchfeld behält eine Linie, damit es als Eingabefeld zu erkennen ist */
 .filterknoepfe .knopf:first-child, .themen .knopf { padding: 0 12px; }
 .themenzeile { grid-column: 1 / -1; }
 .stufen[hidden] { display: none; }
-.filterknoepfe .knopf[aria-pressed="true"] { background: var(--tinte); color: #fff; }
+.filterknoepfe .knopf[aria-pressed="true"] { background: var(--tinte); color: #fff; box-shadow: none; }
 
 .anzahl { margin: 18px 0 12px; color: var(--tinte-2); }
-.karten { position: relative; list-style: none; margin: 0; padding: 0 0 48px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 20px; }
+.karten { position: relative; list-style: none; margin: 0; padding: 0 0 48px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 32px 20px; }
 .geht { position: absolute; pointer-events: none; }
 /* Beim Ankommen erscheinen die Karten kurz nacheinander von unten. */
 .ankunft > li { animation: karte-herein 420ms var(--ease-out) backwards; animation-delay: calc(120ms + var(--platz) * 60ms); }
 @keyframes karte-herein { from { opacity: 0; transform: translateY(16px); } }
+/* Karten haben keinen Rahmen: Nur das Vorschaubild liegt auf einem leichten Verlauf, der Text steht frei auf der Seite.
+   Die Bilder haben weißen Grund. „multiply“ lässt ihn im Verlauf aufgehen, „isolation“ hält das in der Karte. */
 .karte {
-  --ecke: 12px;
-  position: relative; display: flex; flex-direction: column; height: 100%; overflow: hidden;
-  border: 1px solid var(--linie); border-radius: var(--ecke); background: var(--grund); color: inherit; text-decoration: none;
-  touch-action: manipulation; transition: transform 160ms var(--ease-out), border-color 140ms ease;
+  --ecke: 12px; --bild: 100%; /* Breite des Bildes */
+  position: relative; isolation: isolate; display: flex; flex-direction: column; height: 100%;
+  border-radius: var(--ecke); color: inherit; text-decoration: none;
+  touch-action: manipulation; transition: transform 160ms var(--ease-out);
+}
+.karte::before {
+  content: ""; position: absolute; left: 0; top: 0; width: var(--bild); aspect-ratio: 8 / 5;
+  border-radius: var(--ecke); background: linear-gradient(165deg, #fcfcfd, #f3f5f8);
 }
 .karte:active { transform: scale(0.985); }
 @media (hover: hover) and (pointer: fine) {
-  .karte:hover { border-color: #8f9bab; }
   .karte:hover h2 { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
 }
-.karte img { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; background: var(--flaeche); border-bottom: 1px solid var(--linie); }
-/* Innenradius = Außenradius der Karte minus Abstand zum Kartenrand, so laufen beide Rundungen um denselben Mittelpunkt.
-   Der Abstand zählt ab der Außenkante, „top“ und „right“ erst ab der Innenseite des 1px-Rahmens. */
+.karte img { position: relative; display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; border-radius: var(--ecke); mix-blend-mode: multiply; }
+/* Innenradius = Außenradius des Bildes minus Abstand zum Bildrand, so laufen beide Rundungen um denselben Mittelpunkt. */
 .neu {
   --abstand: 6px;
-  position: absolute; top: calc(var(--abstand) - 1px); right: calc(var(--abstand) - 1px);
+  position: absolute; top: var(--abstand); right: var(--abstand);
   padding: 4px 8px; border: 1px solid var(--tinte); border-radius: calc(var(--ecke) - var(--abstand));
   background: var(--grund); color: var(--tinte); font-size: 0.875rem; font-weight: 600; line-height: 1;
 }
-.inhalt { flex: 1; display: flex; flex-direction: column; gap: 4px; padding: 12px 14px 14px; overflow-wrap: anywhere; }
+.inhalt { flex: 1; display: flex; flex-direction: column; gap: 4px; padding-top: 10px; overflow-wrap: anywhere; }
 .karte h2 { font-size: 1.125rem; line-height: 1.3; hyphens: auto; }
 .einordnung { display: flex; flex-wrap: wrap; gap: 0 14px; font-weight: 550; font-size: 0.9375rem; }
 .thema { color: var(--tinte-2); }
@@ -108,7 +112,7 @@ h1 { font-size: 1.75rem; }
 .leer { display: grid; justify-items: start; gap: 16px; padding: 8px 0 48px; }
 .leer p { font-size: 1.125rem; max-width: 60ch; overflow-wrap: anywhere; }
 /* Die Fußzeile ist wie der Kopf leicht abgesetzt und bleibt auch bei wenigen Karten unten. */
-.fuss { margin-top: auto; padding: 24px 0 calc(12px + env(safe-area-inset-bottom)); background: var(--flaeche); border-top: 1px solid var(--linie); }
+.fuss { margin-top: auto; padding: 24px 0 calc(12px + env(safe-area-inset-bottom)); background: var(--flaeche); }
 .fuss a { color: var(--blau); text-underline-offset: 3px; }
 .hinweis h2 { font-size: 1rem; }
 .hinweis p { max-width: 60ch; margin-top: 4px; color: var(--tinte-2); }
@@ -123,6 +127,22 @@ h1 { font-size: 1.75rem; }
   .innen { padding-left: 16px; padding-right: 16px; }
   .kopf { padding-top: calc(20px + env(safe-area-inset-top)); }
   .stufen { align-items: start; flex-direction: column; gap: 6px; }
+
+  /* Karten als Reihe: Bild links und ganz zu sehen, Text rechts, immer eine Spalte. */
+  .karten { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .karte { --bild: 37%; min-height: 136px; padding-left: var(--bild); }
+  .karte::before { height: 100%; aspect-ratio: auto; }
+  .karte img { position: absolute; left: 0; top: 0; width: var(--bild); height: 100%; aspect-ratio: auto; object-fit: contain; }
+  .neu { right: auto; left: var(--abstand); }
+  .inhalt { gap: 2px; min-width: 0; padding: 4px 0 4px 14px; }
+  .karte h2 { font-size: 1.0625rem; line-height: 1.25; }
+  .einordnung { font-size: 0.875rem; }
+  .kurz { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 0.9375rem; line-height: 1.35; }
+  .angaben { gap: 0 10px; padding-top: 4px; font-size: 0.8125rem; }
+}
+/* Zwischen Handy und zwei Spalten: Das Bild ist so breit, dass es im Format 8:5 die Kartenhöhe etwa füllt. */
+@media (min-width: 480px) and (max-width: 600px) {
+  .karte { --bild: min(42%, 224px); min-height: 140px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ankunft > li { animation-name: wort-ein; }
@@ -132,7 +152,7 @@ h1 { font-size: 1.75rem; }
   .titel { transition: none; }
   .worte.klappt span, .worte.klappt span:last-child { transition: none; }
   .titel[aria-expanded="true"] .worte span:not(:last-child) { transition: opacity 200ms ease; }
-  .karte { transition: border-color 140ms ease; }
+  .karte { transition: none; }
   .karte:active { transform: none; }
 }
 @keyframes wort-ein { from { opacity: 0; } }

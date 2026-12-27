@@ -6,7 +6,7 @@ Interaktive Applets für den Mathematikunterricht mit einer durchsuchbaren Über
 
 1. Lege im Hauptverzeichnis einen Ordner an, zum Beispiel `strahlensaetze/`. Der Name wird Teil der Adresse, also am besten nur Kleinbuchstaben, Ziffern und Bindestriche.
 2. Lege die App hinein. Die Startseite heißt `index.html`.
-3. Lege ein Vorschaubild im Format 8:5 dazu (etwa 640 × 400 Pixel, höchstens 300 KB).
+3. Lege ein Vorschaubild im Format 8:5 dazu (etwa 640 × 400 Pixel, höchstens 300 KB). Nimm einen weißen Hintergrund: Die Übersicht lässt ihn in einem hellen Grau aufgehen.
 4. Lege eine `app.json` dazu:
 
 ```json

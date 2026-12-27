@@ -139,7 +139,7 @@
     inhalt.append(
       knoten('h2', '', app.titel),
       einordnung,
-      knoten('p', '', app.kurz),
+      knoten('p', 'kurz', app.kurz),
     );
     const passt = knoten('p', 'gefunden');
     inhalt.append(passt);
