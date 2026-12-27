@@ -1,0 +1,138 @@
+/* Graph, Tangente und Sekante haben im Term, in der Zeichnung und am Schalter dieselbe Farbe. */
+:root { --f: #00756a; --t: var(--blau); --s: var(--orange); }
+
+.applet {
+  display: grid;
+  /* --m vergrößert Anzeige und Bedienfeld auf großen Bildschirmen, z. B. am Beamer (gesetzt im Skript). */
+  grid-template-columns: minmax(0, 1fr) calc(368px * var(--m, 1));
+  height: 100vh; height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.buehne { container: buehne / inline-size; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); min-width: 0; min-height: 0; background: var(--grund); }
+
+/* Feste Höhe, damit die Zeichnung beim Einschalten der Sekante stehen bleibt */
+.anzeige { zoom: var(--m, 1); display: flex; flex-direction: column; justify-content: center; height: 112px; padding: 0 20px; border-bottom: 1px solid var(--linie); white-space: nowrap; }
+.oben { display: flex; align-items: center; min-width: 0; height: 44px; }
+/* Differenzenquotient und Ableitung stehen zum Vergleichen in einer Zeile. Ohne Sekante steht die Ableitung links unter f. */
+.unten { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-width: 0; height: 60px; }
+.unten[hidden] { display: none; }
+.term { min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; font-size: 1.375rem; }
+.term.f, .term.t { padding: 4px 0; }
+.term.f { flex: 1 1 auto; color: var(--f); }
+.term.t { flex: none; color: var(--t); font-size: 1.125rem; }
+.term.s { display: flex; align-items: center; flex: 0 1 auto; height: 100%; color: var(--s); font-size: 1.125rem; }
+.term.s:empty { display: none; }
+.term .allgemein { margin-right: 0.28em; }
+.kurz .allgemein, .kurz .grund { display: none; }
+.term .hinweis { font-size: 0.89em; font-weight: 500; }
+
+.flaechen { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); min-height: 0; background: var(--flaeche); }
+.ohne-lupe .flaechen { grid-template-columns: minmax(0, 1fr); }
+.ohne-lupe .lupe { display: none; }
+.zeichnung { position: relative; min-width: 0; min-height: 0; overflow: hidden; background: var(--grund); }
+.zeichnung canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.zeichnung canvas:active { cursor: grabbing; }
+/* Die Lupe ist ein eigenes Fenster mit Abstand zum großen Bild. */
+.lupe { margin: 12px; border: 2px solid #7c899b; border-radius: var(--radius); }
+.lupe canvas, .lupe canvas:active { cursor: default; }
+.ansicht { position: absolute; left: 12px; top: 12px; }
+.griff { position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; border-radius: 50%; touch-action: none; cursor: ew-resize; }
+
+.bedienung { zoom: var(--m, 1); display: flex; flex-direction: column; gap: 14px; min-height: 0; overflow-y: auto; padding: 14px 16px; background: var(--flaeche); border-left: 1px solid var(--linie); }
+h1 { font-size: 1.125rem; }
+.spalte { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.gruppe { display: grid; gap: 6px; min-width: 0; }
+
+.funktion { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.eingabe { display: flex; align-items: center; gap: 6px; height: 48px; padding: 0 12px; background: #fff; border: 1px solid #7c899b; border-radius: var(--radius); }
+.eingabe:focus-within { border-color: var(--blau); box-shadow: inset 0 0 0 1px var(--blau); }
+.eingabe math { flex: none; }
+.eingabe input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; padding: 0; background: transparent; color: inherit; font: 500 1.125rem var(--schrift); caret-color: var(--blau); -webkit-user-select: text; user-select: text; }
+.fehler { color: var(--fehler); font-size: 0.9375rem; }
+.beispiele { display: flex; gap: 6px; }
+.beispiele .knopf { flex: 1 1 auto; padding: 0 4px; }
+.beispiele .knopf math { font-size: 1em; }
+.tastatur { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.tastatur .knopf { min-width: 0; padding: 0; font-size: 1.0625rem; }
+.tastatur .fertig { grid-column: span 2; }
+.tastatur .zeichen { background: #e4e8ee; }
+/* Während der Eingabe gehört das Bedienfeld den Tasten; der Graph bleibt sichtbar. */
+.tippt .spalte > :not(.funktion), .tippt .spalte + .spalte { display: none; }
+
+.zeile { display: grid; grid-template-columns: 92px 48px minmax(0, 1fr) 48px; column-gap: 6px; align-items: center; }
+.wert { font-size: 1.0625rem; font-weight: 600; white-space: nowrap; }
+.regler::-webkit-slider-runnable-track { background: #7c899b; }
+.regler::-moz-range-track { background: #7c899b; }
+.regler:disabled { opacity: 0.35; cursor: default; }
+#zeile-h .wert { color: var(--s); }
+#zeile-h .regler::-webkit-slider-thumb { background: var(--s); }
+#zeile-h .regler::-moz-range-thumb { background: var(--s); }
+.aus .wert { opacity: 0.5; }
+
+.paar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.wahl { display: flex; }
+.wahl .knopf { padding: 0 11px; gap: 5px; white-space: nowrap; }
+.wahl .knopf:first-child { border-radius: var(--radius) 0 0 var(--radius); }
+.wahl .knopf:last-child { margin-left: -1px; border-radius: 0 var(--radius) var(--radius) 0; }
+.wahl .knopf[aria-pressed="true"] { z-index: 1; background: var(--tinte); color: #fff; }
+.wahl .knopf:disabled[aria-pressed="true"] { background: transparent; color: #8a94a3; border-color: var(--linie); box-shadow: none; }
+
+.schalter { justify-content: flex-start; padding: 0 14px; }
+.schalter { --ton: var(--tinte); }
+.schalter.t { --ton: var(--t); } .schalter.s { --ton: var(--s); }
+.haken { fill: none; stroke: var(--tinte-2); stroke-width: 1.8; }
+.haken path { stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+[aria-pressed="true"] .haken { stroke: var(--ton); }
+[aria-pressed="true"] .haken rect { fill: var(--ton); }
+[aria-pressed="true"] .haken path { opacity: 1; }
+.aktionen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.aktionen .knopf { padding: 0 6px; }
+.ansage { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Schmales Querformat, z. B. geteilter Bildschirm */
+@media (max-width: 860px) {
+  .applet { grid-template-columns: minmax(0, 1fr) 328px; }
+  .bedienung { padding: 12px; }
+}
+/* Hochformat: Zeichnung oben, die beiden Spalten nebeneinander darunter */
+@media (max-width: 960px) and (orientation: portrait), (max-width: 560px) {
+  .applet { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+  .bedienung { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 28px; padding: 14px 16px; border-left: 0; border-top: 1px solid var(--linie); }
+  h1 { grid-column: 1 / -1; }
+  .spalte { gap: 10px; }
+  .tippt .spalte:first-of-type { grid-column: 1 / -1; }
+}
+/* Handy: Die Zeichnung bleibt beim Blättern zu den Knöpfen sichtbar. */
+@media (max-width: 680px) and (orientation: portrait), (max-width: 560px) {
+  .applet { height: auto; grid-template-rows: auto auto; }
+  .buehne { position: sticky; top: 0; z-index: 1; grid-template-rows: auto 36vh; border-bottom: 1px solid var(--linie); }
+  .bedienung { display: flex; gap: 14px; overflow: visible; border-top: 0; }
+  .regler, .lupe canvas { touch-action: pan-y; }
+}
+/* Geringe Höhe, z. B. Handy quer */
+@media (max-height: 500px) and (min-width: 561px) {
+  .bedienung, .spalte { gap: 8px; }
+  .bedienung { padding: 8px 12px; }
+  h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .anzeige { height: 92px; }
+  .oben { height: 40px; }
+  .unten { height: 50px; }
+  .term.s, .term.t { font-size: 1rem; }
+}
+
+@container buehne (max-width: 560px) {
+  .anzeige { height: 96px; padding: 0 12px; }
+  .oben { height: 36px; }
+  .unten { height: 54px; gap: 12px; }
+  .term { font-size: 1.125rem; }
+  .term.s, .term.t { font-size: 1rem; }
+  .lupe { margin: 8px; }
+}
+@container buehne (max-width: 300px) {
+  .unten { gap: 8px; }
+  .term.t { font-size: 0.875rem; }
+}
+@media (max-width: 350px) {
+  .bedienung { padding: 14px 12px; }
+  .schalter, #loeschen { padding: 0 10px; }
+}

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Von der Sekante zur Tangente</title>
+<link rel="icon" href="../shared/logo/symbol-32.png" sizes="32x32">
+<link rel="icon" href="../shared/logo/symbol.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../shared/logo/symbol-180.png">
+<link rel="stylesheet" href="../shared/applet.css">
+<link rel="stylesheet" href="sekante-tangente.css">
+</head>
+<body>
+<main class="applet">
+  <section class="buehne" aria-label="Darstellung">
+    <div class="anzeige ecke-frei">
+      <div class="oben">
+        <div class="term f" id="term-f"></div>
+      </div>
+      <div class="unten" id="steigungen">
+        <div class="term s" id="term-s"></div>
+        <div class="term t" id="term-t"></div>
+      </div>
+    </div>
+    <div class="flaechen">
+      <div class="zeichnung">
+        <canvas id="graph" role="img"></canvas>
+        <button class="knopf ansicht" id="ansicht" type="button" hidden>Ansicht zurücksetzen</button>
+        <div class="griff" id="griff-p" role="slider" tabindex="0" aria-label="Punkt P"></div>
+        <div class="griff" id="griff-q" role="slider" tabindex="0" aria-label="Punkt Q"></div>
+      </div>
+      <div class="zeichnung lupe" id="lupenfeld">
+        <canvas id="lupe" role="img"></canvas>
+        <div class="griff" id="griff-l" role="slider" tabindex="0" aria-label="Punkt Q in der Lupe"></div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="bedienung" aria-label="Bedienung">
+    <h1>Von der Sekante zur Tangente</h1>
+    <div class="spalte">
+      <section class="funktion" id="funktion" aria-label="Funktion f">
+        <label class="eingabe">
+          <math aria-hidden="true"><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo></math>
+          <input id="feld" type="text" maxlength="80" inputmode="none" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Funktionsterm f von x" aria-describedby="fehler">
+        </label>
+        <p class="fehler" id="fehler" role="status" hidden></p>
+        <div class="beispiele" id="beispiele" role="group" aria-label="Beispielfunktionen"></div>
+        <div class="tastatur" id="tastatur" role="group" aria-label="Eingabetasten" hidden></div>
+      </section>
+      <div class="zeile" id="zeile-x">
+        <output class="wert" id="wert-x" for="regler-x" aria-live="off"></output>
+        <button class="knopf" id="weniger-x" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        <input class="regler" id="regler-x" type="range" min="-5" max="5" step="0.1" autocomplete="off">
+        <button class="knopf" id="mehr-x" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M10 4v12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      </div>
+      <button class="knopf schalter t" id="tangente" type="button"><svg class="haken" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="4"/><path d="M5.5 10.5l3 3 6-7"/></svg><span>Tangente in P</span></button>
+      <div class="paar">
+        <button class="knopf schalter t" id="spur" type="button"><svg class="haken" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="4"/><path d="M5.5 10.5l3 3 6-7"/></svg><span>Spur der Steigung</span></button>
+        <button class="knopf" id="loeschen" type="button" aria-label="Spur löschen">Löschen</button>
+      </div>
+    </div>
+    <div class="spalte">
+      <section class="gruppe" aria-label="Funktionenlupe">
+        <button class="knopf schalter" id="mitLupe" type="button"><svg class="haken" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="4"/><path d="M5.5 10.5l3 3 6-7"/></svg><span>Funktionenlupe</span></button>
+        <div class="zeile" id="zeile-z">
+        <output class="wert" id="wert-z" for="regler-z" aria-live="off"></output>
+        <button class="knopf" id="weniger-z" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        <input class="regler" id="regler-z" type="range" min="0" max="3" step="0.01" autocomplete="off">
+        <button class="knopf" id="mehr-z" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M10 4v12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      </div>
+      </section>
+      <section class="gruppe" aria-label="Sekante">
+        <div class="paar">
+          <button class="knopf schalter s" id="sekante" type="button"><svg class="haken" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="4"/><path d="M5.5 10.5l3 3 6-7"/></svg><span>Sekante</span></button>
+          <div class="wahl" role="group" aria-label="Zweiten Punkt festlegen">
+            <button class="knopf" id="modus-h" type="button" aria-label="mit h">mit <math><mi>h</mi></math></button>
+            <button class="knopf" id="modus-x" type="button" aria-label="mit x 2">mit <math><msub><mi>x</mi><mn>2</mn></msub></math></button>
+          </div>
+        </div>
+        <div class="zeile" id="zeile-h">
+        <output class="wert" id="wert-h" for="regler-h" aria-live="off"></output>
+        <button class="knopf" id="weniger-h" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        <input class="regler" id="regler-h" type="range" min="-3" max="3" step="0.1" autocomplete="off">
+        <button class="knopf" id="mehr-h" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M10 4v12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      </div>
+      </section>
+      <div class="aktionen">
+        <button class="knopf" id="naeher" type="button"></button>
+        <button class="knopf" id="zurueck" type="button">Zurücksetzen</button>
+      </div>
+    </div>
+  </aside>
+  <p class="ansage" id="ansage" role="status"></p>
+</main>
+<script src="../shared/rahmen.js"></script>
+<script src="../shared/term.js"></script>
+<script src="ableitung.js"></script>
+<script src="sekante-tangente.js"></script>
+</body>
+</html>
