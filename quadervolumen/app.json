@@ -1,0 +1,11 @@
+{
+  "titel": "Volumen eines Quaders",
+  "kurz": "Einen Quader Schicht für Schicht mit Einheitswürfeln füllen und so sein Volumen bestimmen.",
+  "autor": ["J. Baldauf"],
+  "stufen": [5, 6],
+  "thema": "Geometrie",
+  "schlagwoerter": ["Quader", "Volumen", "Rauminhalt", "Einheitswürfel", "Kubikmeter", "Schichten", "Schrägbild", "Körper"],
+  "bild": "vorschau.svg",
+  "lizenz": "CC BY-SA 4.0",
+  "stand": "2026-12-27"
+}
