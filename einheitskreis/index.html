@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Trigonometrische Funktionen</title>
+<link rel="icon" href="../shared/logo/symbol-32.png" sizes="32x32">
+<link rel="icon" href="../shared/logo/symbol.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../shared/logo/symbol-180.png">
+<link rel="stylesheet" href="../shared/applet.css">
+<link rel="stylesheet" href="einheitskreis.css">
+</head>
+<body>
+<main class="applet">
+  <div class="anzeige ecke-frei">
+    <span class="wert w" id="wert-w"></span>
+    <span class="wert sin" id="wert-sin"></span>
+    <span class="wert cos" id="wert-cos"></span>
+    <span class="wert tan" id="wert-tan"></span>
+  </div>
+  <div class="zeichnung">
+    <canvas id="graph" role="img"></canvas>
+    <div class="griff" id="griff" role="slider" tabindex="0" aria-label="Punkt P auf dem Einheitskreis, Winkel φ" aria-valuemin="0" aria-valuemax="360"></div>
+  </div>
+  <div class="wahl" role="group" aria-label="Winkelmaß">
+    <button id="grad" type="button">Grad</button>
+    <button id="bogen" type="button">Bogenmaß</button>
+  </div>
+  <section class="bedienung" aria-label="Bedienung">
+    <h1>Trigonometrische Funktionen</h1>
+    <div class="gruppe funktionen" role="group" aria-label="Funktionen">
+      <button class="knopf schalter sin" id="sin" type="button" aria-label="Sinus"><svg class="haken" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="4"/><path d="M5.5 10.5l3 3 6-7"/></svg>sin</button>
+      <button class="knopf schalter cos" id="cos" type="button" aria-label="Kosinus"><svg class="haken" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="4"/><path d="M5.5 10.5l3 3 6-7"/></svg>cos</button>
+      <button class="knopf schalter tan" id="tan" type="button" aria-label="Tangens"><svg class="haken" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="4"/><path d="M5.5 10.5l3 3 6-7"/></svg>tan</button>
+    </div>
+    <div class="gruppe spur">
+      <button class="knopf" id="punkt" type="button">Punkt zeichnen</button>
+      <button class="knopf schalter" id="auto" type="button"><svg class="haken" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="4"/><path d="M5.5 10.5l3 3 6-7"/></svg>Spur automatisch zeichnen</button>
+      <button class="knopf" id="loeschen" type="button">Spur löschen</button>
+    </div>
+  </section>
+  <p class="ansage" id="ansage" role="status"></p>
+</main>
+<script src="../shared/rahmen.js"></script>
+<script src="einheitskreis.js"></script>
+</body>
+</html>

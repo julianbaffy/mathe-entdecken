@@ -1,0 +1,12 @@
+{
+  "titel": "Trigonometrische Funktionen",
+  "kurz": "Einen Punkt auf dem Einheitskreis bewegen und sehen, wie die Graphen von Sinus, Kosinus und Tangens entstehen.",
+  "autor": ["J. Baldauf"],
+  "stufen": [10, 11],
+  "thema": "Funktionen",
+  "schlagwoerter": ["Winkelfunktionen", "Einheitskreis", "sin", "cos", "tan", "Sinus", "Cosinus", "Kosinus", "Tangens", "Sinusfunktion", "Kosinusfunktion", "Tangensfunktion", "Bogenmaß", "Gradmaß", "rechtwinkliges Dreieck", "Trigonometrie"],
+  "bild": "vorschau.svg",
+  "lizenz": "CC BY-SA 4.0",
+  "published": "2026-12-27",
+  "stand": "2026-12-27"
+}
