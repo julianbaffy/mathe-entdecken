@@ -19,6 +19,7 @@ Interaktive Applets für den Mathematikunterricht mit einer durchsuchbaren Über
   "schlagwoerter": ["Ähnlichkeit", "Verhältnis", "zentrische Streckung"],
   "bild": "vorschau.webp",
   "lizenz": "CC BY-SA 4.0",
+  "published": "2026-12-26",
   "stand": "2026-12-26"
 }
 ```
@@ -31,6 +32,7 @@ Interaktive Applets für den Mathematikunterricht mit einer durchsuchbaren Über
 | `thema` | genau eines: Zahlen und Rechnen, Terme und Gleichungen, Funktionen, Geometrie, Analysis, Analytische Geometrie, Stochastik |
 | `schlagwoerter` | auch Synonyme, nach denen jemand suchen könnte |
 | `bild` | Dateiname im selben Ordner: webp, png, jpg oder svg |
+| `published` | Datum der ersten Veröffentlichung, Jahr-Monat-Tag; bleibt bei Änderungen gleich. Die drei neuesten Apps tragen 30 Tage lang das Schild „Neu“ |
 | `stand` | Datum der letzten Änderung, Jahr-Monat-Tag |
 
 ### Die App im Rahmen

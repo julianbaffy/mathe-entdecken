@@ -118,6 +118,17 @@
     k.append(svg, knoten('span', '', text));
     return k;
   }
+  /* „Neu“ sind höchstens die drei neuesten Apps, und nur 30 Tage lang ab „published“ (der Tag selbst zählt mit).
+     Gerechnet wird beim Öffnen, damit das Schild auch ohne neue Veröffentlichung verschwindet. */
+  const NEU_TAGE = 30, NEU_MAX = 3;
+  let neue = new Set();
+  function neueste(apps, jetzt = new Date()) {
+    const heute = Date.UTC(jetzt.getFullYear(), jetzt.getMonth(), jetzt.getDate());
+    const alter = (a) => (heute - Date.parse(a.published)) / 864e5; // in Tagen, beide Daten als UTC-Mitternacht
+    return new Set(apps.filter((a) => alter(a) >= 0 && alter(a) < NEU_TAGE)
+      .sort((a, b) => alter(a) - alter(b) || a.titel.localeCompare(b.titel, 'de')).slice(0, NEU_MAX));
+  }
+
   function baueKarte(app) {
     const li = knoten('li'), a = knoten('a', 'karte'), inhalt = knoten('div', 'inhalt');
     a.href = app.extern ? app.url : `app/?id=${encodeURIComponent(app.id)}`;
@@ -137,7 +148,9 @@
     if (app.lizenz) angaben.append(angabe(app.lizenz.startsWith('CC') ? 'cc' : 'lizenz', 'Lizenz', app.lizenz));
     if (app.extern) angaben.append(angabe('extern', 'Öffnet', new URL(app.url).hostname));
     inhalt.append(angaben);
-    a.append(bild, inhalt);
+    a.append(bild);
+    if (neue.has(app)) a.append(knoten('span', 'neu', 'Neu'));
+    a.append(inhalt);
     li.append(a);
     return { li, passt };
   }
@@ -257,6 +270,7 @@
     .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
     .then((d) => {
       alle = d.apps; stufen = d.stufen;
+      neue = neueste(alle);
       eintraege = Suche.vorbereiten(alle);
       document.title = d.titel;
       themen = d.themen.filter((t) => alle.some((a) => a.thema === t)); // nur Themen, zu denen es etwas gibt

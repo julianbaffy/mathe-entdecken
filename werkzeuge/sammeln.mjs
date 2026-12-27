@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const WURZEL = resolve(process.env.SAMMLUNG_WURZEL || join(dirname(fileURLToPath(import.meta.url)), '..'));
 const KEINE_APPS = new Set(['shared', 'uebersicht', 'app', 'impressum', 'datenschutz', 'werkzeuge', 'extern', 'node_modules']);
-const PFLICHT = ['titel', 'kurz', 'autor', 'stufen', 'thema', 'schlagwoerter', 'bild', 'stand'];
+const PFLICHT = ['titel', 'kurz', 'autor', 'stufen', 'thema', 'schlagwoerter', 'bild', 'published', 'stand'];
 const ERLAUBT = new Set([...PFLICHT, 'lizenz', 'url']);
 const KURZ_MAX = 140;
 const BILD_MAX_KB = 300;
@@ -62,7 +62,7 @@ function pruefe(pfad, extern, sammlung) {
   for (const f of ['autor', 'schlagwoerter']) if (da(f) && !istTextliste(app[f])) melde(`„${f}“ muss eine Liste von Texten sein, zum Beispiel ["…", "…"]`);
   if (da('stufen') && !(Array.isArray(app.stufen) && app.stufen.length && app.stufen.every((s) => sammlung.stufen.includes(s)))) melde(`„stufen“ muss eine Liste aus diesen Zahlen sein: ${sammlung.stufen.join(', ')}`);
   if (da('thema') && !sammlung.themen.includes(app.thema)) melde(`Thema „${app.thema}“ ist unbekannt. Möglich sind: ${sammlung.themen.join(', ')}`);
-  if (da('stand') && !istDatum(app.stand)) melde('„stand“ muss ein Datum wie 2026-12-26 sein');
+  for (const f of ['published', 'stand']) if (da(f) && !istDatum(app[f])) melde(`„${f}“ muss ein Datum wie 2026-12-26 sein`);
 
   if (da('bild')) {
     if (typeof app.bild !== 'string' || !/^[\w-][\w.-]*\.(webp|png|jpe?g|svg)$/i.test(app.bild)) melde('„bild“ muss ein Dateiname im selben Ordner sein (webp, png, jpg oder svg)');
@@ -95,6 +95,7 @@ function pruefe(pfad, extern, sammlung) {
     url: extern ? app.url : ordner,
     extern,
     lizenz: app.lizenz || null,
+    published: app.published,
     stand: app.stand,
   };
 }
