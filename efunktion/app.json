@@ -1,0 +1,11 @@
+{
+  "titel": "Die e-Funktion",
+  "kurz": "Die Basis a verändern und herausfinden, wann eine Exponentialfunktion mit ihrer Ableitung übereinstimmt.",
+  "autor": ["J. Baldauf"],
+  "stufen": [11, 12],
+  "thema": "Analysis",
+  "schlagwoerter": ["Exponentialfunktion", "Ableitung", "eulersche Zahl", "natürlicher Logarithmus", "ln", "Tangente", "Basis", "Wachstum"],
+  "bild": "vorschau.svg",
+  "lizenz": "CC BY-SA 4.0",
+  "stand": "2026-12-27"
+}
