@@ -9,7 +9,7 @@ h1 { font-size: 1.75rem; }
 
 /* Titel: „sehen“ steht schon da, „verstehen“ und „entdecken“ federn nacheinander von unten herein, das letzte Wort bleibt stehen.
    Alle Wörter liegen in derselben Zelle, deshalb verschiebt sich nichts. */
-.worte { display: inline-grid; clip-path: inset(-0.1em -0.2em); }
+.worte { display: inline-grid; justify-items: start; clip-path: inset(-0.1em -100vw -0.1em -0.2em); } /* rechts offen für den aufgeklappten Titel */
 .worte span {
   grid-area: 1 / 1; --dauer: 800ms;
   animation: wort-herein var(--dauer) var(--start) both, wort-hinaus var(--dauer) var(--ende, 0s) forwards;
@@ -23,9 +23,30 @@ h1 { font-size: 1.75rem; }
 @keyframes wort-hinaus { to { transform: translateY(-125%); } }
 /* Wer aus einem Applet zurückkommt, sieht gleich den fertigen Titel. */
 .worte.ruhig span { animation: none; }
-.worte.ruhig span:not(:last-child) { visibility: hidden; }
+.worte.ruhig span:not(:last-child) { opacity: 0; transform: translateX(var(--x, 0px)); }
 
-.kopf { background: var(--flaeche); border-bottom: 1px solid var(--linie); padding: calc(28px + env(safe-area-inset-top)) 0 20px; }
+/* Aufgeklappt stehen alle drei Wörter nebeneinander: „Mathe sehen, verstehen, entdecken“.
+   uebersicht.js misst die Plätze (--x), die Gesamtbreite und die Verkleinerung für schmale Bildschirme (--mass).
+   „entdecken“ rückt nach rechts, die beiden anderen blenden an ihrem Platz ein.
+   Die Fläche wird sofort so breit wie der ganze Satz, damit die Maus zwischen den Wörtern nicht herausfällt. */
+.titel {
+  position: relative; display: block; width: max-content; padding: 0; border: 0; background: none; color: inherit;
+  font: inherit; text-align: left; white-space: nowrap; cursor: pointer; touch-action: manipulation;
+  transform-origin: left center; transition: transform 200ms var(--ease-out);
+}
+.titel[aria-expanded="true"] { width: var(--breite); transform: scale(var(--mass)); transition-duration: 280ms; }
+.worte span:not(:last-child)::after { content: ","; position: absolute; left: 100%; opacity: 0; }
+.worte { pointer-events: none; } /* unsichtbare Wörter sollen die Mausfläche nicht vergrößern */
+.worte.klappt span { transition: opacity 80ms ease; }
+.worte.klappt span:last-child { transition: transform 200ms 70ms var(--ease-out); } /* zurück erst, wenn der Weg frei ist */
+.worte.klappt span::after { transition: opacity 120ms ease; }
+.titel[aria-expanded="true"] .worte span { opacity: 1; transform: translateX(var(--x)); transition-duration: 280ms; }
+.titel[aria-expanded="true"] .worte span::after { opacity: 1; }
+.titel[aria-expanded="true"] .worte span:last-child { transition-delay: 0s; }
+.titel[aria-expanded="true"] .worte span:nth-child(1) { transition-delay: 60ms; }
+.titel[aria-expanded="true"] .worte span:nth-child(2) { transition-delay: 110ms; }
+
+.kopf { overflow-x: clip; background: var(--flaeche); border-bottom: 1px solid var(--linie); padding: calc(28px + env(safe-area-inset-top)) 0 20px; }
 .filter { display: grid; grid-template-columns: minmax(260px, 1fr) auto; gap: 16px 28px; align-items: center; margin-top: 18px; }
 .suchfeld { position: relative; }
 .suchfeld svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
@@ -99,6 +120,9 @@ h1 { font-size: 1.75rem; }
   .worte span { --dauer: 200ms; animation-name: wort-ein, wort-aus; animation-timing-function: ease; }
   .worte span:nth-child(1) { animation-name: none, wort-aus; }
   .worte span:nth-child(3) { animation-name: wort-ein, none; }
+  .titel { transition: none; }
+  .worte.klappt span, .worte.klappt span:last-child { transition: none; }
+  .titel[aria-expanded="true"] .worte span:not(:last-child) { transition: opacity 200ms ease; }
   .karte { transition: border-color 140ms ease; }
   .karte:active { transform: none; }
 }

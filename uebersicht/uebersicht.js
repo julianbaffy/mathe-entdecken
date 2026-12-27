@@ -10,6 +10,48 @@
   const ankunft = !(besuch === 'back_forward' || (besuch === 'navigate' && ausApplet));
   if (!ankunft) $('worte').classList.add('ruhig');
 
+  /* ---------- Titel aufklappen ---------- */
+  /* Verweilen mit der Maus, Tippen oder Enter zeigt alle drei Wörter nebeneinander, aber erst, wenn die erste Animation durch ist. */
+  const titel = $('titel'), worte = $('worte'), woerter = [...worte.children];
+  let mausDa = false, warte = 0;
+  const fertig = () => worte.classList.contains('ruhig');
+  const offen = () => titel.getAttribute('aria-expanded') === 'true';
+  function messe() {
+    const abstand = 0.52 * parseFloat(getComputedStyle(titel).fontSize); // Komma und Leerzeichen
+    let x = 0;
+    for (const w of woerter) { w.style.setProperty('--x', `${x}px`); x += w.offsetWidth + abstand; }
+    const breite = Math.ceil(worte.offsetLeft + x - abstand);
+    titel.style.setProperty('--breite', `${breite}px`);
+    titel.style.setProperty('--mass', Math.min(1, titel.parentElement.clientWidth / breite));
+  }
+  function klappe(auf) {
+    clearTimeout(warte);
+    if (!fertig() || auf === offen()) return;
+    if (auf) {
+      messe();
+      worte.getBoundingClientRect(); // Ausgangslage übernehmen, erst danach gelten die Übergänge
+      worte.classList.add('klappt');
+    }
+    titel.setAttribute('aria-expanded', auf);
+  }
+  const verweile = () => { warte = setTimeout(klappe, 150, true); }; // wer nur auf dem Weg zur Suche vorbeikommt, löst nichts aus
+  woerter[2].addEventListener('animationend', () => {
+    worte.classList.add('ruhig');
+    if (mausDa) verweile();
+  });
+  titel.addEventListener('pointerenter', (ev) => {
+    if (ev.pointerType !== 'mouse') return;
+    mausDa = true;
+    verweile();
+  });
+  titel.addEventListener('pointerleave', (ev) => {
+    if (ev.pointerType !== 'mouse') return;
+    mausDa = false;
+    klappe(false);
+  });
+  titel.addEventListener('click', (ev) => klappe(mausDa && ev.detail ? true : !offen())); // detail 0: Tastatur
+  addEventListener('resize', () => { if (offen()) messe(); });
+
   let alle = [], eintraege = [], stufen = [], gewaehlt = [], themen = [], gewaehlteThemen = [];
 
   function knoten(art, klasse, text) {
