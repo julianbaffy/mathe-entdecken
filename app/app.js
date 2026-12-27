@@ -64,8 +64,8 @@
      Der QR-Code entsteht im Browser (qr.js), die Adresse geht an keinen fremden Dienst. */
   function teilen(app) {
     const teilmenue = $('teilmenue'), feld = $('link'), kopieren = $('kopieren'), hinweis = $('teilhinweis');
-    let uhr = 0;
-    function ruhe() { clearTimeout(uhr); kopieren.classList.remove('kopiert'); hinweis.textContent = ''; hinweis.classList.remove('still'); }
+    function leereHinweis() { hinweis.textContent = ''; hinweis.classList.remove('still'); }
+    function ruhe() { kopieren.classList.remove('kopiert'); leereHinweis(); } // der Haken bleibt, bis das Menü neu geöffnet wird
     function zeige(knopf) {
       ruhe();
       if (feld.value !== location.href) { feld.value = location.href; $('qr').hidden = true; $('qrErzeugen').hidden = false; }
@@ -85,15 +85,15 @@
         if (ok) kopieren.focus();
       }
       ruhe();
+      void kopieren.offsetWidth; // beim erneuten Kopieren zeichnet sich der Haken noch einmal
       kopieren.classList.toggle('kopiert', ok);
       hinweis.classList.toggle('still', ok);
       hinweis.textContent = ok ? 'Link kopiert' : 'Kopieren nicht möglich. Der Link ist markiert.';
-      uhr = setTimeout(ruhe, 2500);
     });
 
     const bild = $('qrBild');
     $('qrErzeugen').addEventListener('click', () => {
-      ruhe();
+      leereHinweis();
       let punkte;
       try { punkte = QR.erzeuge(feld.value); } catch { hinweis.textContent = 'Der Link ist zu lang für einen QR-Code.'; return; }
       // 4 Kästchen heller Rand gehören zum Code; mindestens 1000 Pixel, damit er auch gedruckt scharf ist.

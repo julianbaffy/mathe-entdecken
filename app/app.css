@@ -62,7 +62,7 @@ iframe { display: block; width: 100%; height: 100%; border: 0; background: var(-
 .eintraege a:active, .eintraege button:active { background: #dfe4eb; }
 @media (hover: hover) and (pointer: fine) { .eintraege a:hover, .eintraege button:hover { background: var(--flaeche); } }
 .eintraege :focus-visible { outline-offset: -3px; }
-.link { display: flex; gap: 8px; }
+.link { display: flex; gap: 8px; margin-bottom: 8px; } /* der Abstand hängt hier und nicht am Hinweis, der mal da ist und mal nicht */
 .link input {
   flex: 1; width: 0; min-width: 0; height: 48px; padding: 0 12px; /* width: 0, sonst drückt die Eigenbreite des Felds das Menü rechts auf */
   border: 1px solid var(--linie); border-radius: var(--radius); background: var(--flaeche);
@@ -71,10 +71,13 @@ iframe { display: block; width: 100%; height: 100%; border: 0; background: var(-
 .link .knopf { flex: none; width: 48px; padding: 0; }
 .link .haken, .link .kopiert .blatt { display: none; }
 .link .kopiert .haken { display: block; stroke-width: 2.4; }
-.hinweis { margin: 6px 0 10px; color: var(--tinte-2); font-size: 0.875rem; }
-.hinweis:empty { margin: 0 0 8px; }
+@media (prefers-reduced-motion: no-preference) {
+  .link .kopiert .haken path { stroke-dasharray: 1 2; animation: zeichnen 300ms cubic-bezier(0.65, 0, 0.35, 1) backwards; }
+  @keyframes zeichnen { from { stroke-dashoffset: 1; } }
+}
+.hinweis { margin: -2px 0 10px; color: var(--tinte-2); font-size: 0.875rem; }
+.hinweis:empty { margin: 0; }
 .hinweis.still { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); } /* der Haken im Knopf genügt, vorgelesen wird es trotzdem */
-.hinweis.still + * { margin-top: 8px; }
 .qr { display: grid; gap: 8px; }
 .qr canvas { width: 100%; height: auto; border: 1px solid var(--linie); border-radius: var(--radius); }
 @media (prefers-reduced-motion: reduce) {
