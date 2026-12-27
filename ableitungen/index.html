@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Funktion und Ableitungen</title>
+<link rel="icon" href="../shared/logo/symbol-32.png" sizes="32x32">
+<link rel="icon" href="../shared/logo/symbol.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../shared/logo/symbol-180.png">
+<link rel="stylesheet" href="../shared/applet.css">
+<link rel="stylesheet" href="ableitungen.css">
+</head>
+<body>
+<main class="applet">
+  <section class="buehne" aria-label="Darstellung">
+    <div class="anzeige ecke-frei">
+      <div class="term f" id="term-f"></div>
+      <p class="satz" id="satz"></p>
+    </div>
+    <div class="zeichnung">
+      <canvas id="graph" role="img"></canvas>
+      <div class="stand f" id="stand-0"></div>
+      <div class="stand f1" id="stand-1"></div>
+      <div class="stand f2" id="stand-2"></div>
+      <button class="knopf ansicht" id="ansicht" type="button" hidden>Ansicht zurücksetzen</button>
+    </div>
+  </section>
+
+  <aside class="bedienung" aria-label="Bedienung">
+    <h1>Funktion und Ableitungen</h1>
+    <div class="spalte">
+      <section class="funktion" id="funktion" aria-label="Funktion f">
+        <label class="eingabe">
+          <math aria-hidden="true"><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo></math>
+          <input id="feld" type="text" maxlength="80" inputmode="none" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Funktionsterm f von x" aria-describedby="fehler">
+        </label>
+        <p class="fehler" id="fehler" role="status" hidden></p>
+        <div class="beispiele" id="beispiele" role="group" aria-label="Beispielfunktionen"></div>
+        <div class="tastatur" id="tastatur" role="group" aria-label="Eingabetasten" hidden></div>
+      </section>
+      <div class="zeile">
+        <output class="wert" id="wert-x" for="regler-x" aria-live="off"></output>
+        <button class="knopf" id="weniger-x" type="button" aria-label="x 0 verkleinern"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        <input class="regler" id="regler-x" type="range" step="any" autocomplete="off" aria-label="x 0">
+        <button class="knopf" id="mehr-x" type="button" aria-label="x 0 vergrößern"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M10 4v12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      </div>
+    </div>
+    <div class="spalte schalterfeld">
+      <div class="paar">
+        <button class="knopf schalter f1" id="mit1" type="button" aria-label="f Strich zeigen"><svg class="haken" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="4"/><path d="M5.5 10.5l3 3 6-7"/></svg><span><math><mi>f</mi><mo lspace="0.06em" rspace="0">′</mo></math></span></button>
+        <button class="knopf schalter f2" id="mit2" type="button" aria-label="f zwei Strich zeigen"><svg class="haken" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="4"/><path d="M5.5 10.5l3 3 6-7"/></svg><span><math><mi>f</mi><mo lspace="0.06em" rspace="0">″</mo></math></span></button>
+      </div>
+      <div class="paar">
+        <button class="knopf schalter f1" id="tangente" type="button"><svg class="haken" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="4"/><path d="M5.5 10.5l3 3 6-7"/></svg><span>Tangente</span></button>
+        <button class="knopf schalter" id="erklaerung" type="button"><svg class="haken" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="4"/><path d="M5.5 10.5l3 3 6-7"/></svg><span>Erklärung</span></button>
+      </div>
+      <button class="knopf schalter" id="punkte" type="button"><svg class="haken" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="4"/><path d="M5.5 10.5l3 3 6-7"/></svg><span>Besondere Punkte</span></button>
+      <div class="paar spurzeile">
+        <button class="knopf schalter" id="spur" type="button"><svg class="haken" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="4"/><path d="M5.5 10.5l3 3 6-7"/></svg><span>Nur als Spur</span></button>
+        <button class="knopf" id="loeschen" type="button" aria-label="Spur löschen">Löschen</button>
+      </div>
+      <button class="knopf" id="zurueck" type="button">Zurücksetzen</button>
+    </div>
+  </aside>
+  <p class="ansage" id="ansage" role="status"></p>
+</main>
+<script src="../shared/rahmen.js"></script>
+<script src="../shared/term.js"></script>
+<script src="analyse.js"></script>
+<script src="ableitungen.js"></script>
+</body>
+</html>
