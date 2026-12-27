@@ -29,7 +29,7 @@
 .zeichnung { position: relative; min-height: 0; overflow: hidden; }
 .zeichnung canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: pointer; }
 .zeichnung canvas:focus-visible { outline-offset: -3px; }
-.ablesen { position: absolute; left: 16px; right: 16px; top: 2px; height: 40px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; white-space: nowrap; pointer-events: none; }
+.ablesen { position: absolute; left: 16px; right: 16px; top: 2px; height: 48px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; white-space: nowrap; pointer-events: none; }
 .ablesen .tipp { white-space: normal; text-align: center; line-height: 1.25; font-size: 1rem; color: var(--tinte-2); }
 .ablesen math { font-size: 1em; }
 

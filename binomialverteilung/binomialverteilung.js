@@ -3,7 +3,7 @@
   const $ = (id) => document.getElementById(id);
   const B = window.Binomial;
   const F = { tinte: '#18202c', grau: '#505b6b', band: '#e9edf2', blau: '#1a5bb8', blauHell: '#b9d3f5', orange: '#b84e05', orangeHell: '#ffcf9e' };
-  const KOPF = 86, FUSS = 74, RAND = 68;   // Platz für Beschriftung oben, Griffe unten und seitlich
+  const KOPF = 94, FUSS = 74, RAND = 68;   // Platz für Beschriftung oben, Griffe unten und seitlich
   const ruhig = matchMedia('(prefers-reduced-motion: reduce)');
 
   /* Die Achsen hängen nur von dieser Auswahl ab, nie von n oder p.
@@ -35,6 +35,7 @@
   /* ---------- Texte ---------- */
   const setze = (id, html) => { const e = $(id); if (e._h !== html) { e._h = html; e.innerHTML = html; } };
   const mo = (s) => `<mo>${s}</mo>`, mi = (s) => `<mi>${s}</mi>`, mn = (s) => `<mn>${s}</mn>`;
+  const fest = (s) => `<mo stretchy="false">${s}</mo>`; // Safari streckt Klammern sonst auf die Höhe der Brüche daneben
   const math = (s) => `<math>${s}</math>`;
 
   function texte() {
@@ -64,7 +65,7 @@
       const basis = (oben, unten, dezimal) => (z.bruch ? `<mrow>${mo('(')}<mfrac>${mn(oben)}${mn(unten)}</mfrac>${mo(')')}</mrow>` : mn(dezimal));
       const [t, q] = z.bruch || [0, 0];
       setze('ablesen', `<span>${math(
-        mi('P') + mo('(') + mi('X') + mo('=') + mn(k) + mo(')') + mo('=')
+        mi('P') + fest('(') + mi('X') + mo('=') + mn(k) + fest(')') + mo('=')
         + `<mrow>${mo('(')}<mfrac linethickness="0">${mn(n)}${mn(k)}</mfrac>${mo(')')}</mrow>` + mo('·')
         + `<msup>${basis(t, q, kurz(p))}${mn(k)}</msup>` + mo('·')
         + `<msup>${basis(q - t, q, kurz(1 - p))}${mn(n - k)}</msup>`)} ${wahrscheinlich(w[k])}</span>`);
