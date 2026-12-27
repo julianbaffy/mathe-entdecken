@@ -9,23 +9,24 @@
 
   /* ---------- Zahlen und Terme ---------- */
   const istE = () => z.a === Math.E;
+  const zeigtE = () => istE() && z.basis; // Der Buchstabe e erscheint nur mit gewählter Basis e.
   const deutsch = (t) => t.replace('.', ',').replace('-', '−');
   // Während der Animation immer zwei Stellen, sonst zappelt die Anzeige.
   const zahl = (v) => deutsch(z.lauf ? v.toFixed(2) : String(Number(v.toFixed(2)) || 0));
-  const aText = () => (istE() ? 'e' : zahl(z.a));
-  const exakt = () => istE() || z.a === 1; // sonst ist der Faktor ln(a) gerundet
+  const aText = () => (istE() ? '2,718' : zahl(z.a));
+  const exakt = () => zeigtE() || z.a === 1; // sonst ist der Faktor ln(a) gerundet
   const mn = (t) => (t[0] === '−' ? `<mo form="prefix">−</mo><mn>${t.slice(1)}</mn>` : `<mn>${t}</mn>`);
   const hoch = (basis, exponent) => `<msup>${basis}<mrow>${exponent}</mrow></msup>`;
   const E = '<mi>e</mi>', X = '<mi>x</mi>';
 
   function terme() {
-    const k = Math.log(z.a), basisA = istE() ? E : `<mn>${aText()}</mn>`;
+    const k = Math.log(z.a), basisA = `<mn>${aText()}</mn>`;
     const ln = `<mrow><mi>ln</mi><mo stretchy="false">(</mo><mn>${aText()}</mn><mo stretchy="false">)</mo></mrow>`;
     const mal = '<mo>⋅</mo>', gleich = exakt() ? '<mo>=</mo>' : '<mo>≈</mo>';
     const kopf = (n) => `${n}<mo stretchy="false">(</mo>${X}<mo stretchy="false">)</mo>`;
     const fs = '<mrow><mi>f</mi><mo lspace="0.06em" rspace="0">′</mo></mrow>';
     let f, ab;
-    if (istE()) { f = hoch(E, X); ab = `<mo>=</mo>${f}`; }
+    if (zeigtE()) { f = hoch(E, X); ab = `<mo>=</mo>${f}`; }
     else if (z.basis) { f = hoch(E, ln + mal + X); ab = `<mo>=</mo>${ln}${mal}${f}`; }
     else { f = hoch(basisA, X); ab = `${gleich}${mn(zahl(k))}${mal}${f}`; }
     $('term-f').innerHTML = `<math>${kopf('<mi>f</mi>')}<mo>=</mo>${f}</math>`;
@@ -33,9 +34,9 @@
     const steigung = istE() ? X : z.a === 1 ? '' : mn(zahl(k)) + X;
     $('term-t').innerHTML = `<math>${kopf('<mi>t</mi>')}${gleich}${steigung}${steigung ? '<mo>+</mo>' : ''}<mn>1</mn></math>`;
     $('term-t').hidden = !z.tangente;
-    // Beim Treffer steht der Wert von e dabei, mit Basis e auch, warum der Faktor ln(a) wegfällt.
-    $('treffer').hidden = !istE();
-    $('treffer').innerHTML = `<math>${E}<mo>≈</mo><mn>2,718</mn></math>` + (z.basis ? `<math><mi>ln</mi><mo stretchy="false">(</mo>${E}<mo stretchy="false">)</mo><mo>=</mo><mn>1</mn></math>` : '');
+    // Mit Basis e steht beim Treffer dabei, wie groß e ist und warum der Faktor ln(a) wegfällt.
+    $('treffer').hidden = !zeigtE();
+    $('treffer').innerHTML = `<math>${E}<mo>≈</mo><mn>2,718</mn></math><math><mi>ln</mi><mo stretchy="false">(</mo>${E}<mo stretchy="false">)</mo><mo>=</mo><mn>1</mn></math>`;
   }
   function befund() {
     const k = zahl(Math.log(z.a)), ca = exakt() ? '' : 'etwa ';
@@ -44,15 +45,15 @@
     const t = `f′ ist das ${ca ? 'etwa ' : ''}${k}‑Fache von f.`;
     return z.tangente ? `${t} Die Tangente hat die Steigung f′(0) ≈ ${k}.` : t;
   }
-  const beschreibung = () => `a gleich ${istE() ? 'e, ungefähr 2,718' : zahl(z.a)}. ${istE() && z.basis ? 'ln von e ist 1. ' : ''}${befund()}`.replace(/−/g, 'minus ').replace(/′/g, ' Strich').replace('≈', 'ungefähr gleich');
+  const beschreibung = () => `a gleich ${zeigtE() ? 'e, ungefähr 2,718' : aText()}. ${zeigtE() ? 'ln von e ist 1. ' : ''}${befund()}`.replace(/−/g, 'minus ').replace(/′/g, ' Strich').replace('≈', 'ungefähr gleich');
 
   const symbol = (d) => `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="${d}" fill="currentColor"/></svg>`;
   function texte() {
     terme();
     $('befund').textContent = befund();
-    $('wert').innerHTML = `<math><mi>a</mi><mo>=</mo>${istE() ? E : ''}</math> ${istE() ? '' : zahl(z.a)}`;
+    $('wert').innerHTML = `<math><mi>a</mi><mo>=</mo>${zeigtE() ? E : ''}</math> ${zeigtE() ? '' : aText()}`;
     $('regler').value = z.a;
-    $('regler').setAttribute('aria-valuetext', istE() ? 'e, ungefähr 2,718' : zahl(z.a));
+    $('regler').setAttribute('aria-valuetext', zeigtE() ? 'e, ungefähr 2,718' : aText());
     $('weniger').disabled = z.a <= MIN;
     $('mehr').disabled = z.a >= MAX;
     $('basis').setAttribute('aria-pressed', z.basis);
