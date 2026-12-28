@@ -1,7 +1,7 @@
 {
   "titel": "Binomialverteilung",
   "kurz": "Beobachten, wie n und p Lage, Breite und Form der Verteilung bestimmen.",
-  "beschreibung": "Histogramm mit Reglern für n und p: Erwartungswert, Standardabweichung und Wahrscheinlichkeiten von Intervallen ablesen.",
+  "beschreibung": "Erkunde den Zusammenhang zwischen den Parametern n und p und der Form der Binomialverteilung. Histogramm mit Reglern für n und p: Erwartungswert, Standardabweichung und Wahrscheinlichkeiten von Intervallen ablesen.",
   "autor": ["J. Baldauf"],
   "stufen": [12, 13],
   "thema": "Stochastik",
