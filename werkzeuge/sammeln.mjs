@@ -15,7 +15,7 @@ const ERLAUBT = new Set([...PFLICHT, 'lizenz', 'url', 'ausschnitt', 'beschreibun
 const AUSSCHNITTE = ['oben', 'mitte', 'unten'];
 const KURZ_MAX = 140;
 const BESCHREIBUNG_MAX = 300; // Google nennt keine Grenze, zeigt lange Texte aber gekürzt
-const INFO_MAX = 600;
+const INFO_MAX = 1000;
 const BILD_MAX_KB = 300;
 
 const args = process.argv.slice(2);
@@ -71,7 +71,7 @@ function pruefe(pfad, extern, sammlung) {
     else {
       for (const f of Object.keys(i)) if (!['text', 'fragen', 'verwandt'].includes(f)) melde(`unbekanntes Feld „${f}“ in „info“`);
       if (i.text.length > INFO_MAX) melde(`„text“ in „info“ hat ${i.text.length} Zeichen, erlaubt sind ${INFO_MAX}`);
-      for (const f of ['fragen', 'verwandt']) if (f in i && !istTextliste(i[f])) melde(`„${f}“ in „info“ muss eine Liste von Texten sein`);
+      for (const f of ['fragen', 'verwandt']) if (f in i && !(Array.isArray(i[f]) && i[f].every(istText))) melde(`„${f}“ in „info“ muss eine Liste von Texten sein`);
     }
   }
   for (const f of ['autor', 'schlagwoerter']) if (da(f) && !istTextliste(app[f])) melde(`„${f}“ muss eine Liste von Texten sein, zum Beispiel ["…", "…"]`);

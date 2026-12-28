@@ -12,7 +12,7 @@
   "published": "2026-12-22",
   "stand": "2026-12-27",
   "info": {
-    "text": "Durch das Serschieben der Regler für n und p können Lernende zunächst qualitativ im Histogramm beobachten, wie sich die Lage, Breite und Form der Binomialverteilung verändern. Hilfreich dabei ist auch das Werkzeug 'Verteilung festhalten', um die Veränderung im direkten Vergleich zu beobachten. Durch die Anzeige der Kenngrößen der Binomialverteilung können diese auch quantitativ beschrieben werden. Mithilfe des Werkzeugs 'Intervall' können auch die kumulierte Binomialverteilung und Hypothesentests visualisiert werden.",
+    "text": "Durch das Verschieben der Regler für n und p können Lernende zunächst qualitativ im Histogramm beobachten, wie sich die Lage, Breite und Form der Binomialverteilung verändern. Hilfreich dabei ist auch das Werkzeug 'Verteilung festhalten', um die Veränderung im direkten Vergleich zu beobachten. Durch die Anzeige der Kenngrößen der Binomialverteilung können diese auch quantitativ beschrieben werden. Mithilfe des Werkzeugs 'Intervall' können auch die kumulierte Binomialverteilung und Hypothesentests visualisiert werden.",
     "fragen": [
       "Für welche Werte von p ist das Histogramm symmetrisch?",
       "Halte eine Verteilung fest und vervierfache dann n. Wie ändern sich Erwartungswert und Standardabweichung?"

@@ -50,7 +50,7 @@ Mit dem Feld `info` erscheint in der Leiste über der App ein Knopf „Info“. 
 }
 ```
 
-`text` hat höchstens 600 Zeichen. `fragen` und `verwandt` sind freiwillig.
+`text` hat am besten bis 600, höchstens 1000 Zeichen. `fragen` und `verwandt` sind freiwillig und dürfen leer sein.
 
 ### Die App im Rahmen
 
