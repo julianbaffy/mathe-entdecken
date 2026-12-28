@@ -1,6 +1,7 @@
 {
   "titel": "Die e-Funktion",
   "kurz": "Die Basis a verändern und herausfinden, wann eine Exponentialfunktion mit ihrer Ableitung übereinstimmt.",
+  "beschreibung": "Basis a verändern und entdecken, wann eine Exponentialfunktion mit ihrer Ableitung übereinstimmt: So entsteht die eulersche Zahl e.",
   "autor": ["J. Baldauf"],
   "stufen": [11, 12],
   "thema": "Analysis",

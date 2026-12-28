@@ -1,6 +1,7 @@
 {
   "titel": "Transformationen von Funktionen",
   "kurz": "Graphen strecken, stauchen, spiegeln und verschieben: ganzrationale Funktionen und Sinus.",
+  "beschreibung": "Funktionen mit den Parametern a, b, c und d strecken, stauchen, spiegeln und verschieben, auch mit eigenem Funktionsterm.",
   "autor": ["J. Baldauf"],
   "stufen": [10, 11],
   "thema": "Funktionen",

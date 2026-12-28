@@ -1,6 +1,7 @@
 {
   "titel": "Trigonometrische Funktionen",
   "kurz": "Einen Punkt auf dem Einheitskreis bewegen und sehen, wie die Graphen von Sinus, Kosinus und Tangens entstehen.",
+  "beschreibung": "Punkt auf dem Einheitskreis ziehen und sehen, wie die Graphen von Sinus, Kosinus und Tangens entstehen, in Grad und Bogenmaß.",
   "autor": ["J. Baldauf"],
   "stufen": [10, 11],
   "thema": "Funktionen",

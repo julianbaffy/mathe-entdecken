@@ -1,6 +1,7 @@
 {
   "titel": "Volumen eines Quaders",
   "kurz": "Einen Quader Schicht für Schicht mit Einheitswürfeln füllen und so sein Volumen bestimmen.",
+  "beschreibung": "Quader Schicht für Schicht mit Einheitswürfeln füllen und verstehen, warum das Volumen Breite mal Tiefe mal Höhe ist.",
   "autor": ["J. Baldauf"],
   "stufen": [5, 6],
   "thema": "Geometrie",

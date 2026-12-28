@@ -27,6 +27,7 @@ Interaktive Applets für den Mathematikunterricht mit einer durchsuchbaren Über
 | Feld | Bedeutung |
 |---|---|
 | `kurz` | ein Satz, höchstens 140 Zeichen |
+| `beschreibung` | freiwillig: Text für Suchmaschinen, höchstens 140 Zeichen, siehe „Suchmaschinen“; sonst gilt `kurz` |
 | `autor` | Liste; nur Namen, deren Nennung zugestimmt wurde |
 | `stufen` | alle passenden Klassen als Zahlen |
 | `thema` | genau eines: Zahlen und Rechnen, Terme und Gleichungen, Funktionen, Geometrie, Analysis, Analytische Geometrie, Stochastik |
@@ -70,7 +71,11 @@ node werkzeuge/teilbilder.mjs --startbild
 
 Die Adresse der Website steht in `sammlung.json` unter `adresse`. Nach einem Umzug dort ändern. Dienste merken sich eine Vorschau oft tagelang, Änderungen erscheinen dort also verzögert.
 
-## Sitemap
+## Suchmaschinen
+
+Unter dem Titel zeigen Suchmaschinen oft die Beschreibung einer Seite. Sie entsteht aus `beschreibung` (sonst `kurz`) und den Klassen. Eine gute Beschreibung sagt in ein bis zwei Sätzen, was man in genau dieser App tut und lernt. Das Wichtigste steht vorn, und eine bloße Aufzählung von Begriffen hilft nicht.
+
+Jede App liegt unter zwei Adressen, im Rahmen (`app/ordnername/`) und allein (`ordnername/`). Beide nennen beim Veröffentlichen die Adresse im Rahmen als maßgeblich (`rel="canonical"`).
 
 Beim Veröffentlichen entstehen auch `sitemap.xml` und `robots.txt`, damit Suchmaschinen alle Apps finden. Sie richten sich nach den `app.json`-Dateien und nach `adresse` in `sammlung.json`. Von Hand ist nichts zu pflegen, nur `stand` sollte stimmen.
 

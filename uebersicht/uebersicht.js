@@ -311,7 +311,6 @@
       alle = d.apps; stufen = d.stufen;
       neue = neueste(alle);
       eintraege = Suche.vorbereiten(alle);
-      document.title = d.titel;
       themen = d.themen.filter((t) => alle.some((a) => a.thema === t)); // nur Themen, zu denen es etwas gibt
       ausAdresse();
       filterknoepfe();

@@ -1,6 +1,7 @@
 {
   "titel": "Funktion und Ableitungen",
   "kurz": "Eine Stelle verschieben und an f, f′ und f″ ablesen, wo Hoch-, Tief-, Sattel- und Wendepunkte liegen.",
+  "beschreibung": "f, f′ und f″ untereinander: Eine Stelle verschieben und ablesen, wo Extrempunkte, Wendepunkte und Sattelpunkte liegen.",
   "autor": ["J. Baldauf"],
   "stufen": [11],
   "thema": "Analysis",

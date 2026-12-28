@@ -1,6 +1,7 @@
 {
   "titel": "Von der Sekante zur Tangente",
   "kurz": "Mit der Funktionenlupe heranzoomen und sehen, wie aus der Sekante die Tangente wird.",
+  "beschreibung": "Ableitung anschaulich: Sekante und Differenzenquotient nähern sich der Tangente, die Funktionenlupe vergrößert den Graphen.",
   "autor": ["J. Baldauf"],
   "stufen": [11],
   "thema": "Analysis",

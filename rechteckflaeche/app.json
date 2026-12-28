@@ -1,6 +1,7 @@
 {
   "titel": "Flächeninhalt eines Rechtecks",
   "kurz": "Ein Rechteck Reihe für Reihe mit Einheitsquadraten füllen und so seinen Flächeninhalt bestimmen.",
+  "beschreibung": "Rechteck Reihe für Reihe mit Einheitsquadraten füllen und verstehen, warum der Flächeninhalt Länge mal Breite ist.",
   "autor": ["J. Baldauf"],
   "stufen": [5],
   "thema": "Geometrie",

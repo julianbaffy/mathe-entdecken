@@ -11,7 +11,7 @@ import { BREITE, HOEHE, teilbild } from './teilbilder.mjs';
 const WURZEL = resolve(process.env.SAMMLUNG_WURZEL || join(dirname(fileURLToPath(import.meta.url)), '..'));
 const KEINE_APPS = new Set(['shared', 'uebersicht', 'app', 'impressum', 'datenschutz', 'werkzeuge', 'extern', 'node_modules']);
 const PFLICHT = ['titel', 'kurz', 'autor', 'stufen', 'thema', 'schlagwoerter', 'bild', 'published', 'stand'];
-const ERLAUBT = new Set([...PFLICHT, 'lizenz', 'url', 'ausschnitt']);
+const ERLAUBT = new Set([...PFLICHT, 'lizenz', 'url', 'ausschnitt', 'beschreibung']);
 const AUSSCHNITTE = ['oben', 'mitte', 'unten'];
 const KURZ_MAX = 140;
 const BILD_MAX_KB = 300;
@@ -61,6 +61,8 @@ function pruefe(pfad, extern, sammlung) {
   for (const f of PFLICHT) if (!da(f)) melde(`Feld „${f}“ fehlt`);
   for (const f of ['titel', 'kurz', 'lizenz']) if (da(f) && !istText(app[f])) melde(`„${f}“ muss ein Text sein`);
   if (istText(app.kurz) && app.kurz.length > KURZ_MAX) melde(`„kurz“ hat ${app.kurz.length} Zeichen, erlaubt sind ${KURZ_MAX}`);
+  if (da('beschreibung') && !istText(app.beschreibung)) melde('„beschreibung“ muss ein Text sein');
+  else if (da('beschreibung') && app.beschreibung.length > KURZ_MAX) melde(`„beschreibung“ hat ${app.beschreibung.length} Zeichen, erlaubt sind ${KURZ_MAX}`);
   for (const f of ['autor', 'schlagwoerter']) if (da(f) && !istTextliste(app[f])) melde(`„${f}“ muss eine Liste von Texten sein, zum Beispiel ["…", "…"]`);
   if (da('stufen') && !(Array.isArray(app.stufen) && app.stufen.length && app.stufen.every((s) => sammlung.stufen.includes(s)))) melde(`„stufen“ muss eine Liste aus diesen Zahlen sein: ${sammlung.stufen.join(', ')}`);
   if (da('thema') && !sammlung.themen.includes(app.thema)) melde(`Thema „${app.thema}“ ist unbekannt. Möglich sind: ${sammlung.themen.join(', ')}`);
@@ -87,6 +89,7 @@ function pruefe(pfad, extern, sammlung) {
   if (fehler.length > vorher) return null;
 
   ausschnitte.set(basename(pfad), app.ausschnitt || 'mitte');
+  beschreibungen.set(basename(pfad), (app.beschreibung || app.kurz).trim());
   const ordner = `${extern ? 'extern/' : ''}${encodeURIComponent(basename(pfad))}/`;
   return {
     id: basename(pfad),
@@ -109,7 +112,7 @@ const sammlung = lies(join(WURZEL, 'sammlung.json'));
 if (!sammlung) ende(fehler);
 if (!/^https:\/\/.+\/$/.test(sammlung.adresse)) fehler.push('sammlung.json: „adresse“ muss mit https:// beginnen und mit / enden');
 
-const apps = [], appOrdner = [], ausschnitte = new Map();
+const apps = [], appOrdner = [], ausschnitte = new Map(), beschreibungen = new Map();
 for (const o of ordnerIn(WURZEL)) {
   if (KEINE_APPS.has(o)) continue;
   const pfad = join(WURZEL, o);
@@ -151,12 +154,26 @@ function ogTags(seite) {
   ].map(([art, name, wert]) => `<meta ${art}="${name}" content="${geschuetzt(wert)}">\n`).join('');
 }
 // Ersetzt mit Funktionen, damit ein $ im Text nichts auslöst.
-const mitTags = (html, seite) => (/property=["']?og:/i.test(html) ? html : html.replace(/<\/head>/i, (ende) => ogTags(seite) + ende));
+const vorKopfende = (html, zusatz) => html.replace(/<\/head>/i, (ende) => zusatz + ende);
+function mitTags(html, seite) {
+  let h = html;
+  // Jedes Applet liegt unter zwei Adressen: im Rahmen und allein. Suchmaschinen sollen nur die im Rahmen zeigen.
+  if (seite.ohneSuche) h = vorKopfende(h, '<meta name="robots" content="noindex">\n');
+  else if (!/rel=["']?canonical/i.test(h)) h = vorKopfende(h, `<link rel="canonical" href="${geschuetzt(new URL(seite.pfad, sammlung.adresse).href)}">\n`);
+  return /property=["']?og:/i.test(h) ? h : vorKopfende(h, ogTags(seite));
+}
+/* Text unter dem Titel in den Suchergebnissen: „beschreibung“ aus der app.json, sonst „kurz“, dahinter die Klassen. */
+function suchtext(a) {
+  const s = a.stufen, folge = s.length > 2 && s.at(-1) - s[0] === s.length - 1;
+  const klassen = s.length === 1 ? s[0] : folge ? `${s[0]} bis ${s.at(-1)}` : `${s.slice(0, -1).join(', ')} und ${s.at(-1)}`;
+  return `${beschreibungen.get(a.id)} ${a.extern ? 'App' : 'Kostenloses Applet'} für Klasse ${klassen}.`;
+}
 
 async function schreibeVorschau(ziel) {
   const START = { bild: 'shared/startbild.png', alt: 'Der Graph einer Funktion in Form des Buchstabens M, darunter „Mathe erforschen“' };
   const ergaenze = (datei, seite) => writeFileSync(join(ziel, datei), mitTags(readFileSync(join(ziel, datei), 'utf8'), seite));
-  const kurz = /<meta name="description" content="([^"]*)"/.exec(readFileSync(join(ziel, 'index.html'), 'utf8'))[1];
+  const kurzVon = (...pfad) => /<meta name="description" content="([^"]*)"/.exec(readFileSync(join(ziel, ...pfad, 'index.html'), 'utf8'))[1];
+  const kurz = kurzVon();
 
   mkdirSync(join(ziel, 'teilbilder'));
   const rahmen = readFileSync(join(ziel, 'app', 'index.html'), 'utf8');
@@ -175,16 +192,20 @@ async function schreibeVorschau(ziel) {
       writeFileSync(join(ziel, 'app', a.id, 'index.html'), mitTags(rahmen, seite)
         .replace(/<html /, () => `<html data-app="${geschuetzt(a.id)}" `)
         .replace(/<meta charset="utf-8">/, (m) => `${m}\n<base href="../">`)
-        .replace(/<title>.*?<\/title>/, () => `<title>${geschuetzt(`${a.titel} – ${titel}`)}</title>\n<meta name="description" content="${geschuetzt(a.kurz)}">`));
+        .replace(/<title>.*?<\/title>/, () => `<title>${geschuetzt(`${a.titel} – ${titel}`)}</title>\n<meta name="description" content="${geschuetzt(suchtext(a))}">`)
+        .replace(/(<h1 class="titel" id="titel">)(<\/h1>)/, (_, auf, zu) => auf + geschuetzt(a.titel) + zu));
       if (!a.extern) ergaenze(join(a.id, 'index.html'), seite);
     }
   };
   await Promise.all([arbeite(), arbeite(), arbeite()]);
 
   ergaenze('index.html', { titel, kurz, pfad: '', ...START });
-  ergaenze(join('app', 'index.html'), { titel, kurz, pfad: '', ...START });
-  ergaenze(join('impressum', 'index.html'), { titel: `Impressum – ${titel}`, kurz, pfad: 'impressum/', ...START });
-  ergaenze(join('datenschutz', 'index.html'), { titel: `Datenschutzerklärung – ${titel}`, kurz, pfad: 'datenschutz/', ...START });
+  // Name der Website für die Suchergebnisse
+  const website = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: titel, url: sammlung.adresse, inLanguage: 'de' }).replace(/</g, '\\u003c');
+  writeFileSync(join(ziel, 'index.html'), vorKopfende(readFileSync(join(ziel, 'index.html'), 'utf8'), `<script type="application/ld+json">${website}</script>\n`));
+  ergaenze(join('app', 'index.html'), { titel, kurz, pfad: '', ohneSuche: true, ...START }); // ohne ?id= leer
+  ergaenze(join('impressum', 'index.html'), { titel: `Impressum – ${titel}`, kurz: kurzVon('impressum'), pfad: 'impressum/', ...START });
+  ergaenze(join('datenschutz', 'index.html'), { titel: `Datenschutzerklärung – ${titel}`, kurz: kurzVon('datenschutz'), pfad: 'datenschutz/', ...START });
 }
 
 /* ---------- Sitemap für Suchmaschinen ---------- */

@@ -1,6 +1,7 @@
 {
   "titel": "Ober- und Untersumme",
   "kurz": "Immer schmalere Streifen: So nähern sich Ober- und Untersumme dem Integral.",
+  "beschreibung": "Fläche unter einem Graphen mit Rechtecken annähern: Mit mehr Streifen rücken Ober- und Untersumme an das Integral heran.",
   "autor": ["J. Baldauf"],
   "stufen": [12],
   "thema": "Analysis",
