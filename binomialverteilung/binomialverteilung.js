@@ -13,7 +13,7 @@
 
   const z = {
     n: 10, p: 0.5, bruch: null, achse: ACHSEN[0],
-    m: true, s: true, i: false,
+    m: false, s: false, i: false,
     a: null, b: null, k: null,          // gewünschte Werte; für kleines n werden sie nur zeitweise gekappt
     fest: null,
   };
