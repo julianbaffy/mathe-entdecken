@@ -187,6 +187,17 @@ async function schreibeVorschau(ziel) {
   ergaenze(join('datenschutz', 'index.html'), { titel: `Datenschutzerklärung – ${titel}`, kurz, pfad: 'datenschutz/', ...START });
 }
 
+/* ---------- Sitemap für Suchmaschinen ---------- */
+/* Die Karten der Übersicht entstehen erst im Browser. Die Sitemap nennt deshalb alle Seiten der Apps direkt,
+   mit ihrer Adresse im Rahmen. Verlinkte Apps aus extern/ gehören zu anderen Websites und fehlen hier. */
+function schreibeSitemap(ziel) {
+  const eigene = apps.filter((a) => !a.extern);
+  const seiten = [{ pfad: '', stand: eigene.map((a) => a.stand).sort().at(-1) }, ...eigene.map((a) => ({ pfad: a.seite, stand: a.stand }))];
+  const eintrag = (s) => `  <url>\n    <loc>${geschuetzt(new URL(s.pfad, sammlung.adresse).href)}</loc>\n${s.stand ? `    <lastmod>${s.stand}</lastmod>\n` : ''}  </url>\n`;
+  writeFileSync(join(ziel, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${seiten.map(eintrag).join('')}</urlset>\n`);
+  writeFileSync(join(ziel, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${new URL('sitemap.xml', sammlung.adresse).href}\n`);
+}
+
 if (!nurPruefen) {
   if (site) {
     const ziel = resolve(WURZEL, site);
@@ -198,6 +209,7 @@ if (!nurPruefen) {
     if (existsSync(join(WURZEL, 'extern'))) cpSync(join(WURZEL, 'extern'), join(ziel, 'extern'), { recursive: true, filter });
     for (const a of apps) a.seite = `app/${encodeURIComponent(a.id)}/`;
     await schreibeVorschau(ziel);
+    schreibeSitemap(ziel);
     writeFileSync(join(ziel, 'apps.json'), alsText(apps));
     console.log(`Website liegt in ${site}/`);
   } else {

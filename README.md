@@ -70,6 +70,10 @@ node werkzeuge/teilbilder.mjs --startbild
 
 Die Adresse der Website steht in `sammlung.json` unter `adresse`. Nach einem Umzug dort ändern. Dienste merken sich eine Vorschau oft tagelang, Änderungen erscheinen dort also verzögert.
 
+## Sitemap
+
+Beim Veröffentlichen entstehen auch `sitemap.xml` und `robots.txt`, damit Suchmaschinen alle Apps finden. Sie richten sich nach den `app.json`-Dateien und nach `adresse` in `sammlung.json`. Von Hand ist nichts zu pflegen, nur `stand` sollte stimmen.
+
 ## Lokal ansehen
 
 ```bash
