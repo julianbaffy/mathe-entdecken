@@ -14,6 +14,7 @@ const PFLICHT = ['titel', 'kurz', 'autor', 'stufen', 'thema', 'schlagwoerter', '
 const ERLAUBT = new Set([...PFLICHT, 'lizenz', 'url', 'ausschnitt', 'beschreibung']);
 const AUSSCHNITTE = ['oben', 'mitte', 'unten'];
 const KURZ_MAX = 140;
+const BESCHREIBUNG_MAX = 300; // Google nennt keine Grenze, zeigt lange Texte aber gekürzt
 const BILD_MAX_KB = 300;
 
 const args = process.argv.slice(2);
@@ -62,7 +63,7 @@ function pruefe(pfad, extern, sammlung) {
   for (const f of ['titel', 'kurz', 'lizenz']) if (da(f) && !istText(app[f])) melde(`„${f}“ muss ein Text sein`);
   if (istText(app.kurz) && app.kurz.length > KURZ_MAX) melde(`„kurz“ hat ${app.kurz.length} Zeichen, erlaubt sind ${KURZ_MAX}`);
   if (da('beschreibung') && !istText(app.beschreibung)) melde('„beschreibung“ muss ein Text sein');
-  else if (da('beschreibung') && app.beschreibung.length > KURZ_MAX) melde(`„beschreibung“ hat ${app.beschreibung.length} Zeichen, erlaubt sind ${KURZ_MAX}`);
+  else if (da('beschreibung') && app.beschreibung.length > BESCHREIBUNG_MAX) melde(`„beschreibung“ hat ${app.beschreibung.length} Zeichen, erlaubt sind ${BESCHREIBUNG_MAX}`);
   for (const f of ['autor', 'schlagwoerter']) if (da(f) && !istTextliste(app[f])) melde(`„${f}“ muss eine Liste von Texten sein, zum Beispiel ["…", "…"]`);
   if (da('stufen') && !(Array.isArray(app.stufen) && app.stufen.length && app.stufen.every((s) => sammlung.stufen.includes(s)))) melde(`„stufen“ muss eine Liste aus diesen Zahlen sein: ${sammlung.stufen.join(', ')}`);
   if (da('thema') && !sammlung.themen.includes(app.thema)) melde(`Thema „${app.thema}“ ist unbekannt. Möglich sind: ${sammlung.themen.join(', ')}`);

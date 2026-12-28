@@ -27,7 +27,7 @@ Interaktive Applets für den Mathematikunterricht mit einer durchsuchbaren Über
 | Feld | Bedeutung |
 |---|---|
 | `kurz` | ein Satz, höchstens 140 Zeichen |
-| `beschreibung` | freiwillig: Text für Suchmaschinen, höchstens 140 Zeichen, siehe „Suchmaschinen“; sonst gilt `kurz` |
+| `beschreibung` | freiwillig: Text für Suchmaschinen, am besten bis 140, höchstens 300 Zeichen, siehe „Suchmaschinen“; sonst gilt `kurz` |
 | `autor` | Liste; nur Namen, deren Nennung zugestimmt wurde |
 | `stufen` | alle passenden Klassen als Zahlen |
 | `thema` | genau eines: Zahlen und Rechnen, Terme und Gleichungen, Funktionen, Geometrie, Analysis, Analytische Geometrie, Stochastik |
