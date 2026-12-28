@@ -11,7 +11,7 @@
   "published": "2026-12-26",
   "stand": "2026-12-26",
   "info": {
-    "text": "Mit vier Reglern lässt sich entdecken, wie der Graph einer Funktion durch die Veränderung des Funktionsterms gestreckt, gestaucht, gespiegelt oder verschoben wird. Die Anwendung ermöglicht die Untersuchung von ganzrationalen Funktionen und Sinusfunktionen, welche auch frei eingegeben werden können (klicke oder tippe in das Feld des Funktionsterms von f(x)). Alle Einstellungen werden in der URL gespeichert, sodass sie beim Teilen erhalten bleiben.",
+    "text": "Durch die dynamische Veränderung der Parameter können Lernende beobachten, wie der Graph einer Funktion durch die Veränderung des Funktionsterms gestreckt, gestaucht, gespiegelt oder verschoben wird. Die Anwendung ermöglicht die Untersuchung von ganzrationalen Funktionen und Sinusfunktionen, welche auch frei eingegeben werden können (klicke oder tippe in das Feld des Funktionsterms von f(x)). Alle Einstellungen werden in der URL gespeichert, sodass sie beim Teilen erhalten bleiben.",
     "fragen": [
       "Welche Parameter verändern die Nullstellen von f(x) = x³ − 3x, welche nicht?",
       "Warum ist der Graph von f(x − 3) im Vergleich zum Graphen von f(x) nach rechts und nicht nach links verschoben? Betrachte die Wertetabelle."
