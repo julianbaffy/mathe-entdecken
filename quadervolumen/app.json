@@ -9,5 +9,14 @@
   "bild": "vorschau.svg",
   "lizenz": "CC BY-SA 4.0",
   "published": "2026-12-27",
-  "stand": "2026-12-27"
+  "stand": "2026-12-27",
+  "info": {
+    "text": "Quader mit verschiedenen Größen können mit Einheitswürfeln ausgefüllt werden. So wird das Prinzip des Messens von Volumina verwendet, um die Formel für die Berechung des Quadervolumens herzuleiten und inhaltlich zu verstehen. Alle Einstellungen werden in der URL gespeichert, sodass sie beim Teilen erhalten bleiben. ",
+    "fragen": [
+      "Warum multipliziert man Länge, Breite und Höhe eines Quaders, um sein Volumen zu berechnen?",
+      "Finde verschiedene Quader mit dem Volumen 24 m³.",
+      "Wie ändert sich das Volumen, wenn du eine Kante verdoppelst? Und wenn du alle drei verdoppelst?"
+    ],
+    "verwandt": ["rechteckflaeche"]
+  }
 }

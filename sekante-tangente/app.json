@@ -9,5 +9,14 @@
   "bild": "vorschau.svg",
   "lizenz": "CC BY-SA 4.0",
   "published": "2026-12-27",
-  "stand": "2026-12-27"
+  "stand": "2026-12-27",
+  "info": {
+    "text": "Die Funktionenlupe lässt Lernende bei starker Vergrößerung erleben, dass Graphen an (differenzierbaren) Stellen bei sehr naher Betrachtung gut als Gerade approximiert werden können. Dies wird genutzt, um die Steigung einer Funktion an einer Stelle durch die Steigung der Tangente zu definieren, welche durch eine Sekante durch zwei Punkte angenähert wird, die hinreichend nah beieinander liegen. Es ist empfehlenswert, nicht alle Werkzeuge gleichzeitig einzuschalten, um die Ansicht übersichtlich zu halten. Die Einstellungen werden in der URL gespeichert, sodass sie beim Teilen erhalten bleiben.",
+    "fragen": [
+      "Zoome an einer beliebigen Stelle sehr nah heran. Wie verändert sich der Graph? Schalte die Tangente hinzu.",
+      "Schalte die Sekante ein und lasse h immer kleiner werden. Welchem Wert nähert sich der Differenzenquotient?",
+      "Vergrößere den Graphen von |x| an der Stelle 0. Was ist anders als bei x²?"
+    ],
+    "verwandt": ["ableitungen", "efunktion"]
+  }
 }

@@ -28,6 +28,7 @@ Interaktive Applets für den Mathematikunterricht mit einer durchsuchbaren Über
 |---|---|
 | `kurz` | ein Satz, höchstens 140 Zeichen |
 | `beschreibung` | freiwillig: Text für Suchmaschinen, am besten bis 140, höchstens 300 Zeichen, siehe „Suchmaschinen“; sonst gilt `kurz` |
+| `info` | freiwillig: Text hinter dem Knopf „Info“, siehe unten |
 | `autor` | Liste; nur Namen, deren Nennung zugestimmt wurde |
 | `stufen` | alle passenden Klassen als Zahlen |
 | `thema` | genau eines: Zahlen und Rechnen, Terme und Gleichungen, Funktionen, Geometrie, Analysis, Analytische Geometrie, Stochastik |
@@ -36,6 +37,20 @@ Interaktive Applets für den Mathematikunterricht mit einer durchsuchbaren Über
 | `ausschnitt` | freiwillig: `oben`, `mitte` (Standard) oder `unten`; welcher Teil des Bildes beim Teilen stehen bleibt, siehe unten |
 | `published` | Datum der ersten Veröffentlichung, Jahr-Monat-Tag; bleibt bei Änderungen gleich. Die drei neuesten Apps tragen 30 Tage lang das Schild „Neu“ |
 | `stand` | Datum der letzten Änderung, Jahr-Monat-Tag |
+
+### Der Text hinter „Info“
+
+Mit dem Feld `info` erscheint in der Leiste über der App ein Knopf „Info“. Der Text hilft bei der Planung und beim Einstieg, und Suchmaschinen erkennen daran, worum es geht.
+
+```json
+"info": {
+  "text": "Drei bis fünf Sätze: Was sieht man, was kann man verändern, was lässt sich entdecken?",
+  "fragen": ["Eine Forscherfrage, die sich mit der App beantworten lässt?"],
+  "verwandt": ["ordnername-einer-anderen-app"]
+}
+```
+
+`text` hat höchstens 600 Zeichen. `fragen` und `verwandt` sind freiwillig.
 
 ### Die App im Rahmen
 

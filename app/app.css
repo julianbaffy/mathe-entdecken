@@ -62,6 +62,14 @@ iframe { display: block; width: 100%; height: 100%; border: 0; background: var(-
 .eintraege a:active, .eintraege button:active { background: #dfe4eb; }
 @media (hover: hover) and (pointer: fine) { .eintraege a:hover, .eintraege button:hover { background: var(--flaeche); } }
 .eintraege :focus-visible { outline-offset: -3px; }
+.klappmenue .infotext { gap: 8px; padding: 18px 20px 12px; font-size: 1.0625rem; line-height: 1.5; -webkit-user-select: text; user-select: text; }
+.infotext:focus-visible { outline: none; } /* bekommt den Fokus nur, damit das Vorlesen oben beginnt */
+.infotext p { text-wrap: pretty; }
+.infotext h2 { margin-top: 12px; }
+.infotext ul { display: grid; gap: 8px; margin: 0; padding-left: 20px; }
+.infotext li::marker { color: var(--tinte-2); }
+.infotext .verwandt { gap: 0; padding: 0; list-style: none; }
+.infotext a { display: flex; align-items: center; min-height: 44px; color: var(--blau); text-underline-offset: 3px; touch-action: manipulation; }
 .link { display: flex; gap: 8px; margin-bottom: 8px; } /* der Abstand hängt hier und nicht am Hinweis, der mal da ist und mal nicht */
 .link input {
   flex: 1; width: 0; min-width: 0; height: 48px; padding: 0 12px; /* width: 0, sonst drückt die Eigenbreite des Felds das Menü rechts auf */
@@ -92,8 +100,8 @@ iframe { display: block; width: 100%; height: 100%; border: 0; background: var(-
 @media (max-width: 900px) {
   .titel { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; padding: 0 4px; font-size: 0.875rem; line-height: 1.2; white-space: normal; text-wrap: balance; }
 }
-@media (max-width: 700px) and (scripting: enabled) {
-  .leiste nav, .leiste .teilen { display: none; }
+@media (max-width: 800px) and (scripting: enabled) {
+  .leiste nav, .leiste .infoknopf, .leiste .teilen { display: none; }
   .leiste .mehr { display: inline-flex; }
 }
 

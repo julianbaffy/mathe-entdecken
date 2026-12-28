@@ -9,5 +9,12 @@
   "bild": "vorschau.svg",
   "lizenz": "CC BY-SA 4.0",
   "published": "2026-12-22",
-  "stand": "2026-12-22"
+  "stand": "2026-12-22",
+  "info": {
+    "text": "Die Idee des Riemann-Integrals wird in dieser Anwendung veranschaulicht. Durch die dynamische Veränderung der Anzahl der Rechtecksflächen kann die Idee des 'immer weiter annähern' bis zu 'unendlich schmalen' Rechtecken visuell nachvollzogen werden. Gleichzeitig wird die Konvergenz von Ober- und Untersumme zum Integral sichtbar.",
+    "fragen": [
+      "Wie viele Streifen brauchst du bei f(x) = x² von 0 bis 2, damit sich Ober- und Untersumme um weniger als 0,1 unterscheiden?"
+    ],
+    "verwandt": []
+  }
 }

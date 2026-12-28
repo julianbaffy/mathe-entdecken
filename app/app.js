@@ -30,7 +30,7 @@
 
   /* ---------- Menüs unter einem Knopf der Leiste ---------- */
   /* Als <dialog>: Klicks ins Applet (iframe) kämen hier sonst nicht an und könnten das Menü nicht schließen. */
-  const menues = [$('mehrmenue'), $('teilmenue')], zu = new Map(); // Menü → Knopf und Breite
+  const menues = [$('mehrmenue'), $('infomenue'), $('teilmenue')], zu = new Map(); // Menü → Knopf und Breite
   function setzeOrt(menue) {
     // Rechtsbündig zum Knopf, auf schmalen Bildschirmen so weit nach rechts gerückt, dass links 8 px frei bleiben.
     const { knopf, wunsch } = zu.get(menue), k = knopf.getBoundingClientRect();
@@ -42,7 +42,7 @@
     menue.style.setProperty('--rechts', `${rechts}px`);
     menue.style.setProperty('--ursprung', `${k.left + k.width / 2 - (fenster - rechts - breite)}px`); // wächst aus dem Knopf heraus
   }
-  const zustand = () => { for (const k of [$('teilen'), $('mehr')]) k.setAttribute('aria-expanded', menues.some((m) => m.open && zu.get(m).knopf === k)); };
+  const zustand = () => { for (const k of [$('info'), $('teilen'), $('mehr')]) k.setAttribute('aria-expanded', menues.some((m) => m.open && zu.get(m).knopf === k)); };
   function klappe(menue, knopf, wunsch) {
     zu.set(menue, { knopf, wunsch });
     setzeOrt(menue);
@@ -58,6 +58,16 @@
   }
   addEventListener('resize', () => { for (const m of menues) if (m.open) setzeOrt(m); });
   $('mehr').addEventListener('click', () => klappe($('mehrmenue'), $('mehr'), 220));
+
+  /* ---------- Info ---------- */
+  function info(app) {
+    if (app.info && !$('infotext').firstElementChild) $('infotext').innerHTML = app.info; // nur lokal, sonst steht der Text schon in der Seite
+    if (!$('infotext').firstElementChild) return;
+    const zeige = (knopf) => { klappe($('infomenue'), knopf, 420); $('infomenue').scrollTop = 0; };
+    $('info').hidden = $('mehrInfo').hidden = false;
+    $('info').addEventListener('click', () => zeige($('info')));
+    $('mehrInfo').addEventListener('click', () => { $('mehrmenue').close(); zeige($('mehr')); });
+  }
 
   /* ---------- Teilen ---------- */
   /* Geteilt wird die Adresse des Rahmens samt der Einstellung, die das Applet gerade meldet.
@@ -122,6 +132,7 @@
   function oeffne(app, sammlung) {
     document.title = `${app.titel} – ${sammlung}`;
     $('titel').textContent = app.titel;
+    info(app);
     teilen(app);
     if (app.extern) { // fremde Websites werden nie eingebettet, sondern erst auf Wunsch geöffnet
       melde(`„${app.titel}“ liegt auf einer anderen Website.`, app.url, `${new URL(app.url).hostname} öffnen`);

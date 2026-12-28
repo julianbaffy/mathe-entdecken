@@ -9,5 +9,13 @@
   "bild": "vorschau.svg",
   "lizenz": "CC BY-SA 4.0",
   "published": "2026-12-22",
-  "stand": "2026-12-22"
+  "stand": "2026-12-22",
+  "info": {
+    "text": "Beim dynamischen Verändern der Parameter der Parabel in Scheitelpunktform lässt sich entdecken, welcher Parameter sie streckt, staucht, spiegelt oder verschiebt. Auch der Zusammenhang der Parameter und den Koordinaaten des Scheitelpunkts ist visualisiert. Zum Vergleich lässt sich die Normalparabel einblenden. Alle Einstellungen werden in der URL gespeichert, sodass sie beim Teilen erhalten bleiben.",
+    "fragen": [
+      "Stelle eine nach unten geöffnete Parabel mit dem Scheitelpunkt (2 | −3) ein.",
+      "Woran erkennst du an a, d und e, ob die Parabel die x-Achse schneidet?"
+    ],
+    "verwandt": ["transformationen"]
+  }
 }

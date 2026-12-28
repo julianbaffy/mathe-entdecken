@@ -9,5 +9,12 @@
   "bild": "vorschau.svg",
   "lizenz": "CC BY-SA 4.0",
   "published": "2026-12-27",
-  "stand": "2026-12-27"
+  "stand": "2026-12-27",
+  "info": {
+    "text": "Ausgehend von der Idee, dass die Ableitung einer Exponentialfunktion immer eine Streckung oder Stauchung derselben ist, kann mit dieser Anwendung erforscht werden, für welche Basis die Ableitung mit der Funktion übereinstimmt und so die Eulersche Zahl e annähern. Für Schnelle lässt sich entdecken, dass für a nahe 1 die Tangente bei x=0 eine gute Näherung für die Exponentialfunktion in der Nähe von 0 ist. Die Einstellungen werden in der URL gespeichert, sodass sie beim Teilen erhalten bleiben.",
+    "fragen": [
+      "Für welche Basen verläuft der Graph von f′ unterhalb von f, für welche oberhalb?"
+    ],
+    "verwandt": ["ableitungen", "sekante-tangente", "transformationen"]
+  }
 }

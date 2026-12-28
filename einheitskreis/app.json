@@ -9,5 +9,14 @@
   "bild": "vorschau.svg",
   "lizenz": "CC BY-SA 4.0",
   "published": "2026-12-27",
-  "stand": "2026-12-27"
+  "stand": "2026-12-27",
+  "info": {
+    "text": "Die Anwendung ermöglich eine dynamische Ansicht für die bekannte Visualisierung der Winkelfunktionen Sinus, Kosinus und Tangens. Nachdem diese im Dreieck definiert wurden, können sie im eingeschlossenen Dreieck im Einheitskreis als Seitenlängen betrachetet werden, da immer durch 1 geteilt wird. Die Werte können dann in das Koordinatensystem übertragen werden oder per 'Spur automatisch zeichnen' direkt verfolgt werden. Die Größen der gewählten Winkelfunktionen werden im Dreieck farbig markiert. Die gewählte Einheit (Winkel oder Bogenmaß) werden ebenfalls im Einheitskreis farbig veranschaulicht. Die Einstellungen werden in der URL gespeichert, sodass sie beim Teilen erhalten bleiben.",
+    "fragen": [
+      "Für welche Winkel sind Sinus und Kosinus gleich groß?",
+      "Welchen Wert hat die Sinusfunktion für den Winkel 450°?",
+      "Was passiert mit dem Tangens, wenn sich der Winkel 90° nähert? Warum?"
+    ],
+    "verwandt": ["transformationen", "ableitungen"]
+  }
 }

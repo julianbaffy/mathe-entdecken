@@ -11,10 +11,11 @@ import { BREITE, HOEHE, teilbild } from './teilbilder.mjs';
 const WURZEL = resolve(process.env.SAMMLUNG_WURZEL || join(dirname(fileURLToPath(import.meta.url)), '..'));
 const KEINE_APPS = new Set(['shared', 'uebersicht', 'app', 'impressum', 'datenschutz', 'werkzeuge', 'extern', 'node_modules']);
 const PFLICHT = ['titel', 'kurz', 'autor', 'stufen', 'thema', 'schlagwoerter', 'bild', 'published', 'stand'];
-const ERLAUBT = new Set([...PFLICHT, 'lizenz', 'url', 'ausschnitt', 'beschreibung']);
+const ERLAUBT = new Set([...PFLICHT, 'lizenz', 'url', 'ausschnitt', 'beschreibung', 'info']);
 const AUSSCHNITTE = ['oben', 'mitte', 'unten'];
 const KURZ_MAX = 140;
 const BESCHREIBUNG_MAX = 300; // Google nennt keine Grenze, zeigt lange Texte aber gekürzt
+const INFO_MAX = 600;
 const BILD_MAX_KB = 300;
 
 const args = process.argv.slice(2);
@@ -64,6 +65,15 @@ function pruefe(pfad, extern, sammlung) {
   if (istText(app.kurz) && app.kurz.length > KURZ_MAX) melde(`„kurz“ hat ${app.kurz.length} Zeichen, erlaubt sind ${KURZ_MAX}`);
   if (da('beschreibung') && !istText(app.beschreibung)) melde('„beschreibung“ muss ein Text sein');
   else if (da('beschreibung') && app.beschreibung.length > BESCHREIBUNG_MAX) melde(`„beschreibung“ hat ${app.beschreibung.length} Zeichen, erlaubt sind ${BESCHREIBUNG_MAX}`);
+  if (da('info')) {
+    const i = app.info;
+    if (!i || typeof i !== 'object' || Array.isArray(i) || !istText(i.text)) melde('„info“ braucht mindestens { "text": "…" }');
+    else {
+      for (const f of Object.keys(i)) if (!['text', 'fragen', 'verwandt'].includes(f)) melde(`unbekanntes Feld „${f}“ in „info“`);
+      if (i.text.length > INFO_MAX) melde(`„text“ in „info“ hat ${i.text.length} Zeichen, erlaubt sind ${INFO_MAX}`);
+      for (const f of ['fragen', 'verwandt']) if (f in i && !istTextliste(i[f])) melde(`„${f}“ in „info“ muss eine Liste von Texten sein`);
+    }
+  }
   for (const f of ['autor', 'schlagwoerter']) if (da(f) && !istTextliste(app[f])) melde(`„${f}“ muss eine Liste von Texten sein, zum Beispiel ["…", "…"]`);
   if (da('stufen') && !(Array.isArray(app.stufen) && app.stufen.length && app.stufen.every((s) => sammlung.stufen.includes(s)))) melde(`„stufen“ muss eine Liste aus diesen Zahlen sein: ${sammlung.stufen.join(', ')}`);
   if (da('thema') && !sammlung.themen.includes(app.thema)) melde(`Thema „${app.thema}“ ist unbekannt. Möglich sind: ${sammlung.themen.join(', ')}`);
@@ -90,6 +100,7 @@ function pruefe(pfad, extern, sammlung) {
   if (fehler.length > vorher) return null;
 
   ausschnitte.set(basename(pfad), app.ausschnitt || 'mitte');
+  if (app.info) infos.set(basename(pfad), app.info);
   beschreibungen.set(basename(pfad), (app.beschreibung || app.kurz).trim());
   const ordner = `${extern ? 'extern/' : ''}${encodeURIComponent(basename(pfad))}/`;
   return {
@@ -113,7 +124,7 @@ const sammlung = lies(join(WURZEL, 'sammlung.json'));
 if (!sammlung) ende(fehler);
 if (!/^https:\/\/.+\/$/.test(sammlung.adresse)) fehler.push('sammlung.json: „adresse“ muss mit https:// beginnen und mit / enden');
 
-const apps = [], appOrdner = [], ausschnitte = new Map(), beschreibungen = new Map();
+const apps = [], appOrdner = [], ausschnitte = new Map(), beschreibungen = new Map(), infos = new Map();
 for (const o of ordnerIn(WURZEL)) {
   if (KEINE_APPS.has(o)) continue;
   const pfad = join(WURZEL, o);
@@ -131,19 +142,32 @@ for (const a of apps.filter(Boolean)) {
   ids.add(a.id);
 }
 
+for (const [id, i] of infos) for (const v of i.verwandt || []) if (v === id || !ids.has(v)) fehler.push(`${id}/app.json: „verwandt“ nennt „${v}“, das ist kein Ordner einer anderen App`);
+
 const weiseHin = (h) => console.warn(process.env.GITHUB_ACTIONS ? `::warning::${h}` : `Hinweis: ${h}`);
 hinweise.forEach(weiseHin);
 if (fehler.length) ende(fehler);
 
 apps.sort((a, b) => a.titel.localeCompare(b.titel, 'de'));
 const { titel, stufen, themen, links = [] } = sammlung;
+const geschuetzt = (t) => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+/* Text hinter dem Knopf „Info“. Er steht beim Veröffentlichen fest in der Rahmenseite, damit auch Suchmaschinen ihn lesen.
+   Lokal gibt es diese Seiten nicht, dort holt app.js ihn aus der apps.json. */
+// Terme wie x − 3 und Wörter wie x-Achse brechen nicht um.
+const zusammen = (t) => geschuetzt(t).replace(/ ([=·−+|]) /g, '\u00a0$1\u00a0').replace(/\b([xy])-/g, '$1\u2011').replace(/(\d) (m[²³]?)(?![\p{L}])/gu, '$1\u00a0$2');
+function infoHtml(a, link) {
+  const i = infos.get(a.id);
+  if (!i) return '';
+  const liste = (titel, punkte, art) => (punkte.length ? `<h2>${titel}</h2><ul class="${art}">${punkte.map((p) => `<li>${p}</li>`).join('')}</ul>` : '');
+  const verwandt = (i.verwandt || []).map((id) => `<a href="${link(encodeURIComponent(id))}">${geschuetzt(apps.find((b) => b.id === id).titel)}</a>`);
+  return `<p>${zusammen(i.text)}</p>${liste('Zum Erforschen', (i.fragen || []).map(zusammen), 'fragen')}${liste('Dazu passt', verwandt, 'verwandt')}`;
+}
 const alsText = (liste) => `${JSON.stringify({ titel, stufen, themen, links, apps: liste }, null, 2)}\n`;
 console.log(`${apps.length} Apps geprüft, alles in Ordnung.`);
 
 /* ---------- Vorschau für geteilte Links (Open Graph) ---------- */
 /* WhatsApp und andere Dienste führen kein JavaScript aus. Deshalb bekommt jede App beim Veröffentlichen eine eigene
    Rahmenseite app/ordnername/ mit fertigen Angaben und einem PNG im passenden Format. */
-const geschuetzt = (t) => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 function ogTags(seite) {
   const voll = (pfad) => new URL(pfad, sammlung.adresse).href;
   return [
@@ -194,7 +218,8 @@ async function schreibeVorschau(ziel) {
         .replace(/<html /, () => `<html data-app="${geschuetzt(a.id)}" `)
         .replace(/<meta charset="utf-8">/, (m) => `${m}\n<base href="../">`)
         .replace(/<title>.*?<\/title>/, () => `<title>${geschuetzt(`${a.titel} – ${titel}`)}</title>\n<meta name="description" content="${geschuetzt(suchtext(a))}">`)
-        .replace(/(<h1 class="titel" id="titel">)(<\/h1>)/, (_, auf, zu) => auf + geschuetzt(a.titel) + zu));
+        .replace(/(<h1 class="titel" id="titel">)(<\/h1>)/, (_, auf, zu) => auf + geschuetzt(a.titel) + zu)
+        .replace(/(id="infotext"[^>]*>)(<\/div>)/, (_, auf, zu) => auf + infoHtml(a, (id) => `${id}/`) + zu));
       if (!a.extern) ergaenze(join(a.id, 'index.html'), seite);
     }
   };
@@ -235,7 +260,7 @@ if (!nurPruefen) {
     writeFileSync(join(ziel, 'apps.json'), alsText(apps));
     console.log(`Website liegt in ${site}/`);
   } else {
-    writeFileSync(join(WURZEL, 'apps.json'), alsText(apps));
+    writeFileSync(join(WURZEL, 'apps.json'), alsText(apps.map((a) => ({ ...a, info: infoHtml(a, (id) => `?id=${id}`) }))));
     console.log('apps.json geschrieben.');
   }
 }

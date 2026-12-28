@@ -20,6 +20,7 @@
     <a href="../impressum/">Impressum</a>
     <a href="../datenschutz/">Datenschutz</a>
   </nav>
+  <button class="infoknopf" id="info" type="button" aria-haspopup="dialog" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 9.5V14M10 6.5v.01"/></svg><span class="lang">Info</span></button>
   <button class="teilen" id="teilen" type="button" aria-haspopup="dialog" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11 3v3.7C5.4 7.4 2.7 11.6 2 17c2.2-3 5.2-4.4 9-4.4v3.7l7.2-6.6z"/></svg><span class="lang">Teilen</span></button>
   <button class="vollbild" id="vollbild" type="button" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.5V3h4.5M12.5 3H17v4.5M17 12.5V17h-4.5M7.5 17H3v-4.5"/></svg><span class="lang">Vollbild</span></button>
   <button class="mehr" id="mehr" type="button" aria-label="Weitere Optionen" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v.01M10 10v.01M10 16v.01"/></svg></button>
@@ -34,10 +35,14 @@
 </main>
 <dialog class="klappmenue" id="mehrmenue" aria-label="Weitere Optionen">
   <div class="inhalt eintraege">
+    <button type="button" id="mehrInfo" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 9.5V14M10 6.5v.01"/></svg>Über dieses Applet</button>
     <button type="button" id="mehrTeilen" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11 3v3.7C5.4 7.4 2.7 11.6 2 17c2.2-3 5.2-4.4 9-4.4v3.7l7.2-6.6z"/></svg>Teilen</button>
     <a href="../datenschutz/"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5l6 2.2v4.8c0 3.9-2.5 6.6-6 8-3.5-1.4-6-4.1-6-8V4.7z"/></svg>Datenschutz</a>
-    <a href="../impressum/"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 9.5V14M10 6.5v.01"/></svg>Impressum</a>
+    <a href="../impressum/"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h7l3.5 3.5v11.5H5zM8 10h4.5M8 13.5h4.5"/></svg>Impressum</a>
   </div>
+</dialog>
+<dialog class="klappmenue" id="infomenue" aria-label="Über dieses Applet">
+  <div class="inhalt infotext" id="infotext" tabindex="-1" autofocus></div>
 </dialog>
 <dialog class="klappmenue" id="teilmenue" aria-label="Applet teilen">
   <div class="inhalt">
