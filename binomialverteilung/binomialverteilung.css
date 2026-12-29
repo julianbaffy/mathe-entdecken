@@ -1,13 +1,14 @@
 .applet {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 368px;
+  /* --m vergrößert Anzeige und Bedienfeld auf großen Bildschirmen, z. B. am Beamer (gesetzt im Skript). */
+  grid-template-columns: minmax(0, 1fr) calc(368px * var(--m, 1));
   height: 100vh; height: 100dvh;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 .buehne { display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; min-height: 0; }
 
 /* Kenngrößen: Anzeige und Schalter zugleich */
-.kette { display: grid; grid-template-columns: 1fr 1.15fr 1.25fr; align-items: center; gap: 4px; padding: 4px 12px; border-bottom: 1px solid var(--linie); }
+.kette { zoom: var(--m, 1); display: grid; grid-template-columns: 1fr 1.15fr 1.25fr; align-items: center; gap: 4px; padding: 4px 12px; border-bottom: 1px solid var(--linie); }
 .wert {
   --ton: var(--tinte);
   display: grid; gap: 2px; justify-items: center; min-height: 72px; align-content: center;
@@ -19,23 +20,19 @@
 .wert.intervall { --ton: var(--orange); }
 .wert[aria-pressed="false"] { --ton: var(--tinte-2); }
 .name { display: inline-flex; align-items: center; gap: 8px; font-weight: 550; }
-.name svg { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--ton); stroke-width: 1.8; }
-.name path { stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
-.wert[aria-pressed="true"] rect { fill: var(--ton); }
-.wert[aria-pressed="true"] path { opacity: 1; }
 .zahl { font-size: 1.25rem; line-height: 1.5; font-weight: 550; white-space: nowrap; }
 .zahl math { font-size: 1em; }
 
 .zeichnung { position: relative; min-height: 0; overflow: hidden; }
 .zeichnung canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: pointer; }
 .zeichnung canvas:focus-visible { outline-offset: -3px; }
-.ablesen { position: absolute; left: 16px; right: 16px; top: 2px; height: 48px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; white-space: nowrap; pointer-events: none; }
-.ablesen .tipp { white-space: normal; text-align: center; line-height: 1.25; font-size: 1rem; color: var(--tinte-2); }
+.ablesen { position: absolute; left: 16px; right: 16px; top: 2px; height: calc(48px * var(--m, 1)); display: flex; align-items: center; justify-content: center; font-size: calc(1.25rem * var(--m, 1)); white-space: nowrap; pointer-events: none; }
+.ablesen .tipp { white-space: normal; text-align: center; line-height: 1.25; font-size: calc(1rem * var(--m, 1)); color: var(--tinte-2); }
 .ablesen math { font-size: 1em; }
 
 /* Griffe des Intervalls: a hängt links, b rechts an seiner Linie, damit sie sich nie verdecken */
 .grenze {
-  position: absolute; left: 0; bottom: 4px; width: 68px; height: 44px;
+  position: absolute; left: 0; bottom: 4px; width: calc(68px * var(--m, 1)); height: calc(44px * var(--m, 1)); font-size: calc(1rem * var(--m, 1));
   display: flex; align-items: center; justify-content: center;
   background: var(--orange); color: #fff; font-weight: 550; white-space: nowrap;
   touch-action: none; cursor: ew-resize; will-change: transform;
@@ -46,15 +43,18 @@
 .grenze.a::before { right: 0; } .grenze.b::before { left: 0; }
 .grenze.zieht { background: #9a4004; }
 
-.bedienung { display: flex; flex-direction: column; gap: 22px; min-height: 0; overflow-y: auto; padding: 16px; background: var(--flaeche); border-left: 1px solid var(--linie); }
-.block { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.zaehler { display: flex; align-items: center; justify-content: space-between; }
-.zaehler output { flex: 1; text-align: center; font-size: 1.25rem; font-weight: 600; white-space: nowrap; }
-.auswahl { display: grid; grid-template-columns: auto repeat(3, 1fr); align-items: center; gap: 8px; }
+.bedienung { zoom: var(--m, 1); display: flex; flex-direction: column; gap: 22px; min-height: 0; overflow-y: auto; padding: 16px; background: var(--flaeche); border-left: 1px solid var(--linie); }
+/* Name und Wert in einer Zeile, darunter der Regler zwischen − und + */
+.block { container-type: inline-size; display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; gap: 4px 8px; align-items: center; min-width: 0; }
+.block h2 { grid-area: 1 / 1 / 2 / -1; }
+.block output { grid-area: 1 / 1 / 2 / -1; justify-self: end; font-size: 1.0625rem; font-weight: 600; white-space: nowrap; }
+.block > .knopf { padding: 0; }
+.auswahl { grid-column: 1 / -1; margin-top: 4px; display: grid; grid-template-columns: auto repeat(3, 1fr); align-items: center; gap: 8px; }
 .auswahl span { padding-right: 4px; color: var(--tinte-2); }
 .brueche { grid-template-columns: repeat(5, 1fr); }
 .auswahl .knopf { min-width: 0; padding: 0 4px; }
 
+.vergleich { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
 .vergleich p { min-height: 2.8em; color: var(--tinte-2); }
 .vergleich .kasten { display: inline-block; width: 18px; height: 12px; margin-right: 8px; border: 2px solid var(--tinte-2); border-bottom: 0; }
 .vergleich strong { color: var(--tinte); font-weight: 600; }
@@ -65,7 +65,9 @@
 @media (max-width: 960px) {
   .applet { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
   .bedienung { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; row-gap: 14px; align-items: start; border-left: 0; border-top: 1px solid var(--linie); }
-  h1, .vergleich { grid-column: 1 / -1; }
+  h1 { align-self: center; }
+  #zurueck { grid-row: 1; grid-column: 2; }
+  .vergleich { grid-column: 1 / -1; }
   .vergleich { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; row-gap: 0; align-items: center; }
   .vergleich .aktionen { grid-column: 2; grid-row: 1 / 3; }
 }
@@ -96,18 +98,11 @@
   .ablesen .tipp { font-size: 0.875rem; }
   .grenze { width: 54px; height: 38px; font-size: 0.875rem; }
 
-  /* Name und Wert in einer Zeile, darunter der Regler zwischen − und + */
   .bedienung { position: relative; display: flex; align-items: stretch; gap: 14px; padding: 12px 12px 24px; }
   .bedienung .knopf { min-width: 44px; min-height: 44px; font-size: 0.9375rem; }
-  .block { container-type: inline-size; }
-  .block:not(.vergleich) { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 4px 12px; align-items: center; }
-  .block h2 { grid-area: 1 / 1 / 2 / -1; font-size: 0.9375rem; }
-  .zaehler { display: contents; }
-  .zaehler output { grid-area: 1 / 1 / 2 / -1; justify-self: end; font-size: 1.0625rem; }
-  .zaehler .knopf { grid-row: 2; padding: 0; }
-  .zaehler .knopf:last-child { grid-column: 3; }
-  .regler { grid-area: 2 / 2; }
-  .auswahl { grid-column: 1 / -1; gap: 6px; margin-top: 4px; }
+  .block { grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 4px 12px; }
+  .block h2 { font-size: 0.9375rem; }
+  .auswahl { gap: 6px; }
   .auswahl span { font-size: 0.9375rem; }
   .vergleich { display: flex; align-items: stretch; gap: 8px; }
   .vergleich p { order: 1; min-height: 40px; font-size: 0.875rem; }

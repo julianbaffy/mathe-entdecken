@@ -1,5 +1,5 @@
 /* Winkel und Funktionen haben in Anzeige, Kreis und Koordinatensystem dieselbe Farbe. */
-:root { --w: #786600; --sin: #b8203f; --cos: #00756a; --tan: var(--blau); }
+:root { --w: #786600; --sin: var(--rot); --cos: var(--gruen); --tan: var(--blau); }
 .w { color: var(--w); } .sin { color: var(--sin); } .cos { color: var(--cos); } .tan { color: var(--tan); }
 
 .applet {
@@ -18,75 +18,73 @@
 .griff { position: absolute; left: 0; top: 0; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; pointer-events: none; }
 
 .bedienung { zoom: var(--m, 1); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; padding: 12px 20px; background: var(--flaeche); border-top: 1px solid var(--linie); }
-h1 { font-size: 1.125rem; }
 .gruppe { display: flex; gap: 8px; }
 .funktionen .knopf { min-width: 88px; font-size: 1.125rem; font-weight: 600; }
 /* Das Winkelmaß wird selten gewechselt: klein in der freien Ecke über dem Kreis. */
-.wahl { zoom: var(--m, 1); grid-area: 2 / 1; place-self: start; z-index: 1; display: flex; margin: 4px 0 0 10px; }
-.wahl button { position: relative; min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--tinte-2); font: 500 0.875rem/1.2 var(--schrift); touch-action: manipulation; cursor: pointer; }
-.wahl button::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: 9px; height: 2px; border-radius: 1px; }
-.wahl [aria-pressed="true"] { color: var(--tinte); font-weight: 600; }
-.wahl [aria-pressed="true"]::after { background: var(--w); }
-.wahl button:focus-visible { outline-offset: -4px; border-radius: var(--radius); }
-@media (hover: hover) and (pointer: fine) { .wahl button:hover { color: var(--tinte); } }
-.haken { fill: none; stroke: var(--tinte-2); stroke-width: 1.8; }
-.haken path { stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
-.schalter { color: var(--farbe, var(--tinte)); }
-.schalter.sin { --farbe: var(--sin); } .schalter.cos { --farbe: var(--cos); } .schalter.tan { --farbe: var(--tan); }
-.schalter[aria-pressed="true"] { border-color: var(--farbe, var(--tinte)); box-shadow: inset 0 0 0 1px var(--farbe, var(--tinte)); }
-[aria-pressed="true"] .haken { stroke: var(--farbe, var(--tinte)); }
-[aria-pressed="true"] .haken rect { fill: var(--farbe, var(--tinte)); }
-[aria-pressed="true"] .haken path { opacity: 1; }
-.ansage { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.wahl { zoom: var(--m, 1); grid-area: 2 / 1; place-self: start; z-index: 1; margin: 10px 0 0 10px; }
+.wahl .knopf { min-height: 44px; padding: 0 10px; font-size: 0.875rem; }
+.schalter.sin { --ton: var(--sin); } .schalter.cos { --ton: var(--cos); } .schalter.tan { --ton: var(--tan); }
 
-@media (max-width: 1080px) {
+/* Neben allen Knöpfen ist für den Namen nur im breiten Fenster Platz; er steht auch in der Leiste der Rahmenseite. */
+@media (max-width: 1300px), (max-aspect-ratio: 1300/720) {
   h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
-@media (max-width: 900px) {
+@media (max-width: 1000px) {
   .bedienung { gap: 10px 12px; padding: 12px 14px; }
-  .gruppe { width: 100%; }
+  .gruppe, #zurueck { width: 100%; }
   .gruppe .knopf { flex: 1 1 auto; padding: 0 8px; }
   .funktionen .knopf { min-height: 52px; font-size: 1.25rem; }
 }
 /* Handy: Werte in zwei Zeilen */
 @media (max-width: 700px) {
   .anzeige { grid-template-columns: 1fr 1fr; align-content: center; height: 84px; padding: 0 14px; font-size: 1.125rem; }
-  .gruppe .knopf { flex: 1; }
-  .spur { flex-wrap: wrap; }
-  .spur #auto { order: 1; flex-basis: 100%; }
 }
 @media (max-width: 640px) {
+  .spur { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .spur .knopf { white-space: nowrap; }
+  .spur #auto { order: -1; }
+  .lang { display: none; }
   .anzeige { height: 72px; }
   .bedienung { gap: 8px; padding: 12px; }
   .funktionen .knopf { min-height: 44px; font-size: 1.125rem; }
 }
-/* Handy hoch: Über dem Kreis ist kein Platz, deshalb steht das Winkelmaß als letzte Zeile im Bedienfeld.
+/* Handy hoch: Über dem Kreis ist kein Platz, deshalb steht das Winkelmaß im Bedienfeld neben „Spur löschen“:
+   Es liegt dort in der freien Hälfte der Zeile über „Zurücksetzen“ (44 px hoch, 8 px Abstand, 24 px Rand unten).
    Werte und Zeichnung bleiben beim Blättern stehen; reicht der Platz für alles, füllt die Zeichnung den Rest. */
 @media (max-width: 640px) and (orientation: portrait) {
-  .applet { height: auto; min-height: 100vh; min-height: 100dvh; grid-template-rows: auto minmax(max(200px, 36vh), 1fr) auto auto; }
+  .applet { height: auto; min-height: 100vh; min-height: 100dvh; grid-template-rows: auto minmax(max(200px, 36vh), 1fr) auto; }
   .anzeige, .zeichnung { position: sticky; z-index: 1; background: var(--grund); }
   .anzeige { top: 0; } .zeichnung { top: 72px; }
-  .applet > .bedienung { padding-bottom: 8px; }
-  .wahl { grid-area: 4 / 1; place-self: stretch; z-index: auto; margin: 0; padding: 0 12px 24px; background: var(--flaeche); }
-  .wahl button { flex: 1; border: 1px solid var(--linie); background: var(--grund); color: var(--tinte); font-size: 1rem; }
-  .wahl button:first-child { border-radius: var(--radius) 0 0 var(--radius); }
-  .wahl button:last-child { margin-left: -1px; border-radius: 0 var(--radius) var(--radius) 0; }
-  .wahl [aria-pressed="true"] { z-index: 1; border-color: var(--tinte); box-shadow: inset 0 0 0 1px var(--tinte); }
-  .wahl [aria-pressed="true"]::after { display: none; }
+  .wahl { grid-area: 3 / 1; place-self: end; position: relative; z-index: auto; isolation: isolate; width: calc(50% - 16px); margin: 0 12px 76px 0; }
+  .wahl .knopf { flex: 1 1 auto; min-width: 0; padding: 0 4px; font-size: 0.9375rem; }
 }
 /* Geringe Höhe, z. B. Handy quer */
 @media (max-height: 500px) and (orientation: landscape) {
   .anzeige { height: 44px; font-size: 1.125rem; grid-template-columns: 1.3fr 1fr 1fr 1.3fr; padding-right: 180px; }
   .wahl { grid-area: 1 / 1; place-self: center end; margin: 0 8px 0 0; }
   .applet > .bedienung { padding: 6px 12px 12px; gap: 6px 10px; }
-  .gruppe { width: auto; }
-  .spur { flex-wrap: nowrap; }
-  .spur #auto { order: 0; flex-basis: auto; }
+  .gruppe, #zurueck { width: auto; }
+  .spur { display: flex; }
+  .spur #auto { order: 0; }
+  .lang { display: none; }
   .funktionen .knopf { min-width: 0; }
   .bedienung .knopf { min-height: 44px; padding: 0 10px; font-size: 0.9375rem; }
 }
-@media (max-height: 500px) and (max-width: 760px) and (orientation: landscape) {
+@media (max-height: 500px) and (max-width: 835px) and (orientation: landscape) {
   .anzeige { grid-template-columns: 1.25fr 1fr 1fr 1fr; gap: 0 8px; padding: 0 150px 0 12px; font-size: 0.9375rem; }
-  .gruppe { width: 100%; }
-  .bedienung .knopf { flex: 1 1 auto; white-space: nowrap; }
+  /* „Zurücksetzen“ steht bei den Funktionen, damit es nicht zur Spur zu gehören scheint. */
+  .funktionen { flex: 1; }
+  .bedienung #zurueck { flex: none; order: 1; }
+  .spur { width: 100%; order: 2; }
+  .bedienung .knopf { flex: 1 1 auto; padding: 0 6px; white-space: nowrap; }
+}
+@media (max-height: 500px) and (max-width: 600px) and (orientation: landscape) {
+  .bedienung .knopf { padding: 0 5px; font-size: 0.875rem; }
+}
+@media (max-width: 380px) and (orientation: portrait) {
+  .spur .knopf { padding: 0 6px; font-size: 0.9375rem; }
+}
+@media (max-width: 350px) and (orientation: portrait) {
+  .spur .knopf { gap: 5px; padding: 0 4px; font-size: 0.8125rem; }
+  .wahl .knopf { font-size: 0.8125rem; }
 }

@@ -80,8 +80,14 @@
     $('loeschen').disabled = $('spur').disabled || !z.spur || !spur.size;
     document.documentElement.classList.toggle('ohne-satz', !z.erklaerung);
     graph.setAttribute('aria-label', `Graphen von ${['f', 'f Strich', 'f zwei Strich'].filter((_, i) => sichtbar().includes(i)).join(', ')}. ${beschreibung()}`);
+    standZurueck();
     passeEin();
     merke();
+  }
+  // Solange nichts verändert ist, gibt es nichts zurückzusetzen.
+  function standZurueck() {
+    const t = BEISPIELE[ERSTES].term;
+    $('zurueck').disabled = feldEin.value === t && z.text === t && z.x === 1 && Object.keys(START).every((k) => z[k] === START[k]);
   }
   /* Passt die Erklärung auf schmalen Fenstern nicht, entfällt zuerst der Hinweis auf die Nullstelle, dann wird die Schrift kleiner. */
   // Lange Terme werden kleiner; erst wenn das nicht reicht, lassen sie sich schieben.
@@ -385,7 +391,10 @@
   /* ---------- Schalter ---------- */
   for (const n of Object.keys(START)) $(n).addEventListener('click', () => { z[n] = !z[n]; neu(); });
   $('loeschen').addEventListener('click', () => { loescheSpur(); neu(); });
-  $('zurueck').addEventListener('click', () => { Object.assign(z, START); setzeTerm(BEISPIELE[ERSTES].term); z.x = 1; neu(); });
+  $('zurueck').addEventListener('click', () => {
+    if ($('zurueck').matches(':focus-visible')) $('regler-x').focus({ preventScroll: true });
+    Object.assign(z, START); setzeTerm(BEISPIELE[ERSTES].term); z.x = 1; neu();
+  });
 
   /* ---------- Funktionsterm ---------- */
   const feldEin = $('feld');
@@ -428,7 +437,7 @@
       return false;
     }
   }
-  feldEin.addEventListener('input', () => pruefe(false));
+  feldEin.addEventListener('input', () => { pruefe(false); standZurueck(); });
 
   const loeschen = '<svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10a1 1 0 011 1v10a1 1 0 01-1 1H7l-5-6zM9.5 7.5l5 5M14.5 7.5l-5 5"/></svg>';
   // [Beschriftung, einzufügender Text, Schreibmarke zurück, Ansage]
@@ -453,7 +462,7 @@
         if (zurueck) { const p = feldEin.selectionEnd - zurueck; feldEin.setSelectionRange(p, p); }
       }
       if (feldEin.selectionEnd === feldEin.value.length) feldEin.scrollLeft = feldEin.scrollWidth;
-      pruefe(false);
+      pruefe(false); standZurueck();
     });
     $('tastatur').append(k);
   });
@@ -468,7 +477,7 @@
     document.documentElement.classList.toggle('tippt', auf);
   }
   function schliesse() {
-    if (!pruefe(true)) { feldEin.value = z.text; $('fehler').hidden = true; clearTimeout(fehlerUhr); }
+    if (!pruefe(true)) { feldEin.value = z.text; $('fehler').hidden = true; clearTimeout(fehlerUhr); standZurueck(); }
     feldEin.blur();
     tastatur(false);
   }

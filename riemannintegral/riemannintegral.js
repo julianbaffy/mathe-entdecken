@@ -18,9 +18,10 @@
     { term: '1/x', a: 1, b: 4 },
   ];
 
+  const ERSTES = 1, START = { n: 4, u: true, o: true, i: false };
+
   const z = {
-    term: null, a: 0, b: 2, n: 4,
-    u: true, o: true, i: false,
+    ...START, term: null, a: 0, b: 2,
     sicht: { x0: -1, x1: 3, y0: -1, y1: 5 }, verschoben: false,
     analyse: null, s: null, reihe: [],
     anim: null, spielt: 0,
@@ -110,13 +111,20 @@
       $(id).setAttribute('aria-valuetext', stelle(v));
     }
     $('ansicht').hidden = !z.verschoben;
+    standZurueck();
+  }
+  // Solange nichts verändert ist, gibt es nichts zurückzusetzen.
+  function standZurueck() {
+    const b = BEISPIELE[ERSTES];
+    $('zurueck').disabled = !z.spielt && feld.value === b.term && z.a === b.a && z.b === b.b && Object.keys(START).every((k) => z[k] === START[k]);
   }
 
   /* ---------- Zeichnen ---------- */
   const graph = $('graph'), verlauf = $('verlauf');
-  let g = { w: 0, h: 0 }, v = { w: 0, h: 0 }, bild = 0;
-  function messe(c) {
-    const r = c.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 3);
+  let g = { w: 0, h: 0, m: 1 }, v = { w: 0, h: 0 }, bild = 0;
+  // schaerfe: Die Verlaufskurve liegt im vergrößerten Bedienfeld und braucht entsprechend mehr Bildpunkte.
+  function messe(c, schaerfe = 1) {
+    const r = c.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 3) * schaerfe;
     const w = c.clientWidth || r.width, h = c.clientHeight || r.height;
     c.width = Math.round(w * d); c.height = Math.round(h * d);
     const ctx = c.getContext('2d');
@@ -151,7 +159,7 @@
   }
 
   function maleGraph(e) {
-    const c = g.ctx, { x0, x1, y0, y1 } = z.sicht, ok = !!z.s;
+    const c = g.ctx, m = g.m, { x0, x1, y0, y1 } = z.sicht, ok = !!z.s;
     c.clearRect(0, 0, g.w, g.h);
     c.save();
     c.beginPath(); c.rect(0, 0, g.w, g.h - FUSS); c.clip();
@@ -181,8 +189,8 @@
     }
 
     // Gitter und Achsen
-    const sx = schritt(x1 - x0, g.w, 64, z.term.trig), sy = schritt(y1 - y0, g.h - FUSS, 48);
-    c.lineWidth = 1; c.strokeStyle = 'rgba(24,32,44,0.10)';
+    const sx = schritt(x1 - x0, g.w, 64 * m, z.term.trig), sy = schritt(y1 - y0, g.h - FUSS, 48 * m);
+    c.lineWidth = 1; c.strokeStyle = 'rgba(24,32,44,0.12)';
     c.beginPath();
     const kante = (p) => Math.round(p) + 0.5;
     for (let k = Math.ceil(x0 / sx); k * sx <= x1; k++) { c.moveTo(kante(X(k * sx)), 0); c.lineTo(kante(X(k * sx)), g.h - FUSS); }
@@ -191,7 +199,7 @@
 
     if (ok) {
       const umriss = (farbe, h) => {
-        c.strokeStyle = farbe; c.lineWidth = 1.5; c.lineJoin = 'round';
+        c.strokeStyle = farbe; c.lineWidth = 1.5 * m; c.lineJoin = 'round';
         const seiten = Math.min(1, Math.max(0, (breite - 3) / 9));
         if (seiten > 0) {
           c.globalAlpha = seiten;
@@ -216,25 +224,28 @@
       for (let p = l; p < r; p += 1.5) c.lineTo(p, grenze(Y(z.term.f(x0 + (p / g.w) * (x1 - x0)))));
       c.lineTo(r, grenze(Y(z.term.f(z.b)))); c.lineTo(r, null0); c.closePath();
       c.clip();
-      c.strokeStyle = 'rgba(24,32,44,0.5)'; c.lineWidth = 1.25;
+      c.strokeStyle = 'rgba(24,32,44,0.5)'; c.lineWidth = 1.25 * m;
       c.beginPath();
-      for (let p = -g.h; p < g.w; p += 10) { c.moveTo(p, g.h); c.lineTo(p + g.h, 0); }
+      for (let p = -g.h; p < g.w; p += 10 * m) { c.moveTo(p, g.h); c.lineTo(p + g.h, 0); }
       c.stroke();
       c.restore();
     }
 
-    c.strokeStyle = F.tinte; c.lineWidth = 1.5;
-    const ax = grenze(Y(0)), ay = grenze(X(0));
-    c.beginPath(); c.moveTo(0, ax); c.lineTo(g.w, ax); c.moveTo(ay, 0); c.lineTo(ay, g.h - FUSS); c.stroke();
+    c.strokeStyle = c.fillStyle = F.tinte; c.lineWidth = 1.5 * m;
+    const ax = grenze(Y(0)), ay = grenze(X(0)), l = 11 * m;
+    c.beginPath(); c.moveTo(0, ax); c.lineTo(g.w - 3, ax); c.moveTo(ay, 3); c.lineTo(ay, g.h - FUSS); c.stroke();
+    const spitze = (...p) => { c.beginPath(); p.forEach(([x, y]) => c.lineTo(x, y)); c.closePath(); c.fill(); };
+    spitze([g.w - 1, ax], [g.w - 1 - l, ax - l / 2], [g.w - 1 - l, ax + l / 2]);
+    spitze([ay, 1], [ay - l / 2, 1 + l], [ay + l / 2, 1 + l]);
 
     // Grenzen
-    c.lineWidth = 2;
+    c.lineWidth = 2 * m;
     c.beginPath();
     for (const x of [z.a, z.b]) { c.moveTo(X(x), Math.min(ax, grenze(Y(z.term.f(x)) || ax))); c.lineTo(X(x), g.h); }
     c.stroke();
 
     // Graph
-    c.lineWidth = 3; c.lineJoin = 'round'; c.lineCap = 'round';
+    c.lineWidth = 3 * m; c.lineJoin = 'round'; c.lineCap = 'round';
     c.beginPath();
     let stift = false, vor = 0;
     for (let p = 0; p <= g.w; p += 1) {
@@ -247,8 +258,8 @@
     c.stroke();
 
     // Stellen, an denen Minimum und Maximum angenommen werden
-    if (ok && !z.anim && breite > 26) {
-      const punkt = (x, y, farbe) => { c.beginPath(); c.arc(X(x), Y(y), 5, 0, 7); c.fillStyle = farbe; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.stroke(); };
+    if (ok && !z.anim && breite > 26 * m) {
+      const punkt = (x, y, farbe) => { c.beginPath(); c.arc(X(x), Y(y), 5 * m, 0, 7); c.fillStyle = farbe; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 1.5 * m; c.stroke(); };
       for (let i = 0; i < n; i++) {
         if (z.o) punkt(z.s.hiX[i], z.s.hi[i], F.orange);
         if (z.u) punkt(z.s.loX[i], z.s.lo[i], F.blau);
@@ -257,28 +268,33 @@
     c.restore();
 
     // Zahlen an den Achsen
-    c.font = '500 15px system-ui, -apple-system, sans-serif';
-    c.fillStyle = F.tinte; c.strokeStyle = 'rgba(255,255,255,0.9)'; c.lineWidth = 4; c.lineJoin = 'round';
+    c.font = `500 ${15 * m}px system-ui, -apple-system, sans-serif`;
+    c.fillStyle = F.tinte; c.strokeStyle = 'rgba(255,255,255,0.9)'; c.lineWidth = 4 * m; c.lineJoin = 'round';
     const schreibe = (s, x, y) => { c.strokeText(s, x, y); c.fillText(s, x, y); };
     const st = (s) => Math.max(0, Math.ceil(-Math.log10(s) - 1e-9));
-    const zx = Math.max(4, Math.min(g.h - FUSS - (handy.matches ? 13 : 22), ax + 7));
+    const zx = Math.max(4, Math.min(g.h - FUSS - (handy.matches ? 13 : 22 * m), ax + 7 * m));
     c.textAlign = 'center'; c.textBaseline = 'top';
     for (let k = Math.ceil(x0 / sx); k * sx <= x1; k++) {
       const p = X(k * sx);
-      const frei = Math.min(Math.abs(p - X(z.a)), Math.abs(p - X(z.b))) > 16; // dort steht der Wert schon am Griff
-      if (k && frei && p > 18 && p < g.w - 18) schreibe((z.term.trig && piText(k * sx)) || kurz(k * sx, st(sx)), p, zx);
+      const frei = Math.min(Math.abs(p - X(z.a)), Math.abs(p - X(z.b))) > 16 * m; // dort steht der Wert schon am Griff
+      if (k && frei && p > 18 * m && p < g.w - 34 * m) schreibe((z.term.trig && piText(k * sx)) || kurz(k * sx, st(sx)), p, zx);
     }
-    const links = ay < 44;
-    const zy = links ? Math.max(6, ay + 8) : Math.min(g.w - 6, ay - 8);
+    const links = ay < 44 * m;
+    const zy = links ? Math.max(6 * m, ay + 8 * m) : Math.min(g.w - 6 * m, ay - 8 * m);
     c.textAlign = links ? 'left' : 'right'; c.textBaseline = 'middle';
     for (let k = Math.ceil(y0 / sy); k * sy <= y1; k++) {
       const p = Y(k * sy);
-      if (k && p > 12 && p < g.h - FUSS - 12) schreibe(kurz(k * sy, st(sy)), zy, p);
+      if (k && p > 28 * m && p < g.h - FUSS - 12 * m) schreibe(kurz(k * sy, st(sy)), zy, p);
     }
+    c.font = `italic 500 ${18 * m}px system-ui, -apple-system, sans-serif`;
+    c.textAlign = 'center';
+    const amGriff = Math.min(Math.abs(g.w - 12 * m - X(z.a)), Math.abs(g.w - 12 * m - X(z.b))) < 12 * m;
+    if (ax > 0 && ax < g.h - FUSS && !amGriff) schreibe('x', g.w - 12 * m, zx + 8 * m);
+    if (ay > 24 * m && ay < g.w) schreibe('y', ay - 16 * m, 12 * m);
 
     // Der Funktionsterm weicht der y-Achse und ihren Zahlen aus.
     const name = $('funktionsname');
-    name.style.transform = ay > -8 && ay - 52 < name.offsetLeft + name.offsetWidth ? `translateX(${Math.max(0, ay + (links ? 40 : 0))}px)` : '';
+    name.style.transform = ay > -8 && ay - 52 * m < name.offsetLeft + name.offsetWidth ? `translateX(${Math.max(0, ay + (links ? 40 * m : 0))}px)` : '';
 
     const A = $('grenzeA'), B = $('grenzeB');
     // Ganz aus dem Bild geschobene Griffe bleiben am Rand erreichbar.
@@ -463,6 +479,7 @@
     z.spielt = 0;
     $('spielText').textContent = 'Abspielen';
     $('symbol').setAttribute('d', 'M5 3l12 7-12 7z');
+    standZurueck();
   }
   function weiter() {
     if (z.n * 2 > N_MAX) return halt();
@@ -475,6 +492,7 @@
     $('symbol').setAttribute('d', 'M4 3h4v14H4zM12 3h4v14h-4z');
     if (z.n * 2 > N_MAX) setzeN(1);
     z.spielt = setTimeout(weiter, 350);
+    standZurueck();
   });
 
   for (const [id, k] of [['zeigeU', 'u'], ['zeigeO', 'o'], ['zeigeI', 'i']]) {
@@ -526,7 +544,12 @@
       return false;
     }
   }
-  feld.addEventListener('input', () => lies(false));
+  feld.addEventListener('input', () => { lies(false); standZurueck(); });
+  $('zurueck').addEventListener('click', () => {
+    if ($('zurueck').matches(':focus-visible')) $('regler').focus({ preventScroll: true });
+    Object.assign(z, START);
+    beispiel(ERSTES);
+  });
 
   const loeschen = '<svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10a1 1 0 011 1v10a1 1 0 01-1 1H7l-5-6zM9.5 7.5l5 5M14.5 7.5l-5 5"/></svg>';
   const m = (s) => `<math>${s}</math>`;
@@ -552,7 +575,7 @@
         if (zurueck) { const p = feld.selectionEnd - zurueck; feld.setSelectionRange(p, p); }
       }
       feld.scrollLeft = feld.selectionEnd === feld.value.length ? feld.scrollWidth : feld.scrollLeft;
-      lies(false);
+      lies(false); standZurueck();
     });
     $('tastatur').append(k);
   });
@@ -579,11 +602,14 @@
   document.addEventListener('pointerdown', (ev) => { if (!$('tastatur').hidden && !$('funktion').contains(ev.target)) schliesse(); });
 
   /* ---------- Start ---------- */
-  beispiel(1);
+  beispiel(ERSTES);
   function vermesse() {
-    FUSS = handy.matches ? 48 : 60;
-    g = messe(graph);
-    v = messe(verlauf);
+    // Ab iPad-Größe wächst alles mit, damit es am Beamer lesbar bleibt.
+    const m = Math.max(1, Math.min(1.8, innerWidth / 1180, innerHeight / 720));
+    document.documentElement.style.setProperty('--m', m.toFixed(3));
+    FUSS = (handy.matches ? 48 : 60) * m;
+    g = { ...messe(graph), m };
+    v = messe(verlauf, m);
     cancelAnimationFrame(bild);
     bild = 0;
     zeichne(performance.now());

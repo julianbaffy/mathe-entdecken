@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
-  const F = { tinte: '#18202c', f: '#00756a', fs: '#b8203f', t: '#1a5bb8' };
+  const F = { tinte: '#18202c', f: '#00756a', fs: '#1a5bb8', t: '#b84e05' };
   const MIN = 0.1, MAX = 5;
   const MITTE = { x: -0.8, y: 2.3, zoom: 1 };
   const START = { a: 2, basis: false, tangente: false };

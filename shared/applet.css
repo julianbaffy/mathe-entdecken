@@ -9,6 +9,9 @@
   --blau-hell: #b9d3f5;
   --orange: #b84e05;
   --orange-hell: #ffcf9e;
+  --gruen: #00756a;
+  --rot: #b8203f;
+  --rand: #7c899b; /* Reglerspur, Eingabefeld: auch am Beamer noch zu sehen */
   --fehler: #a5231b;
   --radius: 10px;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -30,6 +33,7 @@ body {
 }
 h1, h2, p { margin: 0; }
 h1 { font-size: 1.25rem; font-weight: 650; line-height: 1.25; }
+.bedienung h1 { font-size: 1.125rem; }
 h2 { font-size: 1rem; font-weight: 600; }
 math { font-size: 1.12em; }
 ::selection { background: var(--blau-hell); }
@@ -50,6 +54,38 @@ math { font-size: 1.12em; }
 .knopf.haupt:active { background: #313c4d; }
 .knopf:disabled { color: #8a94a3; background: transparent; cursor: default; transform: none; }
 .knopf svg { width: 20px; height: 20px; flex: none; }
+
+/* Schalter: Kästchen links, Text daneben. Das Kästchen nimmt mit --ton die Farbe dessen an, was es einblendet. */
+.knopf.schalter { justify-content: flex-start; padding: 0 14px; }
+[aria-pressed] .haken { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--tinte-2); stroke-width: 1.8; }
+[aria-pressed] .haken path { stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+[aria-pressed="true"] .haken { stroke: var(--ton, var(--tinte)); }
+[aria-pressed="true"] .haken rect { fill: var(--ton, var(--tinte)); }
+[aria-pressed="true"] .haken path { opacity: 1; }
+
+/* Auswahl „eins von beiden“: zwei verbundene Knöpfe, der gewählte ist umrandet */
+.wahl { display: flex; }
+.wahl .knopf { white-space: nowrap; }
+.wahl .knopf:first-child { border-radius: var(--radius) 0 0 var(--radius); }
+.wahl .knopf:last-child { margin-left: -1px; border-radius: 0 var(--radius) var(--radius) 0; }
+.wahl .knopf[aria-pressed="true"] { z-index: 1; }
+.wahl .knopf:disabled[aria-pressed="true"] { border-color: var(--linie); box-shadow: none; }
+
+/* Funktionsterm: Eingabefeld, Beispiele und eigene Tastatur */
+.eingabe { display: flex; align-items: center; gap: 6px; height: 48px; padding: 0 12px; background: #fff; border: 1px solid var(--rand); border-radius: var(--radius); }
+.eingabe:focus-within { border-color: var(--blau); box-shadow: inset 0 0 0 1px var(--blau); }
+.eingabe math { flex: none; }
+.eingabe input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; padding: 0; background: transparent; color: inherit; font: 500 1.125rem var(--schrift); caret-color: var(--blau); -webkit-user-select: text; user-select: text; }
+.fehler { color: var(--fehler); font-size: 0.9375rem; }
+.beispiele .knopf { padding: 0 4px; }
+.beispiele .knopf math { font-size: 1em; }
+.tastatur { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.tastatur .knopf { min-width: 0; padding: 0; font-size: 1.0625rem; }
+.tastatur .fertig { grid-column: span 2; }
+.tastatur .zeichen { background: #e4e8ee; }
+
+/* Nur für Vorleseprogramme */
+.ansage { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (hover: hover) and (pointer: fine) {
   .knopf:not(:disabled):hover { border-color: #8f9bab; }
   .knopf.haupt:hover { background: #2a3546; }
@@ -73,10 +109,11 @@ math { font-size: 1.12em; }
 }
 
 .regler { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 44px; margin: 0; background: transparent; touch-action: none; cursor: pointer; }
-.regler::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: #c3cbd6; }
-.regler::-moz-range-track { height: 6px; border-radius: 3px; background: #c3cbd6; }
-.regler::-webkit-slider-thumb { -webkit-appearance: none; width: 32px; height: 32px; margin-top: -13px; border: 0; border-radius: 50%; background: var(--tinte); }
-.regler::-moz-range-thumb { width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--tinte); }
+.regler::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--rand); }
+.regler::-moz-range-track { height: 6px; border-radius: 3px; background: var(--rand); }
+.regler::-webkit-slider-thumb { -webkit-appearance: none; width: 32px; height: 32px; margin-top: -13px; border: 0; border-radius: 50%; background: var(--ton, var(--tinte)); }
+.regler::-moz-range-thumb { width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--ton, var(--tinte)); }
+.regler:disabled { opacity: 0.35; cursor: default; }
 .regler:focus-visible { outline-offset: -4px; border-radius: var(--radius); }
 
 @media (prefers-reduced-motion: reduce) {

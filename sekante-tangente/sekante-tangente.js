@@ -129,8 +129,14 @@
       $(`griff-${id}`).setAttribute('aria-valuenow', x);
       $(`griff-${id}`).setAttribute('aria-valuetext', `x gleich ${deutsch(x).replace('−', 'minus ')}`);
     }
+    standZurueck();
     passeEin();
     merke();
+  }
+  // Solange nichts verändert ist, gibt es nichts zurückzusetzen.
+  function standZurueck() {
+    const b = BEISPIELE[0];
+    $('zurueck').disabled = feld.value === b.term && z.text === b.term && z.x === b.x && z.h === b.h && Object.keys(START).every((k) => z[k] === START[k]);
   }
 
   /* ---------- Adresse ---------- */
@@ -511,7 +517,10 @@
   $('mitLupe').addEventListener('click', () => { z.lupe = !z.lupe; neu(); messe(); });
   $('modus-h').addEventListener('click', () => { z.modus = 'h'; neu(); });
   $('modus-x').addEventListener('click', () => { z.modus = 'x'; neu(); });
-  $('zurueck').addEventListener('click', () => { Object.assign(z, START); setzeTerm(BEISPIELE[0].term); neu(); messe(); });
+  $('zurueck').addEventListener('click', () => {
+    if ($('zurueck').matches(':focus-visible')) $('regler-x').focus({ preventScroll: true });
+    Object.assign(z, START); setzeTerm(BEISPIELE[0].term); neu(); messe();
+  });
 
   /* ---------- Funktionsterm ---------- */
   const feld = $('feld');
@@ -549,7 +558,7 @@
       return false;
     }
   }
-  feld.addEventListener('input', () => pruefe(false));
+  feld.addEventListener('input', () => { pruefe(false); standZurueck(); });
 
   const loeschen = '<svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10a1 1 0 011 1v10a1 1 0 01-1 1H7l-5-6zM9.5 7.5l5 5M14.5 7.5l-5 5"/></svg>';
   // [Beschriftung, einzufügender Text, Schreibmarke zurück, Ansage]
@@ -574,7 +583,7 @@
         if (zurueck) { const p = feld.selectionEnd - zurueck; feld.setSelectionRange(p, p); }
       }
       if (feld.selectionEnd === feld.value.length) feld.scrollLeft = feld.scrollWidth;
-      pruefe(false);
+      pruefe(false); standZurueck();
     });
     $('tastatur').append(k);
   });
@@ -589,7 +598,7 @@
     document.documentElement.classList.toggle('tippt', auf);
   }
   function schliesse() {
-    if (!pruefe(true)) { feld.value = z.text; $('fehler').hidden = true; clearTimeout(fehlerUhr); }
+    if (!pruefe(true)) { feld.value = z.text; $('fehler').hidden = true; clearTimeout(fehlerUhr); standZurueck(); }
     feld.blur();
     tastatur(false);
   }

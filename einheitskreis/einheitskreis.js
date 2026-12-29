@@ -58,6 +58,7 @@
     $('auto').setAttribute('aria-pressed', z.auto);
     $('punkt').disabled = !NAMEN.some((n) => z[n] && definiert(n, z.w));
     $('loeschen').disabled = !NAMEN.some((n) => spur[n].size);
+    $('zurueck').disabled = $('loeschen').disabled && Object.keys(START).every((k) => z[k] === START[k]);
     $('griff').setAttribute('aria-valuenow', z.w);
     $('griff').setAttribute('aria-valuetext', beschreibung());
     graph.setAttribute('aria-label', `Einheitskreis mit rechtwinkligem Dreieck, rechts daneben das Koordinatensystem. ${beschreibung()}.`);
@@ -312,6 +313,12 @@
   for (const [id, an] of [['grad', false], ['bogen', true]]) $(id).addEventListener('click', () => { z.bogen = an; texte(); male(); });
   $('punkt').addEventListener('click', () => { haltFest(); texte(); male(); });
   $('loeschen').addEventListener('click', () => { for (const n of NAMEN) spur[n].clear(); texte(); male(); });
+
+  $('zurueck').addEventListener('click', () => {
+    if ($('zurueck').matches(':focus-visible')) $('griff').focus({ preventScroll: true });
+    for (const n of NAMEN) spur[n].clear();
+    Object.assign(z, START); texte(); male(); sageAn();
+  });
 
   /* ---------- Start ---------- */
   addEventListener('hashchange', () => { lies(); texte(); male(); });

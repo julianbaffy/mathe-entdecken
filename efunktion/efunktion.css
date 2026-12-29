@@ -1,5 +1,5 @@
-/* f, f′ und die Tangente haben im Term und in der Zeichnung dieselbe Farbe. */
-:root { --f: #00756a; --fs: #b8203f; --t: var(--blau); }
+/* f, f′ und die Tangente haben im Term und in der Zeichnung dieselbe Farbe. f′ ist blau wie in den Applets zu Ableitungen. */
+:root { --f: var(--gruen); --fs: var(--blau); --t: var(--orange); }
 .f { color: var(--f); } .fs { color: var(--fs); } .t { color: var(--t); }
 
 .applet {
@@ -31,29 +31,18 @@
 .ansicht { position: absolute; left: 12px; top: 12px; }
 
 .bedienung { zoom: var(--m, 1); display: flex; flex-direction: column; gap: 22px; min-height: 0; overflow-y: auto; padding: 14px 16px; background: var(--flaeche); border-left: 1px solid var(--linie); }
-h1 { font-size: 1.125rem; }
 .basis { min-width: 0; }
 .kopf { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
 .wert { font-size: 1.375rem; font-weight: 600; white-space: nowrap; }
 #spielen { min-width: 138px; }
 .zeile { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; column-gap: 8px; align-items: center; }
-.regler::-webkit-slider-runnable-track { background: #7c899b; }
-.regler::-moz-range-track { background: #7c899b; }
 .skala { grid-column: 2; position: relative; height: 16px; margin-top: -3px; color: var(--tinte-2); font-size: 0.8125rem; line-height: 16px; }
 .skala span { position: absolute; left: calc(16px + var(--p) * (100% - 32px)); transform: translateX(-50%); }
-.skala span::before { content: ""; position: absolute; left: 50%; top: -5px; width: 1.5px; height: 6px; margin-left: -0.75px; background: #7c899b; }
+.skala span::before { content: ""; position: absolute; left: 50%; top: -5px; width: 1.5px; height: 6px; margin-left: -0.75px; background: var(--rand); }
 /* Platz für zwei Zeilen, damit beim Ziehen nichts verrutscht */
 .befund { min-height: 2.8em; margin-top: 12px; line-height: 1.4; font-weight: 500; text-wrap: balance; }
 
 .aktionen { display: grid; gap: 8px; }
-.aktionen .knopf { padding: 0 8px; }
-.aktionen .schalter { justify-content: flex-start; padding: 0 14px; }
-.haken { fill: none; stroke: var(--tinte-2); stroke-width: 1.8; }
-.haken path { stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
-[aria-pressed="true"] .haken { stroke: var(--tinte); }
-[aria-pressed="true"] .haken rect { fill: var(--tinte); }
-[aria-pressed="true"] .haken path { opacity: 1; }
-.ansage { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Schmales Querformat, z. B. geteilter Bildschirm */
 @media (max-width: 860px) {

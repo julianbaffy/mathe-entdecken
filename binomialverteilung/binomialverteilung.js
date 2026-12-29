@@ -5,9 +5,10 @@
   const F = { tinte: '#18202c', grau: '#505b6b', band: '#e9edf2', blau: '#1a5bb8', blauHell: '#b9d3f5', orange: '#b84e05', orangeHell: '#ffcf9e' };
   // Handy, hoch oder quer: gleiche Bedingung wie in der CSS-Datei
   const handy = matchMedia('(max-width: 640px), (max-height: 500px) and (orientation: landscape)');
+  let mass = 1;     // Vergrößerung auf großen Bildschirmen
   let KOPF, RAND;   // Platz für die Beschriftung oben und für die Griffe seitlich, gesetzt in vermesse()
   // Platz unten. Auf dem Handy bekommt das Histogramm den Platz der Griffe, solange kein Intervall gewählt ist.
-  const fuss = () => (handy.matches ? (z.i ? 66 : 32) : 74);
+  const fuss = () => (handy.matches ? (z.i ? 66 : 32) : 74 * mass);
   const ruhig = matchMedia('(prefers-reduced-motion: reduce)');
 
   /* Die Achsen hängen nur von dieser Auswahl ab, nie von n oder p.
@@ -15,12 +16,13 @@
   const ACHSEN = [{ n: 20, y: 0.4 }, { n: 50, y: 0.3 }, { n: 100, y: 0.25 }];
   const BRUECHE = [[1, 6], [1, 3], [1, 2], [2, 3], [5, 6]];
 
-  const z = {
+  const START = {
     n: 10, p: 0.5, bruch: null, achse: ACHSEN[0],
     m: false, s: false, i: false,
     a: null, b: null, k: null,          // gewünschte Werte; für kleines n werden sie nur zeitweise gekappt
     fest: null,
   };
+  const z = { ...START };
   let w = B.verteilung(z.n, z.p);
   const bild = { p: z.p, n: z.achse.n, y: z.achse.y, fuss: 0 };  // was gerade gezeichnet wird (gleitet)
   const grenzeA = () => Math.min(z.a, z.n), grenzeB = () => Math.min(z.b, z.n);
@@ -76,6 +78,8 @@
         + `<msup>${basis(t, q, kurz(p))}${mn(k)}</msup>` + mo('·')
         + `<msup>${basis(q - t, q, kurz(1 - p))}${mn(n - k)}</msup>`)} ${wahrscheinlich(w[k])}</span>`);
     }
+
+    $('zurueck').disabled = Object.keys(START).every((k) => z[k] === START[k] || ((k === 'a' || k === 'b') && !z.i));
 
     const f = z.fest;
     setze('gehalten', f
@@ -150,16 +154,26 @@
   $('halten').addEventListener('click', () => { z.fest = { n: z.n, p: z.p, bruch: z.bruch, w }; neu(false); });
   $('entfernen').addEventListener('click', () => { z.fest = null; neu(false); $('halten').focus({ preventScroll: true }); });
 
+  $('zurueck').addEventListener('click', () => {
+    if ($('zurueck').matches(':focus-visible')) $('nRegler').focus({ preventScroll: true });
+    Object.assign(z, START);
+    neu(true);
+  });
+
   /* ---------- Zeichnen ---------- */
   const graph = $('graph');
   let g = { w: 0, h: 0 }, geplant = 0;
   function vermesse() {
+    // Ab iPad-Größe wächst alles mit, damit es am Beamer lesbar bleibt.
+    const m = Math.max(1, Math.min(1.8, innerWidth / 1180, innerHeight / 720));
+    document.documentElement.style.setProperty('--m', m.toFixed(3));
+    mass = m;
     const d = Math.min(window.devicePixelRatio || 1, 3), breite = graph.clientWidth, hoehe = graph.clientHeight;
     graph.width = Math.round(breite * d); graph.height = Math.round(hoehe * d);
     const ctx = graph.getContext('2d');
     ctx.setTransform(d, 0, 0, d, 0, 0);
     g = { w: breite, h: hoehe, ctx };
-    [KOPF, RAND] = handy.matches ? [80, 54] : [94, 68];
+    [KOPF, RAND] = handy.matches ? [80, 54] : [94 * m, 68 * m];
     bild.fuss = fuss();
     cancelAnimationFrame(geplant);
     zeichne();
@@ -187,10 +201,10 @@
     c.clearRect(0, 0, g.w, g.h);
 
     // Bereich μ − σ bis μ + σ
-    if (z.s && sigma > 0) { c.fillStyle = F.band; c.fillRect(X(mu - sigma), KOPF - 12, X(mu + sigma) - X(mu - sigma), boden - KOPF + 12); }
+    if (z.s && sigma > 0) { c.fillStyle = F.band; c.fillRect(X(mu - sigma), KOPF - 12 * mass, X(mu + sigma) - X(mu - sigma), boden - KOPF + 12 * mass); }
 
     // Gitter
-    const sy = schrittweite(bild.y, boden - KOPF, handy.matches ? 30 : 48), sx = Math.max(1, schrittweite(bild.n + 1, rechts - links, 27));
+    const sy = schrittweite(bild.y, boden - KOPF, (handy.matches ? 30 : 48) * mass), sx = Math.max(1, schrittweite(bild.n + 1, rechts - links, 27 * mass));
     c.strokeStyle = 'rgba(24,32,44,0.12)'; c.lineWidth = 1;
     c.beginPath();
     for (let k = 1; k * sy <= bild.y * 1.0001; k++) { c.moveTo(links, kante(Y(k * sy))); c.lineTo(rechts, kante(Y(k * sy))); }
@@ -204,7 +218,7 @@
       c.beginPath();
       for (let k = 0; k <= n; k++) if (drin(k) === innen) c.rect(X(k - 0.5), Y(v[k]), e, boden - Y(v[k]));
       c.fillStyle = innen ? F.orangeHell : F.blauHell; c.fill();
-      c.strokeStyle = innen ? F.orange : F.blau; c.lineWidth = e > 14 ? 1.5 : 1; c.stroke();
+      c.strokeStyle = innen ? F.orange : F.blau; c.lineWidth = (e > 14 ? 1.5 : 1) * mass; c.stroke();
     }
     if (z.k !== null && z.k <= n) {
       c.fillStyle = drin(z.k) ? F.orange : F.blau;
@@ -225,59 +239,59 @@
       }
       if (stift) c.lineTo(X(f.length - 0.5), boden);
       c.lineJoin = 'miter';
-      c.strokeStyle = 'rgba(255,255,255,0.85)'; c.lineWidth = 5; c.stroke();
-      c.strokeStyle = F.grau; c.lineWidth = 2.5; c.stroke();
+      c.strokeStyle = 'rgba(255,255,255,0.85)'; c.lineWidth = 5 * mass; c.stroke();
+      c.strokeStyle = F.grau; c.lineWidth = 2.5 * mass; c.stroke();
     }
     c.restore();
 
     // Balken, die über die Achse hinausragen: Bruchstelle
     const zuHoch = [];
     for (let k = 0; k <= n; k++) if (v[k] > bild.y * 1.0001) zuHoch.push(k);
-    c.strokeStyle = '#fff'; c.lineWidth = 5; c.lineJoin = 'miter';
+    c.strokeStyle = '#fff'; c.lineWidth = 5 * mass; c.lineJoin = 'miter';
     for (const k of zuHoch) {
-      const x0 = X(k - 0.5) - 2, x1 = X(k + 0.5) + 2, y = KOPF + 22, zacken = Math.max(2, 2 * Math.round(e / 16));
+      const x0 = X(k - 0.5) - 2, x1 = X(k + 0.5) + 2, y = KOPF + 22 * mass, zacken = Math.max(2, 2 * Math.round(e / 16));
       c.beginPath();
-      for (let j = 0; j <= zacken; j++) c.lineTo(x0 + ((x1 - x0) * j) / zacken, y + (j % 2 ? -4 : 4));
+      for (let j = 0; j <= zacken; j++) c.lineTo(x0 + ((x1 - x0) * j) / zacken, y + (j % 2 ? -4 : 4) * mass);
       c.stroke();
     }
 
     // Achsen
-    c.strokeStyle = F.tinte; c.lineWidth = 1.5;
-    c.beginPath(); c.moveTo(links, KOPF - 12); c.lineTo(links, boden); c.lineTo(rechts + 14, boden); c.stroke();
+    c.strokeStyle = F.tinte; c.lineWidth = 1.5 * mass;
+    c.beginPath(); c.moveTo(links, KOPF - 12 * mass); c.lineTo(links, boden); c.lineTo(rechts + 14 * mass, boden); c.stroke();
 
     // Kenngrößen
-    c.font = '550 16px system-ui, -apple-system, sans-serif';
+    c.font = `550 ${16 * mass}px system-ui, -apple-system, sans-serif`;
     c.textAlign = 'center'; c.textBaseline = 'alphabetic';
-    const schreibe = (s, x, y) => { c.strokeStyle = 'rgba(255,255,255,0.92)'; c.lineWidth = 4; c.lineJoin = 'round'; c.strokeText(s, x, y); c.fillText(s, x, y); };
+    const schreibe = (s, x, y) => { c.strokeStyle = 'rgba(255,255,255,0.92)'; c.lineWidth = 4 * mass; c.lineJoin = 'round'; c.strokeText(s, x, y); c.fillText(s, x, y); };
     c.fillStyle = F.tinte;
-    const zeile = KOPF - 32;
+    const zeile = KOPF - 32 * mass;
     if (z.s && sigma > 0) {
-      c.strokeStyle = F.tinte; c.lineWidth = 1.5; c.setLineDash([5, 5]);
+      c.strokeStyle = F.tinte; c.lineWidth = 1.5 * mass; c.setLineDash([5 * mass, 5 * mass]);
       c.beginPath();
-      for (const x of [mu - sigma, mu + sigma]) { c.moveTo(X(x), KOPF - 24); c.lineTo(X(x), boden); }
+      for (const x of [mu - sigma, mu + sigma]) { c.moveTo(X(x), KOPF - 24 * mass); c.lineTo(X(x), boden); }
       c.stroke(); c.setLineDash([]);
       // Bei schmaler Verteilung rücken die Beschriftungen nach außen, statt μ zu überdecken.
-      const abstand = z.m ? 38 : 26;
+      const abstand = (z.m ? 38 : 26) * mass;
       schreibe('μ − σ', Math.min(X(mu - sigma), X(mu) - abstand), zeile);
       schreibe('μ + σ', Math.max(X(mu + sigma), X(mu) + abstand), zeile);
     }
     if (z.m) {
-      c.strokeStyle = F.tinte; c.lineWidth = 2.5;
-      c.beginPath(); c.moveTo(X(mu), KOPF - 24); c.lineTo(X(mu), boden + 5); c.stroke();
+      c.strokeStyle = F.tinte; c.lineWidth = 2.5 * mass;
+      c.beginPath(); c.moveTo(X(mu), KOPF - 24 * mass); c.lineTo(X(mu), boden + 5 * mass); c.stroke();
       schreibe('μ', X(mu), zeile);
     }
 
     // Werte der abgeschnittenen Balken
-    c.font = '550 15px system-ui, -apple-system, sans-serif';
+    c.font = `550 ${15 * mass}px system-ui, -apple-system, sans-serif`;
     c.textBaseline = 'middle';
     const belegt = [];
     for (const k of zuHoch.sort((p, q) => v[q] - v[p])) {
       const text = kurz(v[k], 3), breit = c.measureText(text).width;
       const l = zuHoch.includes(k - 1), r = zuHoch.includes(k + 1);
       // Neben den Balken, bei hohen Nachbarn (oder am linken Rand) in den Balken.
-      let x = X(k + 0.5) + 6, y = KOPF + 10;
-      if (r && !l && k > 0) x = X(k - 0.5) - 6 - breit;
-      else if (r) { if (breit > e + 8) continue; x = X(k) - breit / 2; y = KOPF + 44; }
+      let x = X(k + 0.5) + 6 * mass, y = KOPF + 10 * mass;
+      if (r && !l && k > 0) x = X(k - 0.5) - 6 * mass - breit;
+      else if (r) { if (breit > e + 8) continue; x = X(k) - breit / 2; y = KOPF + 44 * mass; }
       if (belegt.some((q) => q.y === y && x < q.bis + 6 && x + breit > q.von - 6)) continue;
       belegt.push({ y, von: x, bis: x + breit });
       c.textAlign = 'left'; c.fillStyle = F.blau;
@@ -287,27 +301,27 @@
     // Grenzen des Intervalls
     const la = X(grenzeA() - 0.5), lb = X(grenzeB() + 0.5);
     if (z.i) {
-      c.strokeStyle = F.orange; c.lineWidth = 2;
+      c.strokeStyle = F.orange; c.lineWidth = 2 * mass;
       c.beginPath(); for (const x of [la, lb]) { c.moveTo(x, boden); c.lineTo(x, g.h - 4); } c.stroke();
       $('grenzeA').style.transform = `translateX(${la + 1 - RAND}px)`;
       $('grenzeB').style.transform = `translateX(${lb - 1}px)`;
     }
 
     // Zahlen an den Achsen
-    c.font = '500 15px system-ui, -apple-system, sans-serif';
+    c.font = `500 ${15 * mass}px system-ui, -apple-system, sans-serif`;
     c.fillStyle = F.tinte; c.textAlign = 'center'; c.textBaseline = 'top';
     for (let k = 0; k <= bild.n + 0.01; k += sx) {
       if (z.i && Math.min(Math.abs(X(k) - la), Math.abs(X(k) - lb)) < c.measureText(k).width / 2 + 2) continue;
-      c.fillText(k, X(k), boden + 7);
+      c.fillText(k, X(k), boden + 7 * mass);
     }
-    c.font = 'italic 500 16px system-ui, -apple-system, sans-serif';
-    c.fillText('k', rechts + 26, boden - 9);
-    c.font = '500 15px system-ui, -apple-system, sans-serif';
+    c.font = `italic 500 ${16 * mass}px system-ui, -apple-system, sans-serif`;
+    c.fillText('k', rechts + 26 * mass, boden - 9 * mass);
+    c.font = `500 ${15 * mass}px system-ui, -apple-system, sans-serif`;
     c.textAlign = 'right'; c.textBaseline = 'middle';
     const st = Math.max(0, Math.ceil(-Math.log10(sy) - 1e-9));
-    for (let k = 0; k * sy <= bild.y * 1.0001; k++) c.fillText(k ? (k * sy).toFixed(st).replace('.', ',') : '0', links - 8, Y(k * sy));
+    for (let k = 0; k * sy <= bild.y * 1.0001; k++) c.fillText(k ? (k * sy).toFixed(st).replace('.', ',') : '0', links - 8 * mass, Y(k * sy));
     c.textAlign = 'left'; c.textBaseline = 'alphabetic';
-    c.fillText('P(X = k)', 6, KOPF - 14);
+    c.fillText('P(X = k)', 6 * mass, KOPF - 14 * mass);
   }
 
   /* ---------- Balken ablesen ---------- */
