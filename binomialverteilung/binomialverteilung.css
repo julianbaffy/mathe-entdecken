@@ -76,23 +76,62 @@
   .bedienung { overflow: visible; }
   .zeichnung canvas { touch-action: pan-y; }
 }
-@media (max-width: 640px) {
-  .applet { height: auto; grid-template-rows: auto auto; }
-  .buehne { grid-template-rows: auto 56vh; }
-  .bedienung { grid-template-columns: minmax(0, 1fr); row-gap: 20px; overflow: visible; }
-  .kette { grid-template-columns: 1fr 1.2fr; gap: 0; padding: 4px; }
-  .wert { min-height: 56px; }
-  .wert.intervall { grid-column: 1 / -1; }
-  .name { font-size: 0.875rem; gap: 6px; }
-  .zahl { font-size: 1rem; }
+/* Handy, hoch oder quer: Kenngrößen nur als Zeichen in einer Zeile, Bedienung kompakter. Gleiche Bedingung wie in der JS-Datei. */
+.knapp { display: none; }
+@media (max-width: 640px), (max-height: 500px) and (orientation: landscape) {
+  .lang { display: none; }
+  .knapp { display: inline; }
+  .kette { grid-template-columns: 1fr 1fr 1.9fr; gap: 0; height: 56px; padding: 2px 4px; }
+  .wert { position: relative; grid-template: 24px auto / 1fr auto auto 1fr; align-items: center; justify-items: center; gap: 0 6px; min-height: 52px; padding: 2px 0; }
+  .worte, h1, .vergleich h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .name { grid-column: 2; }
+  .zahl { display: contents; }
+  .zahl > math, .zahl > .knapp { grid-column: 3; }
+  .zahl math { font-size: 1rem; line-height: 1.375rem; }
+  .zahl .knapp math, .wert:not(.intervall) math { font-size: 1.1875rem; }
+  .ergebnis { grid-column: 1 / -1; font-size: 0.9375rem; font-weight: 600; line-height: 1.3; white-space: nowrap; }
+
   .zeichnung canvas { touch-action: pan-y; }
-  .ablesen { left: 4px; right: 4px; font-size: 0.9375rem; }
-  .vergleich { display: flex; gap: 6px; }
-  .vergleich .aktionen { align-self: stretch; }
+  .ablesen { left: 4px; right: 4px; top: 0; height: 36px; font-size: 0.9375rem; }
+  .ablesen .tipp { font-size: 0.875rem; }
+  .grenze { width: 54px; height: 38px; font-size: 0.875rem; }
+
+  /* Name und Wert in einer Zeile, darunter der Regler zwischen − und + */
+  .bedienung { position: relative; display: flex; align-items: stretch; gap: 14px; padding: 12px 12px 24px; }
+  .bedienung .knopf { min-width: 44px; min-height: 44px; font-size: 0.9375rem; }
+  .block { container-type: inline-size; }
+  .block:not(.vergleich) { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 4px 12px; align-items: center; }
+  .block h2 { grid-area: 1 / 1 / 2 / -1; font-size: 0.9375rem; }
+  .zaehler { display: contents; }
+  .zaehler output { grid-area: 1 / 1 / 2 / -1; justify-self: end; font-size: 1.0625rem; }
+  .zaehler .knopf { grid-row: 2; padding: 0; }
+  .zaehler .knopf:last-child { grid-column: 3; }
+  .regler { grid-area: 2 / 2; }
+  .auswahl { grid-column: 1 / -1; gap: 6px; margin-top: 4px; }
+  .auswahl span { font-size: 0.9375rem; }
+  .vergleich { display: flex; align-items: stretch; gap: 8px; }
+  .vergleich p { order: 1; min-height: 40px; font-size: 0.875rem; }
+}
+/* Handy hoch: Kenngrößen und Histogramm bleiben beim Blättern stehen. Reicht der Platz für alles, füllt das Histogramm den Rest. */
+@media (max-width: 640px) and (orientation: portrait) {
+  .applet { height: auto; min-height: 100vh; min-height: 100dvh; grid-template-rows: 1fr auto; }
+  .buehne { position: sticky; top: 0; z-index: 1; grid-template-rows: auto minmax(max(220px, 40vh), 1fr); border-bottom: 1px solid var(--linie); background: var(--grund); }
+  .bedienung { overflow: visible; border-top: 0; }
+}
+/* Handy quer: Histogramm links, Bedienung rechts daneben */
+@media (max-height: 500px) and (orientation: landscape) {
+  .applet { height: 100vh; height: 100dvh; grid-template-columns: minmax(0, 1fr) clamp(280px, 40vw, 330px); grid-template-rows: minmax(0, 1fr); }
+  .buehne { grid-template-rows: auto minmax(0, 1fr); }
+  .bedienung { overflow-y: auto; border-top: 0; border-left: 1px solid var(--linie); }
 }
 @media (prefers-reduced-motion: reduce) {
   .wert { transition: background-color 140ms ease; }
   .wert:active { transform: none; }
 }
-/* Handy: neben dem X-Knopf ist zu wenig Breite, deshalb rückt die Kopfzeile darunter. */
-@media (max-width: 640px) { html.vollbild .kette { padding-left: 4px; padding-top: 56px; } }
+/* Schmale Bedienung: Neben „Trefferwahrscheinlichkeit“ passt bei einem Bruch der Näherungswert nicht mehr. */
+@container (max-width: 325px) {
+  .naeherung { display: none; }
+  .block h2 { font-size: 0.875rem; }
+}
+/* Sehr schmal ist neben dem X-Knopf zu wenig Breite, deshalb rückt die Kopfzeile darunter. */
+@media (max-width: 359px) { html.vollbild .kette { height: 108px; padding-left: 4px; padding-top: 54px; } }

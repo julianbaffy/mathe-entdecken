@@ -3,7 +3,11 @@
   const $ = (id) => document.getElementById(id);
   const B = window.Binomial;
   const F = { tinte: '#18202c', grau: '#505b6b', band: '#e9edf2', blau: '#1a5bb8', blauHell: '#b9d3f5', orange: '#b84e05', orangeHell: '#ffcf9e' };
-  const KOPF = 94, FUSS = 74, RAND = 68;   // Platz für Beschriftung oben, Griffe unten und seitlich
+  // Handy, hoch oder quer: gleiche Bedingung wie in der CSS-Datei
+  const handy = matchMedia('(max-width: 640px), (max-height: 500px) and (orientation: landscape)');
+  let KOPF, RAND;   // Platz für die Beschriftung oben und für die Griffe seitlich, gesetzt in vermesse()
+  // Platz unten. Auf dem Handy bekommt das Histogramm den Platz der Griffe, solange kein Intervall gewählt ist.
+  const fuss = () => (handy.matches ? (z.i ? 66 : 32) : 74);
   const ruhig = matchMedia('(prefers-reduced-motion: reduce)');
 
   /* Die Achsen hängen nur von dieser Auswahl ab, nie von n oder p.
@@ -18,7 +22,7 @@
     fest: null,
   };
   let w = B.verteilung(z.n, z.p);
-  const bild = { p: z.p, n: z.achse.n, y: z.achse.y };  // was gerade gezeichnet wird (gleitet)
+  const bild = { p: z.p, n: z.achse.n, y: z.achse.y, fuss: 0 };  // was gerade gezeichnet wird (gleitet)
   const grenzeA = () => Math.min(z.a, z.n), grenzeB = () => Math.min(z.b, z.n);
 
   /* ---------- Zahlen ---------- */
@@ -40,16 +44,18 @@
 
   function texte() {
     const { n, p } = z, mu = B.erwartung(n, p), sigma = B.streuung(n, p);
-    setze('wertM', z.m ? `${math(mi('μ') + mo('=') + mi('n') + mo('·') + mi('p'))} ${mitZeichen(mu, 2)}` : math(mi('μ')));
+    // Auf dem Handy steht nur das Zeichen da und darunter der Wert, sonst die ganze Formel.
+    const kenn = (zeichen, formel, wert) => `<span class="lang">${math(formel)}</span><span class="knapp">${math(mi(zeichen))}</span> <span class="ergebnis">${wert}</span>`;
+    setze('wertM', z.m ? kenn('μ', mi('μ') + mo('=') + mi('n') + mo('·') + mi('p'), mitZeichen(mu, 2)) : math(mi('μ')));
     setze('wertS', z.s
-      ? `${math(mi('σ') + mo('=') + `<msqrt>${mi('n') + mo('·') + mi('p') + mo('·') + mo('(') + mn(1) + mo('−') + mi('p') + mo(')')}</msqrt>`)} ${mitZeichen(sigma, 2)}`
+      ? kenn('σ', mi('σ') + mo('=') + `<msqrt>${mi('n') + mo('·') + mi('p') + mo('·') + mo('(') + mn(1) + mo('−') + mi('p') + mo(')')}</msqrt>`, mitZeichen(sigma, 2))
       : math(mi('σ')));
     const inter = (a, b) => math(mi('P') + mo('(') + a + mo('≤') + mi('X') + mo('≤') + b + mo(')'));
-    setze('wertI', z.i ? `${inter(mn(grenzeA()), mn(grenzeB()))} ${wahrscheinlich(B.intervall(w, grenzeA(), grenzeB()), 3)}` : inter(mi('a'), mi('b')));
+    setze('wertI', z.i ? `${inter(mn(grenzeA()), mn(grenzeB()))} <span class="ergebnis">${wahrscheinlich(B.intervall(w, grenzeA(), grenzeB()), 3)}</span>` : inter(mi('a'), mi('b')));
     for (const [id, k] of [['zeigeM', 'm'], ['zeigeS', 's'], ['zeigeI', 'i']]) $(id).setAttribute('aria-pressed', z[k]);
 
     setze('nWert', `${math(mi('n') + mo('='))} ${n}`);
-    setze('pWert', `${math(mi('p') + mo('='))} ${z.bruch ? `${pText(p, z.bruch)} ${mitZeichen(p, 3)}` : p.toFixed(2).replace('.', ',')}`);
+    setze('pWert', `${math(mi('p') + mo('='))} ${z.bruch ? `${pText(p, z.bruch)}<span class="naeherung"> ${mitZeichen(p, 3)}</span>` : p.toFixed(2).replace('.', ',')}`);
     const nr = $('nRegler'), pr = $('pRegler');
     nr.max = z.achse.n; nr.value = n; pr.value = p * 100;
     nr.setAttribute('aria-valuetext', `${n} Versuche`);
@@ -60,7 +66,7 @@
     [...$('brueche').children].forEach((k, j) => k.setAttribute('aria-pressed', Math.abs(BRUECHE[j][0] / BRUECHE[j][1] - p) < 1e-9));
 
     const k = z.k;
-    if (k === null || k > n) setze('ablesen', '<span class="tipp">Tippe auf einen Balken, um seine Wahrscheinlichkeit abzulesen.</span>');
+    if (k === null || k > n) setze('ablesen', '<span class="tipp">Tippe auf einen Balken<span class="lang">, um seine Wahrscheinlichkeit abzulesen</span><span class="knapp"> zum Ablesen</span>.</span>');
     else {
       const basis = (oben, unten, dezimal) => (z.bruch ? `<mrow>${mo('(')}<mfrac>${mn(oben)}${mn(unten)}</mfrac>${mo(')')}</mrow>` : mn(dezimal));
       const [t, q] = z.bruch || [0, 0];
@@ -98,7 +104,7 @@
     w = B.verteilung(z.n, z.p);
     texte();
     cancelAnimationFrame(fahrt);
-    const ziel = { p: z.p, n: z.achse.n, y: z.achse.y };
+    const ziel = { p: z.p, n: z.achse.n, y: z.achse.y, fuss: fuss() };
     if (!gleiten || ruhig.matches) { Object.assign(bild, ziel); male(); return; }
     const von = { ...bild }, start = performance.now();
     (function schritt(jetzt) {
@@ -139,7 +145,7 @@
       z.a = Math.ceil(mu - s - 1e-9); z.b = Math.floor(mu + s + 1e-9);
       if (z.a > z.b) z.a = z.b = Math.round(mu);
     }
-    neu(false);
+    neu(handy.matches);   // dort rückt die Achse für die Griffe nach oben
   });
   $('halten').addEventListener('click', () => { z.fest = { n: z.n, p: z.p, bruch: z.bruch, w }; neu(false); });
   $('entfernen').addEventListener('click', () => { z.fest = null; neu(false); $('halten').focus({ preventScroll: true }); });
@@ -153,6 +159,8 @@
     const ctx = graph.getContext('2d');
     ctx.setTransform(d, 0, 0, d, 0, 0);
     g = { w: breite, h: hoehe, ctx };
+    [KOPF, RAND] = handy.matches ? [80, 54] : [94, 68];
+    bild.fuss = fuss();
     cancelAnimationFrame(geplant);
     zeichne();
   }
@@ -161,7 +169,7 @@
   // Balken k reicht von k − 0,5 bis k + 0,5; seine Fläche ist also P(X = k).
   const einheit = () => (g.w - 2 * RAND) / (bild.n + 1);
   const X = (x) => RAND + (x + 0.5) * einheit();
-  const Y = (y) => g.h - FUSS - (y / bild.y) * (g.h - FUSS - KOPF);
+  const Y = (y) => g.h - bild.fuss - (y / bild.y) * (g.h - bild.fuss - KOPF);
 
   function schrittweite(spanne, px, minPx) {
     const min = (spanne / px) * minPx, zehn = 10 ** Math.floor(Math.log10(min));
@@ -170,7 +178,7 @@
 
   function zeichne() {
     geplant = 0;
-    if (g.h <= KOPF + FUSS || g.w <= 2 * RAND) return;
+    if (g.h <= KOPF + bild.fuss || g.w <= 2 * RAND) return;
     const c = g.ctx, boden = Y(0), e = einheit(), n = z.n;
     const v = bild.p === z.p ? w : B.verteilung(n, bild.p);
     const mu = B.erwartung(n, bild.p), sigma = B.streuung(n, bild.p);
@@ -182,7 +190,7 @@
     if (z.s && sigma > 0) { c.fillStyle = F.band; c.fillRect(X(mu - sigma), KOPF - 12, X(mu + sigma) - X(mu - sigma), boden - KOPF + 12); }
 
     // Gitter
-    const sy = schrittweite(bild.y, boden - KOPF, 48), sx = Math.max(1, schrittweite(bild.n + 1, rechts - links, 27));
+    const sy = schrittweite(bild.y, boden - KOPF, handy.matches ? 30 : 48), sx = Math.max(1, schrittweite(bild.n + 1, rechts - links, 27));
     c.strokeStyle = 'rgba(24,32,44,0.12)'; c.lineWidth = 1;
     c.beginPath();
     for (let k = 1; k * sy <= bild.y * 1.0001; k++) { c.moveTo(links, kante(Y(k * sy))); c.lineTo(rechts, kante(Y(k * sy))); }
@@ -281,7 +289,7 @@
     if (z.i) {
       c.strokeStyle = F.orange; c.lineWidth = 2;
       c.beginPath(); for (const x of [la, lb]) { c.moveTo(x, boden); c.lineTo(x, g.h - 4); } c.stroke();
-      $('grenzeA').style.transform = `translateX(${la + 1 - 68}px)`;
+      $('grenzeA').style.transform = `translateX(${la + 1 - RAND}px)`;
       $('grenzeB').style.transform = `translateX(${lb - 1}px)`;
     }
 
