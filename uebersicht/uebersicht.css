@@ -142,7 +142,7 @@ h1 { font-size: 1.75rem; }
 
 @media (max-width: 960px) {
   .kopf .innen { display: block; }
-  .filter { display: grid; margin-top: 18px; }
+  .filter { display: grid; margin-top: 12px; }
   .suchfeld, .stufen { grid-area: auto; }
   .suchfeld { margin-bottom: 8px; }
 }
