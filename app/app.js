@@ -66,6 +66,7 @@
     const zeige = (knopf) => { klappe($('infomenue'), knopf, 420); $('infomenue').scrollTop = 0; };
     $('info').hidden = $('mehrInfo').hidden = false;
     $('info').addEventListener('click', () => zeige($('info')));
+    $('infoZu').addEventListener('click', () => $('infomenue').close());
     $('mehrInfo').addEventListener('click', () => { $('mehrmenue').close(); zeige($('mehr')); });
   }
 

@@ -233,7 +233,17 @@
     k.addEventListener('click', () => oeffne(z.classList.contains('offen') ? null : z));
     liste.before(k);
   }
-  for (const art of ['pointerdown', 'focusin']) document.addEventListener(art, (ev) => { if (!ev.target.closest('.offen')) oeffne(null); });
+  const schmal = matchMedia('(max-width: 600px)'); // wie in uebersicht.css
+  const alsPopup = () => { for (const z of zeilen) z.querySelector('.filterknoepfe').classList.toggle('popup', schmal.matches); };
+  schmal.addEventListener('change', alsPopup);
+  alsPopup();
+  /* Tippen daneben schließt. Auch die Fläche über den Karten gehört zum Kopf. Erst der Klick zählt, damit man bei offenem Menü scrollen kann. */
+  const daneben = (ev) => { if (!ev.target.closest('.offen')) oeffne(null); };
+  document.querySelector('.kopf').addEventListener('click', daneben);
+  document.addEventListener('focusin', daneben);
+  // Ist das Menü aus dem Bild gescrollt, schließt es; sonst ginge der nächste Tipp auf eine Karte ins Leere.
+  const imBild = new IntersectionObserver((e) => { if (e.some((x) => !x.isIntersecting && x.target.closest('.offen'))) oeffne(null); });
+  for (const z of zeilen) imBild.observe(z.querySelector('.filterknoepfe'));
   document.addEventListener('keydown', (ev) => {
     const z = zeilen.find((x) => x.classList.contains('offen'));
     if (ev.key !== 'Escape' || !z) return;

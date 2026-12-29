@@ -39,17 +39,15 @@ iframe { display: block; width: 100%; height: 100%; border: 0; background: var(-
 @media (hover: hover) and (pointer: fine) { .schliessen:hover { background: var(--flaeche); } }
 @media (prefers-reduced-motion: reduce) { .schliessen:active { transform: none; } }
 
-/* Menüs unter einem Knopf der Leiste (Teilen, drei Punkte). app.js setzt --oben, --rechts und --ursprung passend zum Knopf. */
+/* Menüs unter einem Knopf der Leiste (Info, Teilen, drei Punkte). Aussehen und Bewegung: .popup in shared/applet.css. app.js setzt --oben, --rechts und --ursprung passend zum Knopf. */
 .klappmenue {
-  position: fixed; inset: var(--oben, 48px) var(--rechts, 8px) auto auto; margin: 0; padding: 0;
-  --abstand: 8px; width: min(var(--breite, 320px), calc(100vw - 16px)); max-width: none; max-height: calc(100vh - var(--oben, 48px) - 8px); max-height: calc(100dvh - var(--oben, 48px) - 8px); overflow: hidden auto;
-  border: 1px solid var(--linie); border-radius: calc(var(--radius) + var(--abstand)); /* innen --radius, also gleicher Mittelpunkt */
-  background: var(--grund); color: var(--tinte);
-  box-shadow: 0 10px 30px rgba(24, 32, 44, 0.16), 0 2px 6px rgba(24, 32, 44, 0.08);
-  transform-origin: var(--ursprung, 100%) 0; transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
+  position: fixed; z-index: 2; inset: var(--oben, 48px) var(--rechts, 8px) auto auto; margin: 0; padding: 0;
+  width: min(var(--breite, 320px), calc(100vw - 16px)); max-width: none; max-height: calc(100vh - var(--oben, 48px) - 8px); max-height: calc(100dvh - var(--oben, 48px) - 8px); overflow: hidden auto;
 }
-@starting-style { .klappmenue[open] { opacity: 0; transform: scale(0.96); } }
+/* Hinter dem offenen Menü wird die Seite leicht dunkler. Nicht als ::backdrop: Das verschwindet beim Schließen nicht in jedem Browser weich. */
 .klappmenue::backdrop { background: transparent; }
+body::after { content: ""; position: fixed; z-index: 1; inset: 0; background: rgba(24, 32, 44, 0.14); opacity: 0; pointer-events: none; transition: opacity 140ms ease; }
+body:has(.klappmenue[open])::after { opacity: 1; transition-duration: 200ms; }
 .klappmenue .inhalt { display: grid; grid-template-columns: minmax(0, 1fr); padding: calc(var(--abstand) - 1px); } /* 1px ist der Rahmen */
 .klappmenue .knopf svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .leiste .mehr { display: none; }
@@ -88,12 +86,15 @@ iframe { display: block; width: 100%; height: 100%; border: 0; background: var(-
 .hinweis.still { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); } /* der Haken im Knopf genügt, vorgelesen wird es trotzdem */
 .qr { display: grid; gap: 8px; }
 .qr canvas { width: 100%; height: auto; border: 1px solid var(--linie); border-radius: var(--radius); }
-@media (prefers-reduced-motion: reduce) {
-  .klappmenue { transition: opacity 160ms ease; }
-  @starting-style { .klappmenue[open] { opacity: 0; transform: none; } }
-}
 
+/* Nur auf dem Handy: Dort füllt ein langer Infotext den Bildschirm und lässt daneben kaum Platz zum Schließen. */
+.menuekopf { display: none; }
 @media (max-width: 600px) {
+  .menuekopf { position: sticky; z-index: 1; top: 0; display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 4px 0 20px; background: var(--grund); border-bottom: 1px solid var(--linie); }
+  .menuekopf button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--radius); background: none; color: var(--tinte); touch-action: manipulation; cursor: pointer; transition: background-color 140ms ease; }
+  .menuekopf button:active { background: #dfe4eb; }
+  .menuekopf svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+  .klappmenue .infotext { padding-top: 14px; }
   .lang { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 /* Schmal: Der Titel darf zweizeilig werden. Noch schmaler liegen Teilen und Rechtliches hinter den drei Punkten. */

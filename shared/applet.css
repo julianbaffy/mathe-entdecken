@@ -55,6 +55,23 @@ math { font-size: 1.12em; }
   .knopf.haupt:hover { background: #2a3546; }
 }
 
+/* Aufklappmenü unter einem Knopf: Aussehen und Bewegung für alle Seiten. Offen ist es als <dialog open> oder in einer Zeile mit .offen.
+   Es wächst aus seinem Knopf heraus; --ursprung ist dessen Mitte, gemessen vom linken Rand des Menüs. */
+.popup {
+  --abstand: 8px; /* vom Rand bis zu den Knöpfen; Außenradius = Innenradius + Abstand */
+  border: 1px solid var(--linie); border-radius: calc(var(--radius) + var(--abstand)); background: var(--grund); color: var(--tinte);
+  box-shadow: 0 10px 30px rgba(24, 32, 44, 0.16), 0 2px 6px rgba(24, 32, 44, 0.08);
+  transform-origin: var(--ursprung, 50%) 0; opacity: 0; transform: scale(0.9); pointer-events: none;
+  transition: opacity 140ms var(--ease-out), transform 140ms var(--ease-out);
+  transition: opacity 140ms var(--ease-out), transform 140ms var(--ease-out), display 140ms allow-discrete, overlay 140ms allow-discrete; /* ältere Browser schließen ohne Bewegung */
+}
+.popup:is([open], .offen *) { opacity: 1; transform: none; pointer-events: auto; transition-duration: 200ms; }
+@starting-style { .popup:is([open], .offen *) { opacity: 0; transform: scale(0.9); } }
+@media (prefers-reduced-motion: reduce) {
+  .popup { transform: none; }
+  @starting-style { .popup:is([open], .offen *) { transform: none; } }
+}
+
 .regler { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 44px; margin: 0; background: transparent; touch-action: none; cursor: pointer; }
 .regler::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: #c3cbd6; }
 .regler::-moz-range-track { height: 6px; border-radius: 3px; background: #c3cbd6; }

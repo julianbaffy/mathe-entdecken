@@ -33,7 +33,7 @@
   </div>
   <noscript><p class="meldung">Die Applets brauchen JavaScript. Bitte schalte es im Browser ein.</p></noscript>
 </main>
-<dialog class="klappmenue" id="mehrmenue" aria-label="Weitere Optionen">
+<dialog class="popup klappmenue" id="mehrmenue" aria-label="Weitere Optionen">
   <div class="inhalt eintraege">
     <button type="button" id="mehrInfo" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 9.5V14M10 6.5v.01"/></svg>Über dieses Applet</button>
     <button type="button" id="mehrTeilen" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11 3v3.7C5.4 7.4 2.7 11.6 2 17c2.2-3 5.2-4.4 9-4.4v3.7l7.2-6.6z"/></svg>Teilen</button>
@@ -41,10 +41,14 @@
     <a href="../impressum/"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h7l3.5 3.5v11.5H5zM8 10h4.5M8 13.5h4.5"/></svg>Impressum</a>
   </div>
 </dialog>
-<dialog class="klappmenue" id="infomenue" aria-label="Über dieses Applet">
+<dialog class="popup klappmenue" id="infomenue" aria-label="Über dieses Applet">
+  <div class="menuekopf">
+    <h2>Über dieses Applet</h2>
+    <button type="button" id="infoZu" aria-label="Schließen"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
+  </div>
   <div class="inhalt infotext" id="infotext" tabindex="-1" autofocus></div>
 </dialog>
-<dialog class="klappmenue" id="teilmenue" aria-label="Applet teilen">
+<dialog class="popup klappmenue" id="teilmenue" aria-label="Applet teilen">
   <div class="inhalt">
     <div class="link">
       <input id="link" type="text" readonly aria-label="Link zum Applet">
