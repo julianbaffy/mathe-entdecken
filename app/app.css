@@ -1,4 +1,6 @@
 /* Rahmen um ein Applet: eine schmale Leiste, darunter gehört der Bildschirm dem Applet. */
+/* Hellblau wie Kopf und Fuß der Übersicht: Es steht für die Website. Die Applets behalten ihr neutrales Grau, sie liegen in einer eigenen Seite. */
+:root { --flaeche: #eaf2fd; }
 body { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); height: 100vh; height: 100dvh; overflow: hidden; }
 .leiste {
   display: flex; align-items: center; gap: 4px; min-height: 44px;
@@ -11,9 +13,9 @@ body { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); heigh
   text-decoration: none; touch-action: manipulation; cursor: pointer;
   transition: background-color 140ms ease;
 }
-.leiste a:active, .leiste button:active, .leiste button[aria-expanded="true"] { background: #dfe4eb; }
+.leiste a:active, .leiste button:active, .leiste button[aria-expanded="true"] { background: #d0e0f7; }
 .leiste :focus-visible { outline-offset: -3px; }
-@media (hover: hover) and (pointer: fine) { .leiste a:hover, .leiste button:hover { background: #e4e8ee; } }
+@media (hover: hover) and (pointer: fine) { .leiste a:hover, .leiste button:hover { background: #d9e6fa; } }
 .leiste svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .titel { flex: 1; min-width: 0; font-size: inherit; line-height: inherit; padding: 0 8px; overflow: hidden; text-overflow: ellipsis; text-align: center; font-weight: 600; }
 .leiste nav { display: flex; }
@@ -57,7 +59,7 @@ body:has(.klappmenue[open])::after { opacity: 1; transition-duration: 200ms; }
   color: var(--tinte); font: 500 1rem var(--schrift); text-align: left; text-decoration: none; cursor: pointer; touch-action: manipulation; transition: background-color 140ms ease;
 }
 .eintraege svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.eintraege a:active, .eintraege button:active { background: #dfe4eb; }
+.eintraege a:active, .eintraege button:active { background: #d0e0f7; }
 @media (hover: hover) and (pointer: fine) { .eintraege a:hover, .eintraege button:hover { background: var(--flaeche); } }
 .eintraege :focus-visible { outline-offset: -3px; }
 .klappmenue .infotext { gap: 8px; padding: 18px 20px 12px; font-size: 1.0625rem; line-height: 1.5; -webkit-user-select: text; user-select: text; }
@@ -92,7 +94,7 @@ body:has(.klappmenue[open])::after { opacity: 1; transition-duration: 200ms; }
 @media (max-width: 600px) {
   .menuekopf { position: sticky; z-index: 1; top: 0; display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 4px 0 20px; background: var(--grund); border-bottom: 1px solid var(--linie); }
   .menuekopf button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--radius); background: none; color: var(--tinte); touch-action: manipulation; cursor: pointer; transition: background-color 140ms ease; }
-  .menuekopf button:active { background: #dfe4eb; }
+  .menuekopf button:active { background: #d0e0f7; }
   .menuekopf svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
   .klappmenue .infotext { padding-top: 14px; }
   .lang { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

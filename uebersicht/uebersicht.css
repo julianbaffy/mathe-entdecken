@@ -46,7 +46,7 @@ h1 { font-size: 1.75rem; }
 .titel[aria-expanded="true"] .worte span:nth-child(1) { transition-delay: 60ms; }
 .titel[aria-expanded="true"] .worte span:nth-child(2) { transition-delay: 110ms; }
 
-/* Farbe nur hier: Kopf und Fuß hellblau, Orange allein für das Wort im Titel und „Neu“. In den Applets hat Orange eine Bedeutung. */
+/* Kopf und Fuß hellblau wie die Leiste in app/app.css, Orange allein für das Wort im Titel und „Neu“. In den Applets hat Orange eine Bedeutung. */
 .kopf, .fuss { --flaeche: #eaf2fd; }
 .kopf { overflow-x: clip; background: var(--flaeche); padding: calc(28px + env(safe-area-inset-top)) 0 20px; }
 /* Breit: links Titel und Suche, rechts daneben die beiden Filterzeilen. Bis 960 px stehen sie unter der Suche. */
