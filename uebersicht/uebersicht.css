@@ -87,6 +87,7 @@ h1 { font-size: 1.75rem; }
 .auswahl { display: none; } /* nur auf dem Handy, siehe unten */
 
 .anzahl { margin: 18px 0 12px; color: var(--tinte-2); }
+.filterloeschen { display: none; } /* nur auf dem Handy, sonst sind beide „Alle“ zu sehen */
 .karten { position: relative; list-style: none; margin: 0; padding: 0 0 48px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 32px 20px; }
 .geht { position: absolute; pointer-events: none; }
 /* Beim Ankommen erscheinen die Karten kurz nacheinander von unten. */
@@ -171,6 +172,19 @@ h1 { font-size: 1.75rem; }
   .filterknoepfe .knopf { border-width: 0; border-radius: var(--radius); }
   .filterknoepfe .knopf:not([aria-pressed="true"], :active) { background-color: var(--flaeche); }
 
+  /* Ergebniszeile: gleich hoch mit und ohne Knopf, damit die Karten nicht springen. */
+  .ergebnis { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: calc(1.4rem + 22px); margin: 7px 0 1px; }
+  .ergebnis .anzahl { margin: 0; }
+  .filterloeschen {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-right: -10px; padding: 0 10px;
+    border: 0; border-radius: var(--radius); background: none; color: var(--tinte); font: 500 1rem/1.2 var(--schrift);
+    touch-action: manipulation; cursor: pointer;
+    transition: opacity 150ms var(--ease-out), transform 140ms var(--ease-out), background-color 140ms ease;
+  }
+  .filterloeschen svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+  .filterloeschen:active { transform: scale(0.97); background: #e6eaf0; }
+  @starting-style { .filterloeschen { opacity: 0; } }
+
   /* Karten als Reihe: Bild links und ganz zu sehen, Text rechts, immer eine Spalte. */
   .karten { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .karte { --bild: 37%; min-height: 136px; padding-left: var(--bild); }
@@ -200,7 +214,7 @@ h1 { font-size: 1.75rem; }
   .worte.klappt span, .worte.klappt span:last-child { transition: none; }
   .titel[aria-expanded="true"] .worte span:not(:last-child) { transition: opacity 200ms ease; }
   .karte, .auswahl svg { transition: none; }
-  .karte:active { transform: none; }
+  .karte:active, .filterloeschen:active { transform: none; }
 }
 @keyframes wort-ein { from { opacity: 0; } }
 @keyframes wort-aus { to { opacity: 0; } }

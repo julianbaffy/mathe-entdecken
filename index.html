@@ -35,7 +35,10 @@
   </div>
 </header>
 <main class="innen">
-  <p class="anzahl" id="anzahl" role="status"></p>
+  <div class="ergebnis">
+    <p class="anzahl" id="anzahl" role="status"></p>
+    <button type="button" class="filterloeschen" id="filterloeschen" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg>Filter löschen</button>
+  </div>
   <ul class="karten" id="karten"></ul>
   <div class="leer" id="leer" hidden>
     <p id="leertext"></p>

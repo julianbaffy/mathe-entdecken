@@ -172,6 +172,7 @@
     $('anzahl').textContent = gefiltert ? `${treffer.length} von ${alle.length} ${wort(alle.length)}` : `${alle.length} ${wort(alle.length)}`;
     $('leer').hidden = treffer.length > 0;
     $('zurueck').hidden = !gefiltert;
+    $('filterloeschen').hidden = !treffer.length || !(gewaehlt.length || gewaehlteThemen.length); // ohne Treffer steht dort „zurueck“
     if (!treffer.length) {
       const klasse = (gewaehlt.length ? ` für Klasse ${bereiche(gewaehlt)}` : '')
         + (gewaehlteThemen.length ? ` zum Thema ${gewaehlteThemen.join(' oder ')}` : '');
@@ -289,6 +290,12 @@
   feld.addEventListener('input', () => { zeige(); inAdresse(); });
   $('filter').addEventListener('submit', (ev) => { ev.preventDefault(); feld.blur(); }); // schließt die iPad-Tastatur
   $('leeren').addEventListener('click', () => { feld.value = ''; zeige(); inAdresse(); feld.focus(); });
+  $('filterloeschen').addEventListener('click', () => { // der Suchtext bleibt, er hat einen eigenen Knopf
+    gewaehlt = []; gewaehlteThemen = [];
+    gleite(zeige);
+    inAdresse();
+    auswahlfeld(zeilen[0]).focus({ preventScroll: true }); // der Knopf ist jetzt weg
+  });
   $('zurueck').addEventListener('click', () => {
     if (!alle.length) { location.reload(); return; }
     feld.value = ''; gewaehlt = []; gewaehlteThemen = [];
