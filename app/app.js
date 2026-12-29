@@ -51,10 +51,11 @@
   }
   for (const menue of menues) {
     menue.addEventListener('close', zustand);
-    // Tippen daneben schließt; beginnt eine Textauswahl im Menü, darf sie draußen enden.
-    let daneben = false;
-    menue.addEventListener('pointerdown', (ev) => { daneben = ev.target === menue; });
-    menue.addEventListener('click', (ev) => { if (daneben && ev.target === menue) menue.close(); });
+    // Tippen daneben schließt. Nur mit der Maus kann eine Textauswahl im Menü beginnen und draußen als Klick enden, dann bleibt es offen.
+    // Für Finger zählt allein der Klick: Das iPad meldet das Aufsetzen neben dem Menü anscheinend nicht überall.
+    let auswahl = false;
+    menue.addEventListener('pointerdown', (ev) => { auswahl = ev.pointerType === 'mouse' && ev.target !== menue; });
+    menue.addEventListener('click', (ev) => { if (!auswahl && ev.target === menue) menue.close(); auswahl = false; });
   }
   addEventListener('resize', () => { for (const m of menues) if (m.open) setzeOrt(m); });
   $('mehr').addEventListener('click', () => klappe($('mehrmenue'), $('mehr'), 268));
