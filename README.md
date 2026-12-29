@@ -113,4 +113,4 @@ Einmalig nötig: auf GitHub unter **Settings → Pages → Source** „GitHub Ac
 
 `sammlung.json` enthält Titel, Klassen und Themen. Die Übersicht zeigt als Filter nur Themen, zu denen es Apps gibt. Neue Themen dort eintragen und oben in der Tabelle ergänzen. Die animierte Überschrift der Übersicht steht in `index.html`. Unter `links` stehen die Links der Fußzeile.
 
-Impressum und Datenschutzerklärung liegen in `impressum/` und `datenschutz/`. Prüfe sie, wenn sich etwas Wesentliches ändert, zum Beispiel wenn eine App Daten speichert oder Inhalte von fremden Servern lädt.
+Impressum und Datenschutzerklärung stehen zusammen in `impressum/`; `datenschutz/` leitet nur alte Links dorthin weiter. Prüfe die Seite, wenn sich etwas Wesentliches ändert, zum Beispiel wenn eine App Daten speichert oder Inhalte von fremden Servern lädt.

@@ -1,13 +1,16 @@
-/* Lesetexte: Impressum und Datenschutz */
+/* Lesetext: Impressum und Datenschutz auf einer Seite */
 .innen { max-width: 760px; }
 .zurueck { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-left: -4px; color: var(--blau); text-underline-offset: 3px; }
 .zurueck svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .kopf { padding-top: calc(12px + env(safe-area-inset-top)); }
 h1 { hyphens: auto; }
 .text { padding-top: 28px; padding-bottom: 40px; font-size: 1.0625rem; line-height: 1.6; overflow-wrap: break-word; }
-.text h2 { margin: 36px 0 8px; font-size: 1.25rem; line-height: 1.3; }
-.text h2:first-child { margin-top: 0; }
-.text h3 { margin: 20px 0 4px; font-size: 1.0625rem; font-weight: 600; }
+.text h2 { margin: 56px 0 0; padding-top: 28px; border-top: 1px solid var(--linie); font-size: 1.5rem; font-weight: 650; line-height: 1.25; hyphens: auto; }
+.text .sprung + h2 { margin-top: 12px; padding-top: 0; border-top: 0; }
+.text h3 { margin: 32px 0 8px; font-size: 1.1875rem; font-weight: 600; line-height: 1.3; }
+.text h2 + h3 { margin-top: 16px; }
+.text h4 { margin: 20px 0 4px; font-size: 1.0625rem; font-weight: 600; }
+.sprung { display: inline-flex; align-items: center; min-height: 44px; margin-top: -12px; }
 .text p + p, .text ul { margin-top: 12px; }
 .text ul { margin-bottom: 0; padding-left: 1.25em; }
 .text li + li { margin-top: 6px; }

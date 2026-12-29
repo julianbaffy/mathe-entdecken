@@ -57,7 +57,7 @@
     menue.addEventListener('click', (ev) => { if (daneben && ev.target === menue) menue.close(); });
   }
   addEventListener('resize', () => { for (const m of menues) if (m.open) setzeOrt(m); });
-  $('mehr').addEventListener('click', () => klappe($('mehrmenue'), $('mehr'), 220));
+  $('mehr').addEventListener('click', () => klappe($('mehrmenue'), $('mehr'), 268));
 
   /* ---------- Info ---------- */
   function info(app) {

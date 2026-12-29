@@ -230,8 +230,8 @@ async function schreibeVorschau(ziel) {
   const website = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: titel, url: sammlung.adresse, inLanguage: 'de' }).replace(/</g, '\\u003c');
   writeFileSync(join(ziel, 'index.html'), vorKopfende(readFileSync(join(ziel, 'index.html'), 'utf8'), `<script type="application/ld+json">${website}</script>\n`));
   ergaenze(join('app', 'index.html'), { titel, kurz, pfad: '', ohneSuche: true, ...START }); // ohne ?id= leer
-  ergaenze(join('impressum', 'index.html'), { titel: `Impressum – ${titel}`, kurz: kurzVon('impressum'), pfad: 'impressum/', ...START });
-  ergaenze(join('datenschutz', 'index.html'), { titel: `Datenschutzerklärung – ${titel}`, kurz: kurzVon('datenschutz'), pfad: 'datenschutz/', ...START });
+  const recht = { titel: `Impressum & Datenschutz – ${titel}`, kurz: kurzVon('impressum'), pfad: 'impressum/', ...START };
+  for (const ordner of ['impressum', 'datenschutz']) ergaenze(join(ordner, 'index.html'), recht); // datenschutz/ leitet nur weiter
 }
 
 /* ---------- Sitemap für Suchmaschinen ---------- */

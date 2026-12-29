@@ -12,7 +12,6 @@
     "Stochastik"
   ],
   "links": [
-    { "text": "Impressum", "url": "impressum/" },
-    { "text": "Datenschutzerklärung", "url": "datenschutz/" }
+    { "text": "Impressum & Datenschutz", "url": "impressum/" }
   ]
 }
