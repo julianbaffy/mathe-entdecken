@@ -11,7 +11,7 @@
   "published": "2026-12-27",
   "stand": "2026-12-27",
   "info": {
-    "text": "Die Anwendung ermöglicht die Entdeckung und das inhaltliche Verständnis für notwendige und hinreichende Bedingungen für Hoch-, Tief-, Sattel- und Wendepunkte einer Funktion anhand ihrer ersten und zweiten Ableitung. Die Entstehung der Spur lenkt den Fokus der Lernenden nochmal auf die Bedeutung der Ableitung als momentane Änderungsrate bzw. Steigung des Graphen von f. Die Einstellungen werden in der URL gespeichert, sodass sie beim Teilen erhalten bleiben.",
+    "text": "Die Anwendung ermöglicht die Entdeckung der notwendige und hinreichende Bedingungen für Hoch-, Tief-, Sattel- und Wendepunkte einer Funktion anhand ihrer ersten und zweiten Ableitung und fördert das inhaltliche Verständnis für die Zusammenhänge zwischen f, f' und f''. Die Entstehung der Spur lenkt den Fokus der Lernenden nochmal auf die Bedeutung der Ableitung als momentane Änderungsrate bzw. Steigung des Graphen von f. Die Einstellungen werden in der URL gespeichert, sodass sie beim Teilen erhalten bleiben.",
     "fragen": [
       "Wie sieht der Graph der Ableitungsfunktion f' an den Stellen aus, an denen f einen Hoch- oder Tiefpunkt hat?",
       "Wie unterscheiden sich die Graphen von f' und f'' an Hoch- und Tiefpunkten von f?",
