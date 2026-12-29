@@ -48,7 +48,7 @@ h1 { font-size: 1.75rem; }
 
 /* Kopf und Fuß hellblau wie die Leiste in app/app.css, Orange allein für das Wort im Titel und „Neu“. In den Applets hat Orange eine Bedeutung. */
 .kopf, .fuss { --flaeche: #eaf2fd; }
-.kopf { overflow-x: clip; background: var(--flaeche); padding: calc(28px + env(safe-area-inset-top)) 0 20px; }
+.kopf { overflow-x: clip; background: var(--flaeche); padding: calc(18px + env(safe-area-inset-top)) 0 14px; }
 /* Breit: links Titel und Suche, rechts daneben die beiden Filterzeilen. Bis 960 px stehen sie unter der Suche. */
 .kopf .innen { display: grid; grid-template-columns: minmax(260px, 1fr) auto; gap: 8px 40px; align-items: center; }
 .filter { display: contents; }
@@ -148,7 +148,7 @@ h1 { font-size: 1.75rem; }
 }
 @media (max-width: 600px) {
   .innen { padding-left: 16px; padding-right: 16px; }
-  .kopf { padding-top: calc(20px + env(safe-area-inset-top)); }
+  .kopf { padding-top: calc(12px + env(safe-area-inset-top)); padding-bottom: 12px; }
 
   /* Zwei Auswahlfelder unter der Suche; die Werte klappen darunter auf und verschieben die Karten nicht. */
   .kopf { position: relative; z-index: 1; }
