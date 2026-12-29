@@ -124,12 +124,31 @@
     c.fillStyle = farbe; c.fill();
     if (rand) { c.strokeStyle = '#fff'; c.lineWidth = rand * g.m; c.stroke(); }
   }
+  let belegt = []; // Rechtecke der Beschriftungen, damit P ihnen ausweichen kann
   function schreibe(text, x, y, farbe = F.tinte, al = 'center', schrift = '500 15') {
     const c = g.c, [art, px] = [schrift.slice(0, schrift.lastIndexOf(' ')), Number(schrift.split(' ').pop())];
     c.font = `${art} ${px * g.m}px system-ui, -apple-system, sans-serif`;
     c.textAlign = al; c.textBaseline = 'middle'; c.lineJoin = 'round';
     c.strokeStyle = 'rgba(255,255,255,0.9)'; c.lineWidth = 4 * g.m; c.strokeText(text, x, y);
     c.fillStyle = farbe; c.fillText(text, x, y);
+    const b = c.measureText(text).width, l = al === 'center' ? x - b / 2 : al === 'right' ? x - b : x, o = px * g.m * 0.4;
+    belegt.push([l, y - o, l + b, y + o]);
+  }
+  /* P steht dicht am Punkt, am liebsten genau nach außen. Ist dort etwas beschriftet, dreht es sich um den Punkt zur nächsten
+     freien Stelle. Auf Linien steht es nur, wenn sonst nichts frei ist. `linien` sind Rechtecke [links, oben, rechts, unten]. */
+  function platzFuerP(b, px, py, linien) {
+    const { m, r, mx, my, w, h } = g, bx = 8 * m, by = 8 * m;
+    let bester = null, wenig = Infinity;
+    for (const d of [25, 29, 33]) for (let k = -40; k <= 40; k++) {
+      const a = b + k * 0.05, x = px + Math.cos(a) * d * m, y = py - Math.sin(a) * d * m;
+      const trifft = ([l, o, re, u]) => l < x + bx && re > x - bx && o < y + by && u > y - by;
+      let preis = Math.abs(k) * 0.05 + (d - 25) * 0.08;
+      if (x < bx || x > w - bx || y < by || y > h - by || belegt.some(trifft)) preis += 100;
+      if (linien.some(trifft)) preis += 1.5;
+      if (Math.hypot(x - mx, y - my) < r + 9 * m) preis += 3; // auf oder in dem Kreis
+      if (preis < wenig) { wenig = preis; bester = [x, y]; }
+    }
+    return bester;
   }
 
   function zeichne() {
@@ -139,6 +158,7 @@
     const co = wert('cos', z.w), si = wert('sin', z.w), hatTan = z.tan && definiert('tan', z.w), ta = hatTan ? wert('tan', z.w) : 0;
     const px = mx + co * r, py = my - si * r, gx = ox + b * e;
     c.clearRect(0, 0, g.w, g.h);
+    belegt = [];
     c.lineCap = 'round'; c.lineJoin = 'round';
 
     /* Koordinatensystem: Gitter, Achsen */
@@ -227,8 +247,10 @@
     }
 
     punkt(px, py, 13, F.tinte, 3);
-    const rp = r + 28 * m, bp = b + 0.34 * Math.cos(b - Math.PI / 4); // weicht den Beschriftungen an den Achsen aus
-    schreibe('P', mx + Math.cos(bp) * rp, my - Math.sin(bp) * rp, F.tinte, 'center', '600 17');
+    const linien = [[mx, my - r - 6 * m, mx, my + r + 6 * m], [mx - r - 8 * m, my, g.w, my]]; // die Achsen
+    if (z.sin) linien.push([px, py, gx, py]);
+    if (z.tan) linien.push([mx + r, 0, mx + r, g.h]);
+    schreibe('P', ...platzFuerP(b, px, py, linien), F.tinte, 'center', '600 17');
     $('griff').style.transform = `translate(${px}px, ${py}px)`;
   }
 
