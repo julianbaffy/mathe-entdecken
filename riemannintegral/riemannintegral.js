@@ -2,7 +2,9 @@
   'use strict';
   const $ = (id) => document.getElementById(id);
   const N_MAX = 1024;
-  const FUSS = 60;            // Platz für die Griffe am unteren Rand der Zeichnung
+  // Handy, hoch oder quer: gleiche Bedingung wie in der CSS-Datei
+  const handy = matchMedia('(max-width: 640px), (max-height: 500px) and (orientation: landscape)');
+  let FUSS;                   // Platz für die Griffe am unteren Rand der Zeichnung, gesetzt in vermesse()
   const DAUMEN = 16;          // halber Reglerknopf: Verlauf und Regler teilen sich die n-Achse
   const F = { tinte: '#18202c', grau: '#505b6b', blau: '#1a5bb8', blauHell: '#b9d3f5', orange: '#b84e05', orangeHell: '#ffcf9e' };
   const ruhig = matchMedia('(prefers-reduced-motion: reduce)');
@@ -77,10 +79,10 @@
   function texte() {
     const { s, n } = z, ok = !!s;
     const index = (b) => `<math><msub><mi>${b}</mi><mn>${n}</mn></msub></math>`;
-    setze('wertU', z.u && ok ? `${index('U')} ${gleich(s.U)} ${zahl(s.U)}` : index('U'));
-    setze('wertO', z.o && ok ? `${index('O')} ${gleich(s.O)} ${zahl(s.O)}` : index('O'));
+    setze('wertU', z.u && ok ? `${index('U')} <span class="ergebnis">${gleich(s.U)} ${zahl(s.U)}</span>` : index('U'));
+    setze('wertO', z.o && ok ? `${index('O')} <span class="ergebnis">${gleich(s.O)} ${zahl(s.O)}</span>` : index('O'));
     const integral = '<math><msubsup><mo>∫</mo><mi>a</mi><mrow><mspace width="0.25em"/><mi>b</mi></mrow></msubsup><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mspace width="0.15em"/><mi mathvariant="normal">d</mi><mi>x</mi></math>';
-    setze('wertI', z.i && ok ? `${integral} ${gleich(z.analyse.integral)} ${zahl(z.analyse.integral)}` : integral);
+    setze('wertI', z.i && ok ? `${integral} <span class="ergebnis">${gleich(z.analyse.integral)} ${zahl(z.analyse.integral)}</span>` : integral);
     $('zeigeU').setAttribute('aria-pressed', z.u);
     $('zeigeO').setAttribute('aria-pressed', z.o);
     $('zeigeI').setAttribute('aria-pressed', z.i);
@@ -259,7 +261,7 @@
     c.fillStyle = F.tinte; c.strokeStyle = 'rgba(255,255,255,0.9)'; c.lineWidth = 4; c.lineJoin = 'round';
     const schreibe = (s, x, y) => { c.strokeText(s, x, y); c.fillText(s, x, y); };
     const st = (s) => Math.max(0, Math.ceil(-Math.log10(s) - 1e-9));
-    const zx = Math.max(4, Math.min(g.h - FUSS - 22, ax + 7));
+    const zx = Math.max(4, Math.min(g.h - FUSS - (handy.matches ? 13 : 22), ax + 7));
     c.textAlign = 'center'; c.textBaseline = 'top';
     for (let k = Math.ceil(x0 / sx); k * sx <= x1; k++) {
       const p = X(k * sx);
@@ -579,6 +581,7 @@
   /* ---------- Start ---------- */
   beispiel(1);
   function vermesse() {
+    FUSS = handy.matches ? 48 : 60;
     g = messe(graph);
     v = messe(verlauf);
     cancelAnimationFrame(bild);

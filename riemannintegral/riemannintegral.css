@@ -81,23 +81,55 @@
   h1 { grid-column: 1 / -1; }
   .verlauf { flex: none; height: 180px; }
 }
-@media (max-width: 640px) {
-  .applet { height: auto; grid-template-rows: auto auto; }
-  .buehne { grid-template-rows: auto 52vh; }
-  .bedienung { grid-template-columns: minmax(0, 1fr); overflow: visible; }
-  .kette { padding: 6px 4px; }
-  .name { font-size: 0.8125rem; gap: 4px; }
-  .name svg { width: 16px; height: 16px; }
-  .zahl { font-size: 1rem; }
-  .kleiner { font-size: 1.125rem; padding: 0; }
-  .funktionsname { left: 8px; font-size: 1.125rem; }
-}
-/* Handy: neben dem X-Knopf ist zu wenig Breite, deshalb rückt die Kopfzeile darunter. */
-@media (max-width: 640px) { html.vollbild .kette { padding-left: 4px; padding-top: 56px; } }
-/* Zu niedrig für beides übereinander (Handy quer): Die Seite scrollt, die Zeichnung behält ihre Höhe. */
+/* Zu niedrig für beides übereinander: Die Seite scrollt, die Zeichnung behält ihre Höhe. */
 @media (min-width: 641px) and (max-width: 960px) and (max-height: 600px) {
   .applet { height: auto; grid-template-rows: auto auto; }
   .buehne { grid-template-rows: auto 300px; }
   .zeichnung canvas { touch-action: pan-y; } /* sonst käme man mit dem Finger nicht an der Zeichnung vorbei */
   .bedienung { overflow: visible; }
 }
+/* Handy, hoch oder quer: Kette nur mit Zeichen, Bedienung kompakter. Gleiche Bedingung wie in der JS-Datei. */
+@media (max-width: 640px), (max-height: 500px) and (orientation: landscape) {
+  .kette { height: 60px; padding: 2px 4px; }
+  .kleiner { font-size: 1.125rem; padding: 0; }
+  .wert { position: relative; grid-template: 28px auto / 1fr auto auto 1fr; align-items: center; gap: 0 6px; min-height: 56px; padding: 2px 0; }
+  .worte { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .name { grid-column: 2; }
+  .zahl { display: contents; }
+  .zahl math { grid-column: 3; font-size: 1rem; }
+  .ergebnis { grid-column: 1 / -1; font-size: 0.9375rem; font-weight: 600; line-height: 1.3; white-space: nowrap; }
+
+  .funktionsname { left: 8px; top: 8px; font-size: 1.0625rem; }
+  .grenze { bottom: 4px; height: 38px; min-width: 64px; padding: 0 8px; font-size: 0.875rem; }
+  .hinweis { bottom: 56px; }
+
+  .bedienung { display: flex; align-items: stretch; gap: 14px; padding: 12px; }
+  .block { gap: 8px; }
+  .beispiele { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .beispiele .knopf { min-width: 0; min-height: 48px; padding: 0 2px; font-size: 0.875rem; }
+  .streifen { flex: none; }
+  .breite { white-space: nowrap; }
+  .zaehler .knopf { padding: 0; }
+  .zaehler output { min-width: 84px; font-size: 1.125rem; }
+  .verlauf { flex: none; height: 150px; }
+}
+/* Handy hoch: Kette und Zeichnung bleiben beim Blättern stehen. Reicht der Platz für alles, füllt die Zeichnung den Rest. */
+@media (max-width: 640px) and (orientation: portrait) {
+  .applet { height: auto; min-height: 100vh; min-height: 100dvh; grid-template-rows: 1fr auto; }
+  .buehne { position: sticky; top: 0; z-index: 1; grid-template-rows: auto minmax(max(220px, 40vh), 1fr); border-bottom: 1px solid var(--linie); background: var(--grund); }
+  .bedienung { overflow: visible; border-top: 0; }
+  .regler { touch-action: pan-y; }
+}
+/* Handy quer: Zeichnung links, Bedienung rechts daneben */
+@media (max-height: 500px) and (orientation: landscape) {
+  .applet { height: 100vh; height: 100dvh; grid-template-columns: minmax(0, 1fr) clamp(280px, 40vw, 330px); grid-template-rows: minmax(0, 1fr); }
+  .buehne { grid-template-rows: auto minmax(0, 1fr); }
+  .zeichnung canvas { touch-action: none; }
+  .bedienung { overflow-y: auto; border-top: 0; border-left: 1px solid var(--linie); }
+  /* Für „Breite“ neben dem Zähler ist es zu schmal: eigene Zeile */
+  .anzahl { display: grid; grid-template-columns: 1fr auto; }
+  .anzahl > div:first-child { display: contents; }
+  .breite { grid-area: 2 / 1 / 3 / -1; }
+}
+/* Sehr schmal ist neben dem X-Knopf zu wenig Breite, deshalb rückt die Kopfzeile darunter. */
+@media (max-width: 379px) { html.vollbild .kette { height: 112px; padding-left: 4px; padding-top: 54px; } }

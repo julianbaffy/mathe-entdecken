@@ -84,5 +84,13 @@ math { font-size: 1.12em; }
   .knopf:active { transform: none; }
 }
 
+/* Handy, hoch oder quer: Bedienfeld kompakter, unten etwas Luft. Der Name steht schon in der Leiste der Rahmenseite. */
+@media (max-width: 640px), (max-height: 500px) and (orientation: landscape) {
+  .applet > .bedienung { position: relative; padding-bottom: 24px; }
+  .bedienung h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .bedienung .knopf { min-width: 44px; min-height: 44px; }
+  .applet .eingabe { height: 44px; }
+}
+
 /* Vollbild in der Rahmenseite: Platz für den X-Knopf (44 px, 8 px vom Rand), siehe shared/rahmen.js */
 html.vollbild .ecke-frei { padding-left: 60px; }

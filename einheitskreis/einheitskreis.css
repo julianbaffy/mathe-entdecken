@@ -55,18 +55,37 @@ h1 { font-size: 1.125rem; }
   .spur { flex-wrap: wrap; }
   .spur #auto { order: 1; flex-basis: 100%; }
 }
+@media (max-width: 640px) {
+  .anzeige { height: 72px; }
+  .bedienung { gap: 8px; padding: 12px; }
+  .funktionen .knopf { min-height: 44px; font-size: 1.125rem; }
+}
+/* Handy hoch: Über dem Kreis ist kein Platz, deshalb steht das Winkelmaß als letzte Zeile im Bedienfeld.
+   Werte und Zeichnung bleiben beim Blättern stehen; reicht der Platz für alles, füllt die Zeichnung den Rest. */
+@media (max-width: 640px) and (orientation: portrait) {
+  .applet { height: auto; min-height: 100vh; min-height: 100dvh; grid-template-rows: auto minmax(max(200px, 36vh), 1fr) auto auto; }
+  .anzeige, .zeichnung { position: sticky; z-index: 1; background: var(--grund); }
+  .anzeige { top: 0; } .zeichnung { top: 72px; }
+  .applet > .bedienung { padding-bottom: 8px; }
+  .wahl { grid-area: 4 / 1; place-self: stretch; z-index: auto; margin: 0; padding: 0 12px 24px; background: var(--flaeche); }
+  .wahl button { flex: 1; border: 1px solid var(--linie); background: var(--grund); color: var(--tinte); font-size: 1rem; }
+  .wahl button:first-child { border-radius: var(--radius) 0 0 var(--radius); }
+  .wahl button:last-child { margin-left: -1px; border-radius: 0 var(--radius) var(--radius) 0; }
+  .wahl [aria-pressed="true"] { z-index: 1; border-color: var(--tinte); box-shadow: inset 0 0 0 1px var(--tinte); }
+  .wahl [aria-pressed="true"]::after { display: none; }
+}
 /* Geringe Höhe, z. B. Handy quer */
-@media (max-height: 500px) {
+@media (max-height: 500px) and (orientation: landscape) {
   .anzeige { height: 44px; font-size: 1.125rem; grid-template-columns: 1.3fr 1fr 1fr 1.3fr; padding-right: 180px; }
   .wahl { grid-area: 1 / 1; place-self: center end; margin: 0 8px 0 0; }
-  .bedienung { padding: 6px 12px; gap: 6px 10px; }
+  .applet > .bedienung { padding: 6px 12px 12px; gap: 6px 10px; }
   .gruppe { width: auto; }
   .spur { flex-wrap: nowrap; }
   .spur #auto { order: 0; flex-basis: auto; }
   .funktionen .knopf { min-width: 0; }
   .bedienung .knopf { min-height: 44px; padding: 0 10px; font-size: 0.9375rem; }
 }
-@media (max-height: 500px) and (max-width: 760px) {
+@media (max-height: 500px) and (max-width: 760px) and (orientation: landscape) {
   .anzeige { grid-template-columns: 1.25fr 1fr 1fr 1fr; gap: 0 8px; padding: 0 150px 0 12px; font-size: 0.9375rem; }
   .gruppe { width: 100%; }
   .bedienung .knopf { flex: 1 1 auto; white-space: nowrap; }
