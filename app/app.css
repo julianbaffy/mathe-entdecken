@@ -1,6 +1,10 @@
 /* Rahmen um ein Applet: eine schmale Leiste, darunter gehört der Bildschirm dem Applet. */
 /* Hellblau wie Kopf und Fuß der Übersicht: Es steht für die Website. Die Applets behalten ihr neutrales Grau, sie liegen in einer eigenen Seite. */
-:root { --flaeche: #eaf2fd; }
+/* Leiste und Menüs in Lato wie die Übersicht. Die Applets behalten in ihrer eigenen Seite ihre Schrift. */
+@font-face { font-family: Lato; font-weight: 400; font-display: swap; src: url(../uebersicht/schriften/lato-400.woff2) format("woff2"); }
+@font-face { font-family: Lato; font-weight: 700; font-display: swap; src: url(../uebersicht/schriften/lato-700.woff2) format("woff2"); }
+:root { --flaeche: #eaf2fd; --schrift: Lato, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+h2 { font-weight: 700; }
 body { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); height: 100vh; height: 100dvh; overflow: hidden; }
 .leiste {
   display: flex; align-items: center; gap: 4px; min-height: 44px;
@@ -9,7 +13,7 @@ body { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); heigh
 }
 .leiste a, .leiste button {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 44px; min-width: 44px; padding: 0 8px;
-  border: 0; border-radius: 8px; background: none; color: var(--tinte); font: 500 1em var(--schrift);
+  border: 0; border-radius: 8px; background: none; color: var(--tinte); font: 400 1em var(--schrift);
   text-decoration: none; touch-action: manipulation; cursor: pointer;
   transition: background-color 140ms ease;
 }
@@ -17,7 +21,7 @@ body { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); heigh
 .leiste :focus-visible { outline-offset: -3px; }
 @media (hover: hover) and (pointer: fine) { .leiste a:hover, .leiste button:hover { background: #d9e6fa; } }
 .leiste svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.titel { flex: 1; min-width: 0; font-size: inherit; line-height: inherit; padding: 0 8px; overflow: hidden; text-overflow: ellipsis; text-align: center; font-weight: 600; }
+.titel { flex: 1; min-width: 0; font-size: inherit; line-height: inherit; padding: 0 8px; overflow: hidden; text-overflow: ellipsis; text-align: center; font-weight: 700; }
 .leiste nav { display: flex; }
 .leiste nav a { color: var(--tinte-2); }
 
@@ -51,12 +55,13 @@ iframe { display: block; width: 100%; height: 100%; border: 0; background: var(-
 body::after { content: ""; position: fixed; z-index: 1; inset: 0; background: rgba(24, 32, 44, 0.14); opacity: 0; pointer-events: none; transition: opacity 140ms ease; }
 body:has(.klappmenue[open])::after { opacity: 1; transition-duration: 200ms; }
 .klappmenue .inhalt { display: grid; grid-template-columns: minmax(0, 1fr); padding: calc(var(--abstand) - 1px); } /* 1px ist der Rahmen */
+.klappmenue .knopf { font-weight: 400; }
 .klappmenue .knopf svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .leiste .mehr { display: none; }
 .leiste .mehr svg { stroke-width: 3.2; }
 .eintraege a, .eintraege button {
   display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border: 0; border-radius: var(--radius); background: none;
-  color: var(--tinte); font: 500 1rem var(--schrift); text-align: left; text-decoration: none; cursor: pointer; touch-action: manipulation; transition: background-color 140ms ease;
+  color: var(--tinte); font: 400 1rem var(--schrift); text-align: left; text-decoration: none; cursor: pointer; touch-action: manipulation; transition: background-color 140ms ease;
 }
 .eintraege svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .eintraege a:active, .eintraege button:active { background: #d0e0f7; }
