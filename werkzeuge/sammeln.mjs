@@ -252,7 +252,7 @@ if (!nurPruefen) {
     rmSync(ziel, { recursive: true, force: true });
     mkdirSync(ziel);
     const filter = (p) => !basename(p).startsWith('.');
-    for (const o of ['index.html', 'shared', 'uebersicht', 'app', 'impressum', 'datenschutz', ...appOrdner]) cpSync(join(WURZEL, o), join(ziel, o), { recursive: true, filter });
+    for (const o of ['index.html', 'favicon.ico', 'shared', 'uebersicht', 'app', 'impressum', 'datenschutz', ...appOrdner]) cpSync(join(WURZEL, o), join(ziel, o), { recursive: true, filter });
     if (existsSync(join(WURZEL, 'extern'))) cpSync(join(WURZEL, 'extern'), join(ziel, 'extern'), { recursive: true, filter });
     for (const a of apps) a.seite = `app/${encodeURIComponent(a.id)}/`;
     await schreibeVorschau(ziel);
