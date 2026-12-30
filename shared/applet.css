@@ -113,7 +113,7 @@ math { font-size: 1.12em; }
 }
 
 /* Handy, hoch oder quer: Bedienfeld kompakter. Der Name steht schon in der Leiste der Rahmenseite. */
-@media (max-width: 640px), (max-height: 500px) and (orientation: landscape) {
+@media (max-width: 680px) and (max-aspect-ratio: 5/6), (max-width: 620px) and (min-height: 501px), (max-width: 560px), (max-height: 500px) and (orientation: landscape) {
   .applet > .bedienung > * { flex-shrink: 0; }
   .bedienung h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .bedienung .knopf { min-width: 44px; min-height: 44px; }

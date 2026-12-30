@@ -322,7 +322,7 @@
 
   /* ---------- Start ---------- */
   // Handy hoch: Das Winkelmaß steht im Bedienfeld neben „Spur löschen“, sonst über dem Kreis. Gleiche Bedingung wie in der CSS-Datei.
-  const hochkant = matchMedia('(max-width: 640px) and (orientation: portrait)');
+  const hochkant = matchMedia('(max-width: 680px) and (max-aspect-ratio: 5/6), (max-width: 620px) and (min-height: 501px)');
   const setzeWahl = () => { if (hochkant.matches) $('loeschen').after($('wahl')); else $('ansage').before($('wahl')); };
   hochkant.addEventListener('change', setzeWahl);
   setzeWahl();

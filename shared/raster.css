@@ -1,0 +1,165 @@
+/* Schriftgrößen und Abstände für alle Applets, eingebunden nach shared/bedienung.css.
+   Abstände: 8 px gehört zusammen, --block trennt. Schriften haben Rollen statt eigener Größen je Applet. */
+:root {
+  --block: 16px; --innen: 8px;
+  --t-term: 1.625rem;   /* der Term im Kopf */
+  --t-neben: 1.125rem;  /* zweite Zeile im Kopf, Titel, Wert in der Reglerzeile */
+  --t-wert: 1.25rem;    /* Wert über dem Regler, Messwerte im Kopf */
+  --t-klein: 0.875rem;  /* Skala, Erklärung, Name */
+  --name: 96px;
+}
+/* ---------- Bedienfeld ---------- */
+.applet { --feldrand: 8px 8px 8px 0; --feldluft: 16px; }
+.applet > .bedienung { justify-content: flex-start; }
+.bedienung, .spalte { gap: var(--block); }
+.bedienung h1 { font-size: var(--t-neben); line-height: 24px; }
+.bedienung h2 { font-size: 1rem; line-height: 24px; }
+.funktion, .gruppe, .aktionen, .paar, .halb, .schalterfeld, .vergleich { gap: var(--innen); }
+.beispiele, .auswahl { gap: 4px; }
+.knopf { padding: 0 16px; }
+.knopf.schalter { gap: 8px; }
+.eingabe { gap: 8px; padding: 0 16px; }
+.tastatur { gap: 8px; }
+.fehler, .breite { font-size: var(--t-klein); line-height: 16px; }
+.aktionen { margin-top: 0; }
+
+/* Regler mit Wert darüber */
+.parameter > .wert, .kopf > .wert { font-size: var(--t-wert); line-height: 32px; }
+.parameter > .wert { margin: 0; justify-self: start; }
+.parameter > .kopf { height: 32px; gap: 8px; }
+.basis > .kopf { margin: 0 0 8px; gap: 8px; }
+.wirkung { font-size: var(--t-klein); line-height: 16px; letter-spacing: 0; }
+.befund { min-height: 48px; margin-top: 8px; line-height: 24px; }
+.skala { height: 16px; margin-top: 2px; font-size: var(--t-klein); line-height: 16px; }
+.skala span::before, .skala .null::before { top: -5px; height: 6px; }
+/* Regler mit Wert daneben */
+.zeile { --spalte: var(--name) 48px minmax(0, 1fr) 48px; }
+.zeile:has(> .wert, > .kopf) { grid-template-columns: var(--spalte); }
+.zeile > .wert { font-size: var(--t-neben); }
+.zeile > .kopf { line-height: 24px; }
+.zeile > .kopf .name { font-size: var(--t-klein); line-height: 16px; }
+.zeile > .kopf .wert { font-size: var(--t-neben); line-height: 24px; }
+.wuerfel, .quadrate { gap: var(--block); }
+.bedienung .block { row-gap: var(--innen); }
+.block > output { font-size: var(--t-neben); line-height: 24px; }
+.auswahl { margin-top: 0; }
+.zaehler output { font-size: var(--t-wert); }
+
+/* Scheitelpunktform: Erklärung neben dem Wert, wie bei Transformationen */
+.titel { gap: 8px; }
+.form { font-size: var(--t-wert); line-height: 32px; }
+.parameter > .wert { grid-row: 1; }
+.parameter > .wirkung { grid-row: 1; grid-column: 1 / -1; align-self: center; min-height: 0; margin: 0 0 0 88px; text-wrap: balance; }
+.parameter:has(> .wirkung) > :is(.knopf, .regler) { grid-row: 2; }
+.parameter:has(> .wirkung) > .skala { grid-row: 3; }
+
+/* ---------- Kopf ---------- */
+@container buehne (min-width: 641px) {
+  .anzeige { height: 96px; padding: 0 24px; gap: 24px; }
+  .ohne-satz .anzeige { height: 64px; }
+  .term, .term.f, .anzahl { font-size: var(--t-term); }
+  .term { line-height: 1.3; }
+  .vorsatz, .punkt, .treffer { font-size: var(--t-wert); }
+  .eingesetzt, .punkte, .volumen, .flaeche, .term.t, .term.s { font-size: var(--t-neben); }
+  .scheitelname { font-size: var(--t-klein); }
+  .satz { font-size: 1rem; line-height: 24px; }
+  .anzeige:has(.oben) { height: 112px; gap: 0; } /* Bruch in der zweiten Zeile */ .anzeige .oben { height: 40px; } .anzeige .unten { height: 64px; gap: 24px; }
+  .anzeige:has(.anzahl, .satz) { gap: 0; }
+}
+@container buehne (min-width: 341px) and (max-width: 640px) {
+  .anzeige { padding: 0 16px; }
+  .term, .term.f, .anzahl { font-size: 1.25rem; }
+  .vorsatz, .eingesetzt, .volumen, .flaeche, .punkt, .term.t, .term.s, .treffer { font-size: 1rem; }
+  .punkte, .punkte:not([hidden]), .scheitelname { font-size: var(--t-klein); }
+}
+.stand { font-size: 1rem; }
+.ansicht { top: 8px; } .ansicht { left: auto; right: 8px; }
+.lupe { margin: 8px; }
+@media (min-width: 961px) and (min-height: 501px), (min-width: 681px) and (min-height: 501px) and (max-aspect-ratio: 5/6) {
+  .kette { height: 96px; padding: 0 16px; }
+  .kette .zahl { font-size: var(--t-wert); line-height: 32px; }
+  .kleiner { font-size: var(--t-wert); padding: 0 8px; }
+  .kette .wert { gap: 0; padding: 8px; }
+}
+@media (min-width: 641px) and (min-height: 501px) {
+  .funktionsname { left: 16px; top: 8px; font-size: calc(var(--t-wert) * var(--m, 1)); }
+  .ablesen { font-size: calc(var(--t-wert) * var(--m, 1)); }
+}
+@media (min-width: 701px) and (min-height: 501px) {
+  .applet:has(> .anzeige) > .anzeige { height: 64px; padding: 0 24px; gap: 0 24px; font-size: var(--t-wert); }
+}
+
+/* ---------- Anordnung ---------- */
+/* Quer: überall dasselbe breite Feld */
+@media (min-width: 961px) and (min-height: 501px), (min-width: 861px) and (min-height: 501px) and (min-aspect-ratio: 501/600) { .applet:has(> .buehne) { grid-template-columns: minmax(0, 1fr) calc(376px * var(--m, 1)); } }
+@media (min-width: 621px) and (max-width: 860px) and (min-height: 501px) and (min-aspect-ratio: 501/600) {
+  .applet:has(> .buehne) { grid-template-columns: minmax(0, 1fr) 352px; }
+  :is(.paar, .halb, .schalterfeld) .knopf.schalter { gap: 6px; padding: 0 5px; }
+  .aktionen .knopf { padding: 0 8px; }
+}
+/* Niedriges Fenster, z. B. iPad quer mit Leisten */
+@media (max-height: 759px) { :root { --block: 8px; } }
+
+/* Hoch: Feld unten, zwei Spalten mit 32 px Abstand */
+@media (max-width: 960px) and (max-aspect-ratio: 5/6), (max-width: 620px) and (min-height: 501px), (max-width: 560px) {
+  :root { --block: 16px; }
+  .applet { --feldrand: 0 8px 8px; }
+  .bedienung { gap: var(--block) 32px; }
+  .parameter > .wirkung { min-height: 0; }
+}
+@media (min-width: 681px) and (max-width: 960px) and (max-aspect-ratio: 5/6) {
+  /* Scheitelpunktform: a und d oben, e und die Knöpfe darunter, dieselben zwei Spalten wie Transformationen */
+  .bedienung:has(> .titel) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bedienung > .titel { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; }
+  .bedienung:has(> .titel) > .aktionen { grid-column: auto; grid-template-columns: auto 1fr; align-content: start; }
+  .bedienung:has(> .titel) #zeigeWirkung { grid-column: 1 / -1; }
+}
+
+/* Trigonometrische Funktionen: Feld unten */
+main.applet:has(.funktionen) { --feldrand: 0 8px 8px; --feldluft: 16px; }
+.applet:has(.funktionen) > .bedienung { gap: 8px 16px; justify-content: space-between; }
+.funktionen .knopf { font-size: 1.125rem; }
+.applet > .wahl { margin: 8px 0 0 8px; }
+
+/* Handy: Wert neben dem Regler, die Erklärung darunter */
+@media (max-width: 680px) and (max-aspect-ratio: 5/6), (max-width: 620px) and (min-height: 501px), (max-width: 560px) {
+  :root { --block: 8px; }
+  .applet, main.applet:has(.funktionen) { --feldrand: 0; --feldluft: 16px 16px 24px; }
+  .applet .bedienung, .applet .spalte { gap: var(--block); }
+  .applet:has(.funktionen) > .bedienung { gap: 8px; }
+}
+@media (max-width: 680px) and (max-aspect-ratio: 5/6), (max-width: 620px) and (min-height: 501px), (max-width: 560px), (max-height: 500px) and (orientation: landscape) {
+  :root { --name: 80px; }
+  .zeile { --spalte: var(--name) 44px minmax(0, 1fr) 44px; }
+  .zeile:has(.name) { --name: 96px; }
+  .bedienung .knopf { padding: 0 8px; }
+  .bedienung :is(.beispiele, .auswahl, .wahl) .knopf { padding: 0 2px; font-size: 1rem; }
+  .bedienung .knopf.schalter { gap: 6px; padding: 0 6px; }
+  .eingabe { padding: 0 12px; }
+  .parameter { grid-template-columns: var(--name) 44px minmax(0, 1fr) 44px; }
+  .parameter .wert { grid-column: 1; grid-row: 1; font-size: var(--t-neben); }
+  .parameter:has(> .wirkung) > :is(.knopf, .regler) { grid-row: 1; }
+  .parameter:has(> .wirkung) > .skala { grid-row: 2; }
+  .parameter .wirkung { grid-row: 3; grid-column: 1 / -1; margin: 8px 0 0; }
+  .titel { display: flex; } .form { font-size: var(--t-neben); line-height: 24px; }
+  .befund { min-height: 24px; }
+  .block h2, .auswahl span, .vergleich p { font-size: 1rem; }
+  .vergleich p { font-size: var(--t-klein); }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  :root { --block: 8px; }
+  .applet { --feldluft: 8px 16px 24px; }
+  main.applet:has(.funktionen) { --feldrand: 0 8px 8px; --feldluft: 8px; }
+}
+@media (max-width: 380px) and (orientation: portrait), (max-width: 480px) and (max-height: 500px) { .bedienung .spur .knopf { font-size: 0.9375rem; } .bedienung #auto { gap: 4px; font-size: 0.875rem; } }
+@media (max-width: 350px) {
+  .bedienung .knopf.schalter { gap: 4px; padding: 0 4px; }
+  .bedienung .knopf { padding: 0 4px; }
+  .bedienung .spur .knopf { font-size: 0.8125rem; } .bedienung #auto { font-size: 0.75rem; }
+  .bedienung #auto, .bedienung #spur { letter-spacing: -0.03em; }
+}
+/* Hoch, aber schmal: zwei Spalten mit wenig Platz für die Schalter */
+@media (min-width: 681px) and (max-width: 780px) and (max-aspect-ratio: 5/6) {
+  :is(.paar, .halb, .schalterfeld) .knopf.schalter { gap: 4px; padding: 0 4px; font-size: 0.9375rem; }
+  :is(.paar, .halb, .schalterfeld) .haken { width: 30px; height: 18px; }
+}

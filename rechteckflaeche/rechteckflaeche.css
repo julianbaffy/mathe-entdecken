@@ -13,68 +13,52 @@
 .buehne { container: buehne / inline-size; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); min-width: 0; min-height: 0; background: var(--grund); }
 
 /* Feste Höhe, damit die Zeichnung ruhig stehen bleibt */
-.anzeige { zoom: var(--m, 1); display: flex; flex-direction: column; justify-content: center; gap: 2px; height: 92px; padding: 0 20px; border-bottom: 1px solid var(--linie); white-space: nowrap; }
-.anzahl { font-size: 1.625rem; line-height: 1.3; font-weight: 600; }
+.anzeige { zoom: var(--m, 1); display: flex; flex-direction: column; justify-content: center; gap: 2px; height: 92px; border-bottom: 1px solid var(--linie); white-space: nowrap; }
+.anzahl { line-height: 1.3; font-weight: 600; }
 .vorsatz { font-size: 1.25rem; font-weight: 500; }
-.flaeche { font-size: 1.125rem; line-height: 1.4; color: var(--tinte-2); }
+.flaeche { color: var(--tinte-2); }
 .flaeche.voll { color: var(--tinte); font-weight: 600; }
 
 .zeichnung { position: relative; min-height: 0; }
 .zeichnung svg { position: absolute; inset: 0; width: 100%; height: 100%; font-family: var(--schrift); }
 
-.bedienung { zoom: var(--m, 1); display: flex; flex-direction: column; gap: clamp(10px, 3.2vh, 28px); min-height: 0; overflow-y: auto; }
-h2 { line-height: 1.5; }
-.gruppe { display: grid; gap: clamp(4px, 1.4vh, 12px); min-width: 0; }
-.quadrate { display: grid; gap: clamp(10px, 2.6vh, 22px); min-width: 0; }
-.zeile { display: grid; grid-template-columns: 104px 48px minmax(0, 1fr) 48px; align-items: center; min-width: 0; }
-.kopf { display: grid; line-height: 1.25; }
-.name { font-size: 0.9375rem; white-space: nowrap; }
-.wert { color: var(--ton); font-size: 1.1875rem; font-weight: 650; white-space: nowrap; }
+.bedienung { zoom: var(--m, 1); display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
+.gruppe { display: grid; min-width: 0; }
+.quadrate { display: grid; min-width: 0; }
+.zeile { display: grid; align-items: center; min-width: 0; }
+.kopf { display: grid; }
+.name { white-space: nowrap; }
+.wert { color: var(--ton); font-weight: 650; white-space: nowrap; }
 
-.aktionen { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.aktionen { display: grid; grid-template-columns: 1fr 1fr; }
 .aktionen .knopf:not(.schalter) { padding: 0 8px; }
 
 /* Schmales Querformat, z. B. geteilter Bildschirm */
-@media (max-width: 860px) {
-  .applet { grid-template-columns: minmax(0, 1fr) 344px; }
-  .zeile { grid-template-columns: 98px 48px minmax(0, 1fr) 48px; }
-  .name { font-size: 0.875rem; }
-}
 /* Hochformat: Zeichnung oben, Rechteck und Quadrate nebeneinander darunter */
-@media (max-width: 960px) and (orientation: portrait), (max-width: 560px) {
+@media (max-width: 960px) and (max-aspect-ratio: 5/6), (max-width: 620px) and (min-height: 501px), (max-width: 560px) {
   .applet { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
-  .bedienung { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 32px; align-items: start; }
+  .bedienung { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   h1 { align-self: center; }
-  .aktionen { grid-row: 1; grid-column: 2; margin: 0; }
+  .aktionen { grid-row: 1; grid-column: 2; }
 }
 /* Handy: Die Zeichnung bleibt beim Blättern zu den Reglern sichtbar. */
-@media (max-width: 680px) and (orientation: portrait), (max-width: 560px) {
+@media (max-width: 680px) and (max-aspect-ratio: 5/6), (max-width: 620px) and (min-height: 501px), (max-width: 560px) {
   /* Reicht der Platz für alles, füllt die Zeichnung den Rest. */
   .applet { grid-template-rows: minmax(min-content, 1fr) auto; }
   .buehne { grid-template-rows: auto minmax(38vh, 1fr); }
-  .bedienung { display: flex; gap: 12px; align-items: stretch; }
-  .zeile { grid-template-columns: 98px 44px minmax(0, 1fr) 44px; }
+  .bedienung { display: flex; align-items: stretch; }
   .regler { touch-action: pan-y; }
-}
-@media (max-width: 370px) {
-  .zeile { grid-template-columns: 90px 44px minmax(0, 1fr) 44px; }
-  .name { font-size: 0.8125rem; }
 }
 /* Geringe Höhe, z. B. Handy quer */
 @media (max-height: 500px) and (min-width: 561px) {
   .applet { grid-template-columns: minmax(0, 1fr) min(392px, 60vw); }
-  .bedienung { gap: 10px; }
   h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .gruppe { gap: 2px; }
-  .quadrate { gap: 10px; }
 }
 
 /* Anzeige nach der Breite der Zeichnung */
 @container buehne (max-width: 560px) {
   .anzeige { height: 76px; padding: 0 14px; }
-  .anzahl { font-size: 1.25rem; }
   .vorsatz { font-size: 1rem; }
-  .flaeche { font-size: 1rem; }
 }
 @container buehne (max-width: 470px) {
   .lang { display: none; }
@@ -88,3 +72,4 @@ h2 { line-height: 1.5; }
   .anzahl { font-size: 0.9375rem; }
   .vorsatz, .flaeche { font-size: 0.75rem; }
 }
+@container buehne (max-width: 255px) { .volumen, .flaeche { white-space: normal; line-height: 1.25; } }

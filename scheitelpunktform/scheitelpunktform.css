@@ -13,44 +13,41 @@
 .buehne { container: buehne / inline-size; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); min-width: 0; min-height: 0; background: var(--grund); }
 
 /* Feste Höhe, damit die Zeichnung bei wechselndem Term ruhig stehen bleibt */
-.anzeige { zoom: var(--m, 1); display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 84px; padding: 0 20px; border-bottom: 1px solid var(--linie); white-space: nowrap; }
-.term { font-size: 1.75rem; }
+.anzeige { zoom: var(--m, 1); display: flex; align-items: center; justify-content: space-between; height: 84px; border-bottom: 1px solid var(--linie); white-space: nowrap; }
 .scheitel { display: grid; justify-items: end; }
 .scheitelname { color: var(--tinte-2); font-size: 0.9375rem; }
-.punkt { font-size: 1.375rem; line-height: 1.35; font-weight: 550; }
+.punkt { line-height: 1.35; font-weight: 550; }
 
 .zeichnung { position: relative; min-height: 0; }
 .zeichnung canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 
-.bedienung { zoom: var(--m, 1); display: flex; flex-direction: column; justify-content: space-between; gap: 14px; min-height: 0; overflow-y: auto; }
-.titel { display: grid; gap: 6px; justify-items: start; }
-.form { font-size: 1.375rem; }
+.bedienung { zoom: var(--m, 1); display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
+.titel { display: grid; justify-items: start; }
 
 .parameter { --ton: var(--tinte); min-width: 0; display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; }
 .parameter > .knopf { padding: 0; }
 .parameter.a { --ton: var(--fa); } .parameter.d { --ton: var(--fd); } .parameter.e { --ton: var(--fe); }
-.wert { grid-column: 1 / -1; margin-bottom: 4px; color: var(--ton); font-size: 1.5rem; font-weight: 600; white-space: nowrap; }
+.wert { grid-column: 1 / -1; color: var(--ton); font-weight: 600; white-space: nowrap; }
 
 /* Die Marken stehen unter der Mitte des Reglerknopfs (32 px breit). */
-.skala { grid-column: 2; position: relative; height: 18px; margin-top: 5px; color: var(--tinte-2); font-size: 0.875rem; line-height: 18px; }
+.skala { grid-column: 2; position: relative; color: var(--tinte-2); }
 .skala span { position: absolute; left: calc(16px + var(--t) * (100% - 32px)); transform: translateX(-50%); }
 .skala span::before { content: ""; position: absolute; left: 50%; top: -5px; width: 1.5px; height: 6px; margin-left: -0.75px; background: var(--rand); }
 .skala .null { color: var(--tinte); font-weight: 600; }
 .skala .null::before { top: -8px; width: 2px; height: 9px; margin-left: -1px; background: var(--tinte); }
 
 /* Der Platz bleibt frei, damit beim Einblenden nichts verrutscht. */
-.wirkung { grid-column: 1 / -1; min-height: 1.4em; margin-top: 4px; font-size: 0.9375rem; font-weight: 500; opacity: 0; visibility: hidden; transition: opacity 160ms ease, visibility 0s 160ms; }
+.wirkung { grid-column: 1 / -1; font-weight: 500; opacity: 0; visibility: hidden; transition: opacity 160ms ease, visibility 0s 160ms; }
 .gleichung { white-space: nowrap; }
 .mit-wirkung .wirkung, .wirkung.immer { opacity: 1; visibility: visible; transition: opacity 160ms ease, visibility 0s; }
 
-.aktionen { display: grid; grid-template-columns: auto 1fr; gap: 8px; }
+.aktionen { display: grid; grid-template-columns: auto 1fr; }
 .aktionen .knopf:not(.schalter) { padding: 0 8px; }
 #zeigeWirkung { grid-column: 1 / -1; }
 
 /* Schmale Bühne: Term und Scheitelpunkt untereinander */
 @container buehne (max-width: 580px) {
   .anzeige { flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px; padding: 0 16px; }
-  .term { font-size: 1.375rem; }
   .scheitel { display: flex; align-items: baseline; gap: 8px; }
   .punkt { font-size: 1.125rem; }
 }
@@ -74,7 +71,7 @@
 }
 
 /* Hochformat: Zeichnung oben, die drei Regler nebeneinander darunter */
-@media (max-width: 960px) and (orientation: portrait), (max-width: 560px) {
+@media (max-width: 960px) and (max-aspect-ratio: 5/6), (max-width: 620px) and (min-height: 501px), (max-width: 560px) {
   .applet { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
   .bedienung { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 20px; }
   .titel, .aktionen { grid-column: 1 / -1; }
@@ -85,7 +82,7 @@
   #zeigeWirkung { grid-column: auto; }
 }
 /* Handy: Die Zeichnung bleibt beim Blättern zu den Reglern sichtbar. */
-@media (max-width: 640px) and (orientation: portrait), (max-width: 560px) {
+@media (max-width: 680px) and (max-aspect-ratio: 5/6), (max-width: 620px) and (min-height: 501px), (max-width: 560px) {
   /* Reicht der Platz für alles, füllt die Zeichnung den Rest. */
   .applet { grid-template-rows: minmax(min-content, 1fr) auto; }
   .buehne { grid-template-rows: auto minmax(40vh, 1fr); }

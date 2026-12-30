@@ -12,10 +12,10 @@
 .buehne { container: buehne / inline-size; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); min-width: 0; min-height: 0; background: var(--grund); }
 
 /* Feste Höhe, damit die Graphen beim Verschieben stehen bleiben */
-.anzeige { zoom: var(--m, 1); display: flex; flex-direction: column; justify-content: center; height: 104px; padding: 0 20px; border-bottom: 1px solid var(--linie); }
+.anzeige { zoom: var(--m, 1); display: flex; flex-direction: column; justify-content: center; border-bottom: 1px solid var(--linie); }
 .ohne-satz .anzeige { height: 56px; }
 .ohne-satz .satz { display: none; }
-.term { flex: none; min-width: 0; height: 40px; display: flex; align-items: center; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; white-space: nowrap; font-size: 1.375rem; }
+.term { flex: none; min-width: 0; height: 40px; display: flex; align-items: center; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; white-space: nowrap; }
 .satz { height: 48px; font-size: 1.0625rem; line-height: 24px; overflow: hidden; }
 .satz.kurz .neben { display: none; }
 .satz b { font-weight: 650; }
@@ -23,24 +23,23 @@
 
 .zeichnung { position: relative; min-width: 0; min-height: 0; background: var(--flaeche); }
 .zeichnung canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: ew-resize; }
-.stand { position: absolute; left: 0; top: 0; zoom: var(--m, 1); padding: 1px 8px; border-radius: 6px; background: rgba(255, 255, 255, 0.88); font-size: 1.0625rem; white-space: nowrap; pointer-events: none; }
+.stand { position: absolute; left: 0; top: 0; zoom: var(--m, 1); padding: 1px 8px; border-radius: 6px; background: rgba(255, 255, 255, 0.88); white-space: nowrap; pointer-events: none; }
 .stand .hinweis { font-size: 0.89em; font-weight: 500; }
 .ansicht { position: absolute; right: 12px; top: 12px; }
 
-.bedienung { zoom: var(--m, 1); display: flex; flex-direction: column; gap: 14px; min-height: 0; overflow-y: auto; }
-.spalte { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-.schalterfeld { gap: 8px; }
+.bedienung { zoom: var(--m, 1); display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
+.spalte { display: flex; flex-direction: column; min-width: 0; }
 
-.funktion { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.beispiele { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.funktion { display: flex; flex-direction: column; min-width: 0; }
+.beispiele { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .beispiele .knopf { min-width: 0; }
 /* Während der Eingabe gehört das Bedienfeld den Tasten; die Graphen bleiben sichtbar. */
 .tippt .spalte > :not(.funktion), .tippt .spalte + .spalte { display: none; }
 
-.zeile { display: grid; grid-template-columns: 92px 48px minmax(0, 1fr) 48px; align-items: center; }
-.wert { font-size: 1.0625rem; font-weight: 600; white-space: nowrap; }
+.zeile { display: grid; align-items: center; }
+.wert { font-weight: 600; white-space: nowrap; }
 
-.paar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.paar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .spurzeile { grid-template-columns: minmax(0, 1fr) auto; }
 .schalter.f1 { --ton: var(--f1); } .schalter.f2 { --ton: var(--f2); }
 
@@ -49,27 +48,23 @@
   .applet { grid-template-columns: minmax(0, 1fr) 328px; }
 }
 /* Hochformat: Graphen oben, die beiden Spalten nebeneinander darunter */
-@media (max-width: 960px) and (orientation: portrait), (max-width: 560px) {
+@media (max-width: 960px) and (max-aspect-ratio: 5/6), (max-width: 620px) and (min-height: 501px), (max-width: 560px) {
   .applet { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
-  .bedienung { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 28px; }
+  .bedienung { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   h1 { grid-column: 1 / -1; }
   .tippt .spalte:first-of-type { grid-column: 1 / -1; }
 }
 /* Handy: Die Graphen bleiben beim Blättern zu den Knöpfen sichtbar. */
-@media (max-width: 680px) and (orientation: portrait), (max-width: 560px) {
+@media (max-width: 680px) and (max-aspect-ratio: 5/6), (max-width: 620px) and (min-height: 501px), (max-width: 560px) {
   /* Reicht der Platz für alles, füllt die Zeichnung den Rest. */
   .applet { grid-template-rows: minmax(min-content, 1fr) auto; }
   .tippt .applet { grid-template-rows: min-content minmax(0, 1fr); }
   .buehne { grid-template-rows: auto minmax(50vh, 1fr); }
-  .bedienung { display: flex; gap: 12px; }
-  .spalte { gap: 12px; }
-  .schalterfeld { gap: 8px; }
-  .zeile { grid-template-columns: 84px 44px minmax(0, 1fr) 44px; }
+  .bedienung { display: flex; }
   .regler, .zeichnung canvas { touch-action: pan-y; }
 }
 /* Geringe Höhe, z. B. Handy quer */
 @media (max-height: 500px) and (min-width: 561px) {
-  .bedienung, .spalte { gap: 8px; }
   h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 
@@ -79,5 +74,5 @@
   .term { height: 34px; font-size: 1.125rem; }
   .satz { height: 60px; font-size: 0.9375rem; line-height: 20px; }
   .satz.klein { font-size: 0.8125rem; line-height: 15px; }
-  .stand { font-size: 0.9375rem; padding: 0 6px; }
+  .stand { padding: 0 6px; }
 }

@@ -9,7 +9,7 @@
 }
 
 /* Feste Höhe und feste Spalten, damit beim Ziehen nichts springt */
-.anzeige { zoom: var(--m, 1); display: grid; grid-template-columns: 1.3fr 1fr 1fr 1.3fr; align-items: center; gap: 0 20px; height: 68px; padding: 0 20px; border-bottom: 1px solid var(--linie); font-size: 1.375rem; font-weight: 500; white-space: nowrap; }
+.anzeige { zoom: var(--m, 1); display: grid; grid-template-columns: 1.3fr 1fr 1fr 1.3fr; align-items: center; gap: 0 20px; padding: 0 20px; border-bottom: 1px solid var(--linie); font-weight: 500; white-space: nowrap; }
 
 .anzeige { grid-area: 1 / 1; } .zeichnung { grid-area: 2 / 1; } .bedienung { grid-area: 3 / 1; }
 .zeichnung { position: relative; min-height: 0; }
@@ -17,16 +17,16 @@
 /* Unsichtbar über P: für Tastatur und Vorlesen. Gezogen wird auf der Zeichenfläche. */
 .griff { position: absolute; left: 0; top: 0; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; pointer-events: none; }
 
-.bedienung { zoom: var(--m, 1); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; }
-.gruppe { display: flex; gap: 8px; }
-.funktionen .knopf { min-width: 88px; font-size: 1.125rem; font-weight: 600; }
+.bedienung { zoom: var(--m, 1); display: flex; flex-wrap: wrap; align-items: center; }
+.gruppe { display: flex; }
+.funktionen .knopf { min-width: 88px; font-weight: 600; }
 /* Das Bedienfeld liegt in jeder Größe unten. */
 main.applet { --feldrand: 0 12px 12px; --feldluft: 12px; }
-@media (max-width: 680px) and (orientation: portrait), (max-width: 560px) { main.applet { --feldrand: 0; --feldluft: 14px 12px 24px; } }
+@media (max-width: 680px) and (max-aspect-ratio: 5/6), (max-width: 620px) and (min-height: 501px), (max-width: 560px) { main.applet { --feldrand: 0; --feldluft: 14px 12px 24px; } }
 @media (max-height: 500px) and (orientation: landscape) { main.applet { --feldrand: 0 6px 6px; --feldluft: 6px 10px 12px; } }
 /* Das Winkelmaß wird selten gewechselt: klein in der freien Ecke über dem Kreis. */
-.wahl { zoom: var(--m, 1); grid-area: 2 / 1; place-self: start; z-index: 1; margin: 10px 0 0 10px; }
-.wahl .knopf { min-height: 44px; padding: 0 10px; font-size: 0.875rem; }
+.wahl { zoom: var(--m, 1); grid-area: 2 / 1; place-self: start; z-index: 1; }
+.wahl .knopf { padding: 0 10px; font-size: 0.875rem; }
 .schalter.sin { --ton: var(--sin); } .schalter.cos { --ton: var(--cos); } .schalter.tan { --ton: var(--tan); }
 
 /* Neben allen Knöpfen ist für den Namen nur im breiten Fenster Platz; er steht auch in der Leiste der Rahmenseite. */
@@ -34,43 +34,40 @@ main.applet { --feldrand: 0 12px 12px; --feldluft: 12px; }
   h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 @media (max-width: 1000px) {
-  .bedienung { gap: 10px 12px; }
   .gruppe, #zurueck { width: 100%; }
   .gruppe .knopf { flex: 1 1 auto; padding: 0 8px; }
-  .funktionen .knopf { min-height: 52px; font-size: 1.25rem; }
+  .funktionen .knopf { min-height: 52px; }
 }
 /* Handy: Werte in zwei Zeilen */
 @media (max-width: 700px) {
   .anzeige { grid-template-columns: 1fr 1fr; align-content: center; height: 84px; padding: 0 14px; font-size: 1.125rem; }
 }
-@media (max-width: 640px) {
+@media (max-width: 680px) and (max-aspect-ratio: 5/6), (max-width: 620px) and (min-height: 501px), (max-width: 560px) {
   .spur { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .spur .knopf { white-space: nowrap; }
   .spur #auto { order: -1; }
   .lang { display: none; }
   .anzeige { height: 72px; }
-  .bedienung { gap: 8px; }
-  .funktionen .knopf { min-height: 44px; font-size: 1.125rem; }
+  .funktionen .knopf { min-height: 44px; }
 }
 /* Handy hoch: Über dem Kreis ist kein Platz, deshalb setzt das Skript das Winkelmaß im Bedienfeld neben „Spur löschen“.
    Reicht der Platz für alles, füllt die Zeichnung den Rest, sonst scrollt das Bedienfeld. Gleiche Bedingung wie in der JS-Datei. */
-@media (max-width: 640px) and (orientation: portrait) {
+@media (max-width: 680px) and (max-aspect-ratio: 5/6), (max-width: 620px) and (min-height: 501px) {
   .applet { grid-template-rows: auto minmax(max(200px, 36vh), 1fr) auto; }
   .bedienung { overflow-y: auto; }
-  .wahl { grid-area: auto; place-self: stretch; margin: 0; }
-  .wahl .knopf { flex: 1 1 auto; min-width: 0; padding: 0 4px; font-size: 0.9375rem; }
+  .wahl { grid-area: auto; place-self: stretch; }
+  .wahl .knopf { flex: 1 1 auto; min-width: 0; }
 }
 /* Geringe Höhe, z. B. Handy quer */
 @media (max-height: 500px) and (orientation: landscape) {
   .anzeige { height: 44px; font-size: 1.125rem; grid-template-columns: 1.3fr 1fr 1fr 1.3fr; padding-right: 180px; }
-  .wahl { grid-area: 1 / 1; place-self: center end; margin: 0 8px 0 0; }
-  .applet > .bedienung { gap: 6px 10px; }
+  .wahl { grid-area: 1 / 1; place-self: center end; }
   .gruppe, #zurueck { width: auto; }
   .spur { display: flex; }
   .spur #auto { order: 0; }
   .lang { display: none; }
   .funktionen .knopf { min-width: 0; }
-  .bedienung .knopf { min-height: 44px; padding: 0 10px; font-size: 0.9375rem; }
+  .bedienung .knopf { min-height: 44px; font-size: 0.9375rem; }
 }
 @media (max-height: 500px) and (max-width: 835px) and (orientation: landscape) {
   .anzeige { grid-template-columns: 1.25fr 1fr 1fr 1fr; gap: 0 8px; padding: 0 150px 0 12px; font-size: 0.9375rem; }
@@ -78,16 +75,5 @@ main.applet { --feldrand: 0 12px 12px; --feldluft: 12px; }
   .funktionen { flex: 1; }
   .bedienung #zurueck { flex: none; order: 1; }
   .spur { width: 100%; order: 2; }
-  .bedienung .knopf { flex: 1 1 auto; padding: 0 6px; white-space: nowrap; }
+  .bedienung .knopf { flex: 1 1 auto; white-space: nowrap; }
 }
-@media (max-height: 500px) and (max-width: 600px) and (orientation: landscape) {
-  .bedienung .knopf { padding: 0 5px; font-size: 0.875rem; }
-}
-@media (max-width: 380px) and (orientation: portrait) {
-  .spur .knopf { padding: 0 6px; font-size: 0.9375rem; }
-}
-@media (max-width: 350px) and (orientation: portrait) {
-  .spur .knopf { gap: 5px; padding: 0 4px; font-size: 0.8125rem; }
-  .wahl .knopf { font-size: 0.8125rem; }
-}
-@media (max-width: 350px) { .bedienung #auto { font-size: 0.75rem; } }

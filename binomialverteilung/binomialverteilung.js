@@ -4,7 +4,7 @@
   const B = window.Binomial;
   const F = { tinte: '#18202c', grau: '#505b6b', band: '#e9edf2', blau: '#1a5bb8', blauHell: '#b9d3f5', orange: '#b84e05', orangeHell: '#ffcf9e' };
   // Handy, hoch oder quer: gleiche Bedingung wie in der CSS-Datei
-  const handy = matchMedia('(max-width: 640px), (max-height: 500px) and (orientation: landscape)');
+  const handy = matchMedia('(max-width: 680px) and (max-aspect-ratio: 5/6), (max-width: 620px) and (min-height: 501px), (max-width: 560px), (max-height: 500px) and (orientation: landscape)');
   let mass = 1;     // Vergrößerung auf großen Bildschirmen
   let KOPF, RAND;   // Platz für die Beschriftung oben und für die Griffe seitlich, gesetzt in vermesse()
   // Platz unten. Auf dem Handy bekommt das Histogramm den Platz der Griffe, solange kein Intervall gewählt ist.

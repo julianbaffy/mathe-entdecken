@@ -66,7 +66,7 @@ Der Knopf „Teilen“ in der Leiste zeigt genau diese Adresse samt Einstellung,
 
 ### Aussehen der eigenen Applets
 
-`shared/applet.css` enthält Farben und Grundlagen, `shared/bedienung.css` das Bedienfeld mit Schaltern, Auswahlen und Reglern. `bedienung.css` wird nach der CSS-Datei des Applets eingebunden, `shared/bedienung.js` vor seinem Skript. Zeigt ein Schalter ein Element, das in der Zeichnung eine Farbe hat, bekommt er sie als `--ton`; sonst bleibt er dunkel.
+`shared/applet.css` enthält Farben und Grundlagen, `shared/bedienung.css` das Bedienfeld mit Schaltern, Auswahlen und Reglern, `shared/raster.css` die Schriftgrößen und Abstände (Vielfache von 8 px). `bedienung.css` und danach `raster.css` werden nach der CSS-Datei des Applets eingebunden, `shared/bedienung.js` vor seinem Skript. Zeigt ein Schalter ein Element, das in der Zeichnung eine Farbe hat, bekommt er sie als `--ton`; sonst bleibt er dunkel.
 
 ### Eine App nur verlinken
 
@@ -102,7 +102,7 @@ Beim Veröffentlichen entstehen auch `sitemap.xml` und `robots.txt`, damit Suchm
 
 ```bash
 node werkzeuge/sammeln.mjs
-python3 -m http.server 8123
+python3 werkzeuge/server.py
 ```
 
 Danach `http://localhost:8123/` öffnen. Nach jeder Änderung an einer `app.json` den ersten Befehl wiederholen.

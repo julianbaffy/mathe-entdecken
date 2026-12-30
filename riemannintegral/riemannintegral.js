@@ -3,7 +3,7 @@
   const $ = (id) => document.getElementById(id);
   const N_MAX = 1024;
   // Handy, hoch oder quer: gleiche Bedingung wie in der CSS-Datei
-  const handy = matchMedia('(max-width: 640px), (max-height: 500px) and (orientation: landscape)');
+  const handy = matchMedia('(max-width: 680px) and (max-aspect-ratio: 5/6), (max-width: 620px) and (min-height: 501px), (max-width: 560px), (max-height: 500px) and (orientation: landscape)');
   let FUSS;                   // Platz für die Griffe am unteren Rand der Zeichnung, gesetzt in vermesse()
   const DAUMEN = 16;          // halber Reglerknopf: Verlauf und Regler teilen sich die n-Achse
   const F = { tinte: '#18202c', grau: '#505b6b', blau: '#1a5bb8', blauHell: '#b9d3f5', orange: '#b84e05', orangeHell: '#ffcf9e' };

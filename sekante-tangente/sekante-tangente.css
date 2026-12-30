@@ -11,16 +11,16 @@
 .buehne { container: buehne / inline-size; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); min-width: 0; min-height: 0; background: var(--grund); }
 
 /* Feste Höhe, damit die Zeichnung beim Einschalten der Sekante stehen bleibt */
-.anzeige { zoom: var(--m, 1); display: flex; flex-direction: column; justify-content: center; height: 112px; padding: 0 20px; border-bottom: 1px solid var(--linie); white-space: nowrap; }
+.anzeige { zoom: var(--m, 1); display: flex; flex-direction: column; justify-content: center; height: 112px; border-bottom: 1px solid var(--linie); white-space: nowrap; }
 .oben { display: flex; align-items: center; min-width: 0; height: 44px; }
 /* Differenzenquotient und Ableitung stehen zum Vergleichen in einer Zeile. Ohne Sekante steht die Ableitung links unter f. */
-.unten { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-width: 0; height: 60px; }
+.unten { display: flex; align-items: center; justify-content: space-between; min-width: 0; height: 60px; }
 .unten[hidden] { display: none; }
-.term { min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; font-size: 1.375rem; }
+.term { min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
 .term.f, .term.t { padding: 4px 0; }
 .term.f { flex: 1 1 auto; color: var(--f); }
-.term.t { flex: none; color: var(--t); font-size: 1.125rem; }
-.term.s { display: flex; align-items: center; flex: 0 1 auto; height: 100%; color: var(--s); font-size: 1.125rem; }
+.term.t { flex: none; color: var(--t); }
+.term.s { display: flex; align-items: center; flex: 0 1 auto; height: 100%; color: var(--s); }
 .term.s:empty { display: none; }
 .term .allgemein { margin-right: 0.28em; }
 .kurz .allgemein, .kurz .grund { display: none; }
@@ -33,29 +33,29 @@
 .zeichnung canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
 .zeichnung canvas:active { cursor: grabbing; }
 /* Die Lupe ist ein eigenes Fenster mit Abstand zum großen Bild. */
-.lupe { z-index: 1; overflow: hidden; margin: 12px; border: 2px solid var(--rand); border-radius: var(--radius); }
+.lupe { z-index: 1; overflow: hidden; border: 2px solid var(--rand); border-radius: var(--radius); }
 .lupe canvas, .lupe canvas:active { cursor: default; }
 .ansicht { position: absolute; left: 12px; top: 12px; }
 .griff { position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; border-radius: 50%; touch-action: none; cursor: ew-resize; }
 
-.bedienung { zoom: var(--m, 1); display: flex; flex-direction: column; gap: 14px; min-height: 0; overflow-y: auto; }
-.spalte { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-.gruppe { display: grid; gap: 6px; min-width: 0; }
+.bedienung { zoom: var(--m, 1); display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
+.spalte { display: flex; flex-direction: column; min-width: 0; }
+.gruppe { display: grid; min-width: 0; }
 
-.funktion { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.beispiele { display: flex; gap: 6px; }
+.funktion { display: flex; flex-direction: column; min-width: 0; }
+.beispiele { display: flex; }
 .beispiele .knopf { flex: 1 1 auto; }
 /* Während der Eingabe gehört das Bedienfeld den Tasten; der Graph bleibt sichtbar. */
 .tippt .spalte > :not(.funktion), .tippt .spalte + .spalte { display: none; }
 
-.zeile { display: grid; grid-template-columns: 92px 48px minmax(0, 1fr) 48px; align-items: center; }
-.wert { font-size: 1.0625rem; font-weight: 600; white-space: nowrap; }
+.zeile { display: grid; align-items: center; }
+.wert { font-weight: 600; white-space: nowrap; }
 #zeile-h { --ton: var(--s); }
 #zeile-h .wert { color: var(--s); }
 .aus > .wert, #zeile-h.aus > .wert { color: var(--aus); }
 
-.paar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
-.halb { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.paar { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+.halb { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .halb .knopf:not(.schalter) { padding: 0 8px; white-space: nowrap; }
 .wahl .knopf { flex: 1 1 auto; min-width: 0; gap: 5px; }
 
@@ -66,43 +66,40 @@
   .applet { grid-template-columns: minmax(0, 1fr) 340px; }
 }
 /* Hochformat: Zeichnung oben, die beiden Spalten nebeneinander darunter */
-@media (max-width: 960px) and (orientation: portrait), (max-width: 560px) {
+@media (max-width: 960px) and (max-aspect-ratio: 5/6), (max-width: 620px) and (min-height: 501px), (max-width: 560px) {
   .applet { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
-  .bedienung { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 28px; }
+  .bedienung { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   h1 { grid-column: 1 / -1; }
-  .spalte { gap: 10px; }
   .tippt .spalte:first-of-type { grid-column: 1 / -1; }
 }
 /* Handy: Die Zeichnung bleibt beim Blättern zu den Knöpfen sichtbar. */
-@media (max-width: 680px) and (orientation: portrait), (max-width: 560px) {
+@media (max-width: 680px) and (max-aspect-ratio: 5/6), (max-width: 620px) and (min-height: 501px), (max-width: 560px) {
   /* Reicht der Platz für alles, füllt die Zeichnung den Rest. */
   .applet { grid-template-rows: minmax(min-content, 1fr) auto; }
   .tippt .applet { grid-template-rows: min-content minmax(0, 1fr); }
   .buehne { min-height: calc(96px + 36vh); }
-  .bedienung { display: flex; gap: 12px; }
-  .zeile { grid-template-columns: 84px 44px minmax(0, 1fr) 44px; }
+  .bedienung { display: flex; }
   .regler, .lupe canvas { touch-action: pan-y; }
+}
+/* Bedienfeld neben schmaler Zeichnung: Die Lupe steht darunter statt daneben. */
+@media (min-width: 621px) and (max-width: 860px) and (min-height: 501px) and (min-aspect-ratio: 501/600) {
+  .flaechen { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 3fr) minmax(0, 2fr); }
+  .ohne-lupe .flaechen { grid-template-rows: minmax(0, 1fr); }
 }
 /* Geringe Höhe, z. B. Handy quer */
 @media (max-height: 500px) and (min-width: 561px) {
-  .bedienung, .spalte { gap: 8px; }
   h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .anzeige { height: 92px; }
-  .oben { height: 40px; }
-  .unten { height: 50px; }
-  .term.s, .term.t { font-size: 1rem; }
 }
 
 @container buehne (max-width: 560px) {
   .anzeige { height: 96px; padding: 0 12px; }
   .oben { height: 36px; }
-  .unten { height: 54px; gap: 12px; }
+  .unten { gap: 12px; height: 54px; }
   .term { font-size: 1.125rem; }
   .term.s, .term.t { font-size: 1rem; }
-  .lupe { margin: 8px; }
 }
 /* Handy: Ohne zweite Zeile bekommt die Zeichnung deren Platz. Die Bühne bleibt gleich hoch, damit unter dem Finger nichts springt. */
-@media (max-width: 640px), (max-height: 500px) and (orientation: landscape) {
+@media (max-width: 680px) and (max-aspect-ratio: 5/6), (max-width: 620px) and (min-height: 501px), (max-width: 560px), (max-height: 500px) and (orientation: landscape) {
   .anzeige:has(.unten[hidden]) { height: 44px; }
 }
 @container buehne (max-width: 300px) {

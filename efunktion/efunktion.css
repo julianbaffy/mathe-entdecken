@@ -12,14 +12,13 @@
 .buehne { container: buehne / inline-size; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); min-width: 0; min-height: 0; background: var(--grund); }
 
 /* Feste Höhe, damit die Zeichnung ruhig stehen bleibt */
-.anzeige { zoom: var(--m, 1); display: flex; align-items: center; justify-content: space-between; gap: 20px; height: 100px; padding: 0 20px; border-bottom: 1px solid var(--linie); white-space: nowrap; }
+.anzeige { zoom: var(--m, 1); display: flex; align-items: center; justify-content: space-between; height: 100px; border-bottom: 1px solid var(--linie); white-space: nowrap; }
 .terme { min-width: 0; }
-.term { display: flex; align-items: center; gap: 10px; height: 44px; font-size: 1.5rem; }
+.term { display: flex; align-items: center; gap: 10px; height: 44px; }
 /* Der Strich vor dem Term zeigt, welche Linie dazugehört. */
 .term::before { content: ""; flex: none; width: 24px; height: 5px; border-radius: 3px; background: currentColor; }
 .fs::before { height: 3px; }
 .t::before { height: 2px; }
-.term.t { font-size: 1.25rem; }
 
 .rechts { flex: none; }
 .treffer { display: flex; align-items: center; justify-content: flex-end; gap: 24px; height: 44px; font-size: 1.25rem; }
@@ -30,19 +29,19 @@
 .zeichnung canvas:active { cursor: grabbing; }
 .ansicht { position: absolute; left: 12px; top: 12px; }
 
-.bedienung { zoom: var(--m, 1); display: flex; flex-direction: column; gap: 22px; min-height: 0; overflow-y: auto; }
+.bedienung { zoom: var(--m, 1); display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
 .basis { min-width: 0; }
-.kopf { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
-.wert { font-size: 1.375rem; font-weight: 600; white-space: nowrap; }
+.kopf { display: flex; align-items: center; justify-content: space-between; }
+.wert { font-weight: 600; white-space: nowrap; }
 #spielen { min-width: 138px; }
 .zeile { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; }
-.skala { grid-column: 2; position: relative; height: 16px; margin-top: 5px; color: var(--tinte-2); font-size: 0.8125rem; line-height: 16px; }
+.skala { grid-column: 2; position: relative; color: var(--tinte-2); }
 .skala span { position: absolute; left: calc(16px + var(--p) * (100% - 32px)); transform: translateX(-50%); }
 .skala span::before { content: ""; position: absolute; left: 50%; top: -5px; width: 1.5px; height: 6px; margin-left: -0.75px; background: var(--rand); }
 /* Platz für zwei Zeilen, damit beim Ziehen nichts verrutscht */
-.befund { min-height: 2.8em; margin-top: 12px; line-height: 1.4; font-weight: 500; text-wrap: balance; }
+.befund { font-weight: 500; text-wrap: balance; }
 
-.aktionen { display: grid; gap: 8px; }
+.aktionen { display: grid; }
 .schalter.t { --ton: var(--t); }
 
 /* Schmales Querformat, z. B. geteilter Bildschirm */
@@ -50,34 +49,30 @@
   .applet { grid-template-columns: minmax(0, 1fr) 304px; }
 }
 /* Hochformat: Zeichnung oben, Regler und Knöpfe nebeneinander darunter */
-@media (max-width: 960px) and (orientation: portrait), (max-width: 560px) {
+@media (max-width: 960px) and (max-aspect-ratio: 5/6), (max-width: 620px) and (min-height: 501px), (max-width: 560px) {
   .applet { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
-  .bedienung { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 32px; }
+  .bedienung { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   h1 { grid-column: 1 / -1; }
   .aktionen { align-content: start; }
 }
 /* Handy: Die Zeichnung bleibt beim Blättern zu den Knöpfen sichtbar. */
-@media (max-width: 680px) and (orientation: portrait), (max-width: 560px) {
+@media (max-width: 680px) and (max-aspect-ratio: 5/6), (max-width: 620px) and (min-height: 501px), (max-width: 560px) {
   /* Reicht der Platz für alles, füllt die Zeichnung den Rest. */
   .applet { grid-template-rows: minmax(min-content, 1fr) auto; }
   .buehne { grid-template-rows: auto minmax(40vh, 1fr); }
-  .bedienung { display: flex; gap: 12px; }
+  .bedienung { display: flex; }
   .zeile { grid-template-columns: 44px minmax(0, 1fr) 44px; }
-  .kopf { margin-bottom: 4px; }
-  .befund { margin-top: 8px; }
   .regler { touch-action: pan-y; }
 }
 /* Geringe Höhe, z. B. Handy quer */
 @media (max-height: 500px) and (min-width: 561px) {
-  .bedienung { gap: 10px; }
   h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .befund { margin-top: 6px; }
 }
 
 /* Anzeige nach der Breite der Zeichnung; schmal steht die Tangente in einer dritten Zeile */
 @container buehne (max-width: 620px) {
-  .anzeige { position: relative; flex-direction: column; align-items: stretch; justify-content: center; gap: 0; padding: 0 14px; }
-  .term, .term.t { height: 32px; font-size: 1.1875rem; }
+  .anzeige { position: relative; flex-direction: column; align-items: stretch; justify-content: center; padding: 0 14px; }
+  .term, .term.t { height: 32px; }
   .term.t { height: 28px; font-size: 1rem; }
   /* Bei a = e sind die Terme kurz, rechts daneben ist Platz. */
   .treffer { position: absolute; top: 0; right: 14px; height: 100%; flex-direction: column; align-items: flex-end; justify-content: center; gap: 6px; font-size: 1.0625rem; }

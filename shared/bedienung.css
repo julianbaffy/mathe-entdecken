@@ -21,9 +21,9 @@
 :is(.anzeige, .kette)::after { content: ""; position: absolute; top: 100%; left: 100%; width: 100vw; border-bottom: 1px solid var(--linie); }
 
 /* Unter der Zeichnung */
-@media (max-width: 960px) and (orientation: portrait), (max-width: 560px) { .applet { --feldrand: 0 12px 12px; --feldluft: 14px 12px; } }
+@media (max-width: 960px) and (max-aspect-ratio: 5/6), (max-width: 620px) and (min-height: 501px), (max-width: 560px) { .applet { --feldrand: 0 12px 12px; --feldluft: 14px 12px; } }
 /* Handy: über die volle Breite, nur oben gerundet */
-@media (max-width: 680px) and (orientation: portrait), (max-width: 560px) {
+@media (max-width: 680px) and (max-aspect-ratio: 5/6), (max-width: 620px) and (min-height: 501px), (max-width: 560px) {
   .applet { --feldrand: 0; --feldluft: 14px 12px 24px; }
   .applet > .bedienung { border-radius: 22px 22px 0 0; }
 }
@@ -116,13 +116,13 @@
 .tastatur .zeichen { background: var(--mulde); box-shadow: none; }
 
 /* Schmales Bedienfeld im Querformat, z. B. geteilter Bildschirm */
-@media (min-width: 561px) and (max-width: 860px) and (min-height: 501px) and (orientation: landscape) {
+@media (min-width: 621px) and (max-width: 860px) and (min-height: 501px) and (min-aspect-ratio: 501/600) {
   :is(.paar, .halb, .schalterfeld) .knopf.schalter { gap: 6px; padding: 0 5px; }
   :is(.paar, .halb, .schalterfeld) .haken { width: 30px; height: 18px; }
   .paar #loeschen { padding: 0 5px; }
 }
 /* ---------- Handy ---------- */
-@media (max-width: 640px), (max-height: 500px) and (orientation: landscape) {
+@media (max-width: 680px) and (max-aspect-ratio: 5/6), (max-width: 620px) and (min-height: 501px), (max-width: 560px), (max-height: 500px) and (orientation: landscape) {
   .bedienung :is(.parameter, .zeile, .block) > .regler { height: 44px; }
   .zaehler output { height: 44px; line-height: 44px; }
   .knopf.schalter { gap: 6px; padding: 0 8px; }
