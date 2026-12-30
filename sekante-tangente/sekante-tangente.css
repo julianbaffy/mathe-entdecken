@@ -29,16 +29,16 @@
 .flaechen { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); min-height: 0; background: var(--flaeche); }
 .ohne-lupe .flaechen { grid-template-columns: minmax(0, 1fr); }
 .ohne-lupe .lupe { display: none; }
-.zeichnung { position: relative; min-width: 0; min-height: 0; overflow: hidden; background: var(--grund); }
+.zeichnung { position: relative; min-width: 0; min-height: 0; background: var(--grund); }
 .zeichnung canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
 .zeichnung canvas:active { cursor: grabbing; }
 /* Die Lupe ist ein eigenes Fenster mit Abstand zum großen Bild. */
-.lupe { margin: 12px; border: 2px solid var(--rand); border-radius: var(--radius); }
+.lupe { z-index: 1; overflow: hidden; margin: 12px; border: 2px solid var(--rand); border-radius: var(--radius); }
 .lupe canvas, .lupe canvas:active { cursor: default; }
 .ansicht { position: absolute; left: 12px; top: 12px; }
 .griff { position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; border-radius: 50%; touch-action: none; cursor: ew-resize; }
 
-.bedienung { zoom: var(--m, 1); display: flex; flex-direction: column; gap: 14px; min-height: 0; overflow-y: auto; padding: 14px 16px; background: var(--flaeche); border-left: 1px solid var(--linie); }
+.bedienung { zoom: var(--m, 1); display: flex; flex-direction: column; gap: 14px; min-height: 0; overflow-y: auto; }
 .spalte { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .gruppe { display: grid; gap: 6px; min-width: 0; }
 
@@ -48,35 +48,29 @@
 /* Während der Eingabe gehört das Bedienfeld den Tasten; der Graph bleibt sichtbar. */
 .tippt .spalte > :not(.funktion), .tippt .spalte + .spalte { display: none; }
 
-.zeile { display: grid; grid-template-columns: 92px 48px minmax(0, 1fr) 48px; column-gap: 6px; align-items: center; }
+.zeile { display: grid; grid-template-columns: 92px 48px minmax(0, 1fr) 48px; align-items: center; }
 .wert { font-size: 1.0625rem; font-weight: 600; white-space: nowrap; }
 #zeile-h { --ton: var(--s); }
 #zeile-h .wert { color: var(--s); }
-.aus .wert { opacity: 0.5; }
+.aus > .wert, #zeile-h.aus > .wert { color: var(--aus); }
 
 .paar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 .halb { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.halb .knopf { padding: 0 8px; white-space: nowrap; }
-.halb .knopf.schalter { padding: 0 12px; }
+.halb .knopf:not(.schalter) { padding: 0 8px; white-space: nowrap; }
 .wahl .knopf { flex: 1 1 auto; min-width: 0; gap: 5px; }
 
 .schalter.t { --ton: var(--t); } .schalter.s { --ton: var(--s); }
 
 /* Schmales Querformat, z. B. geteilter Bildschirm */
 @media (max-width: 860px) {
-  .applet { grid-template-columns: minmax(0, 1fr) 328px; }
-  .bedienung { padding: 12px; }
-  .knopf.schalter { padding: 0 10px; }
-  #loeschen { padding: 0 5px; }
-  .schalter { white-space: nowrap; }
+  .applet { grid-template-columns: minmax(0, 1fr) 340px; }
 }
 /* Hochformat: Zeichnung oben, die beiden Spalten nebeneinander darunter */
 @media (max-width: 960px) and (orientation: portrait), (max-width: 560px) {
   .applet { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
-  .bedienung { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 28px; padding: 14px 16px; border-left: 0; border-top: 1px solid var(--linie); }
+  .bedienung { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 28px; }
   h1 { grid-column: 1 / -1; }
   .spalte { gap: 10px; }
-  #loeschen { padding: 0 12px; }
   .tippt .spalte:first-of-type { grid-column: 1 / -1; }
 }
 /* Handy: Die Zeichnung bleibt beim Blättern zu den Knöpfen sichtbar. */
@@ -84,15 +78,14 @@
   /* Reicht der Platz für alles, füllt die Zeichnung den Rest. */
   .applet { grid-template-rows: minmax(min-content, 1fr) auto; }
   .tippt .applet { grid-template-rows: min-content minmax(0, 1fr); }
-  .buehne { min-height: calc(96px + 36vh); border-bottom: 1px solid var(--linie); }
-  .bedienung { display: flex; gap: 12px; padding: 12px; border-top: 0; }
+  .buehne { min-height: calc(96px + 36vh); }
+  .bedienung { display: flex; gap: 12px; }
   .zeile { grid-template-columns: 84px 44px minmax(0, 1fr) 44px; }
   .regler, .lupe canvas { touch-action: pan-y; }
 }
 /* Geringe Höhe, z. B. Handy quer */
 @media (max-height: 500px) and (min-width: 561px) {
   .bedienung, .spalte { gap: 8px; }
-  .bedienung { padding: 8px 12px; }
   h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .anzeige { height: 92px; }
   .oben { height: 40px; }
@@ -115,8 +108,4 @@
 @container buehne (max-width: 300px) {
   .unten { gap: 8px; }
   .term.t { font-size: 0.875rem; }
-}
-@media (max-width: 350px) {
-  .bedienung { padding: 14px 12px; }
-  .knopf.schalter, #loeschen { padding: 0 8px; }
 }

@@ -1,0 +1,136 @@
+/* Bedienfeld und Bedienelemente der Applets. Wird NACH der CSS-Datei des Applets eingebunden, damit alle Applets gleich aussehen;
+   dort steht nur noch die Anordnung. Dazu gehört shared/bedienung.js. */
+:root {
+  --radius: 12px;
+  --hoch: 0 0 0 0.5px rgb(24 32 44 / 0.12), 0 1px 2px rgb(24 32 44 / 0.1), 0 3px 8px -2px rgb(24 32 44 / 0.1); /* antippbar: leicht erhaben */
+  --mulde: rgb(24 32 44 / 0.08);             /* Fläche hinter einer Auswahl */
+  --reglerflaeche: rgb(255 255 255 / 0.38);
+  --aus: #7f8997; --aus-linie: rgb(24 32 44 / 0.1); --aus-flaeche: #cdd3db; /* gesperrt */
+}
+
+/* ---------- Bedienfeld: schwebt über der Zeichnung, die am Rand darunter weiterläuft ---------- */
+/* --feldrand ist der Abstand außen, --feldluft der Abstand innen. Applets mit anderer Anordnung setzen beide selbst (main.applet). */
+.applet { --feldrand: 12px 12px 12px 0; --feldluft: 14px 10px; overflow: hidden; overflow: clip; }
+.applet > .bedienung {
+  position: relative; z-index: 2; margin: var(--feldrand); padding: var(--feldluft); border-radius: 22px;
+  background: linear-gradient(160deg, #f3f6fb, #e9eff7);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.75), 0 0 0 0.5px rgb(24 32 44 / 0.16), 0 2px 6px rgb(24 32 44 / 0.06), 0 16px 40px -8px rgb(24 32 44 / 0.24);
+}
+/* Die Linie unter der Kopfzeile läuft bis zum Fensterrand. */
+.anzeige, .kette { position: relative; }
+:is(.anzeige, .kette)::after { content: ""; position: absolute; top: 100%; left: 100%; width: 100vw; border-bottom: 1px solid var(--linie); }
+
+/* Unter der Zeichnung */
+@media (max-width: 960px) and (orientation: portrait), (max-width: 560px) { .applet { --feldrand: 0 12px 12px; --feldluft: 14px 12px; } }
+/* Handy: über die volle Breite, nur oben gerundet */
+@media (max-width: 680px) and (orientation: portrait), (max-width: 560px) {
+  .applet { --feldrand: 0; --feldluft: 14px 12px 24px; }
+  .applet > .bedienung { border-radius: 22px 22px 0 0; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .applet { --feldrand: 6px 6px 6px 0; --feldluft: 10px 10px 24px; }
+  .applet > .bedienung { border-radius: 18px; }
+}
+
+/* ---------- Knöpfe ---------- */
+.knopf { border-color: transparent; background: rgb(255 255 255 / 0.82); box-shadow: var(--hoch); }
+.ansicht { background: #fff; } /* liegt auf der Zeichnung */
+.knopf:active { background: #e9edf2; box-shadow: 0 0 0 0.5px rgb(24 32 44 / 0.16); }
+/* Gesperrt heißt überall dasselbe: keine weiße Fläche, kein Schatten, keine Farbe, nur blasses Grau */
+.knopf:disabled { color: var(--aus); background: transparent; box-shadow: inset 0 0 0 1px var(--aus-linie); }
+@media (hover: hover) and (pointer: fine) { .knopf:not(:disabled):hover { border-color: transparent; background: #f9fafc; } }
+
+/* Zurücksetzen gehört nicht zur Mathematik: nur Text */
+#zurueck, #zurueck:disabled { background: transparent; box-shadow: none; }
+#zurueck:active { background: var(--mulde); }
+#loeschen { padding: 0 9px; }
+
+/* ---------- Ein/Aus: Schiebeschalter ---------- */
+/* Hat das, was er einblendet, in der Zeichnung eine Farbe, setzt das Applet sie als --ton; sonst ist er dunkel. Die Beschriftung bleibt dunkel. */
+.knopf.schalter { gap: 10px; padding: 0 12px; color: var(--tinte); white-space: nowrap; }
+.knopf.schalter[aria-pressed="true"] { border-color: transparent; box-shadow: var(--hoch); }
+.paar .knopf.schalter { gap: 8px; padding: 0 8px; }
+[aria-pressed] .haken { flex: none; width: 34px; height: 20px; border-radius: 10px; background: var(--rand); overflow: hidden; transition: background-color 180ms ease; }
+[aria-pressed="true"] .haken { background: var(--ton, var(--tinte)); }
+[aria-pressed] .haken path { display: none; }
+[aria-pressed] .haken rect { fill: #fff; rx: 9px; transform-origin: 10px 10px; transform: translateX(-7px) scale(0.86); transition: transform 180ms var(--ease-out); }
+[aria-pressed="true"] .haken rect { transform: translateX(7px) scale(0.86); }
+.knopf.schalter:disabled { color: var(--aus); background: transparent; box-shadow: inset 0 0 0 1px var(--aus-linie); }
+.knopf.schalter:disabled .haken { background: var(--aus-flaeche); }
+.knopf.schalter:disabled .haken rect { fill: #f2f4f7; }
+
+/* ---------- Eins von mehreren: gemeinsame Mulde, das Gewählte ist dunkel ---------- */
+.beispiele, .wahl { gap: 4px; padding: 4px; border-radius: calc(var(--radius) + 2px); background: var(--mulde); }
+.wahl { padding: 2px; }
+/* Unter einem Regler: dieselbe Mulde, die Beschriftung steht davor */
+.auswahl { column-gap: 4px; padding: 4px 4px 4px 0; }
+.auswahl::before { content: ""; grid-area: 1 / 2 / 2 / -1; position: absolute; z-index: -1; inset: -4px; border-radius: calc(var(--radius) + 2px); background: var(--mulde); }
+.auswahl span { padding-right: 10px; }
+.brueche { padding: 4px; }
+.brueche::before { grid-column: 1 / -1; }
+:is(.beispiele, .wahl, .auswahl) .knopf { min-height: 44px; border-radius: 10px; background: transparent; box-shadow: none; transition: transform 140ms var(--ease-out), color 160ms ease; }
+:is(.beispiele, .wahl, .auswahl) .knopf[aria-pressed="true"]:not(:disabled) { border-color: transparent; background: transparent; box-shadow: none; color: #fff; }
+@media (hover: hover) and (pointer: fine) { :is(.beispiele, .wahl, .auswahl) .knopf:not(:disabled, [aria-pressed="true"]):hover { background: rgb(255 255 255 / 0.6); } }
+.wahl:has(.knopf:disabled) { background: transparent; box-shadow: inset 0 0 0 1px var(--aus-linie); }
+.wahl .knopf:disabled[aria-pressed="true"] { border-color: transparent; background: #e6e9ee; box-shadow: none; }
+
+/* Die Pille hinter dem Gewählten wandert. Ihre Lage setzt bedienung.js; bewegt wird nur der Ausschnitt, nicht das Layout. */
+.beispiele, .wahl, .auswahl { position: relative; isolation: isolate; }
+:is(.beispiele, .wahl, .auswahl)::after {
+  content: ""; position: absolute; z-index: -1; inset: 0; background: var(--tinte); pointer-events: none;
+  opacity: var(--pa, 0); clip-path: inset(var(--po, 0) var(--pr, 0) var(--pu, 0) var(--pl, 0) round 10px);
+  transition: clip-path 260ms var(--ease-out), opacity 140ms ease;
+}
+.pille-ruht::after { transition: opacity 140ms ease; }
+
+/* ---------- Regler: −, Regler und + sind ein Teil ---------- */
+:is(.parameter, .zeile, .block) > .regler { height: 48px; background: var(--reglerflaeche); }
+:is(.parameter, .zeile, .block, .zaehler) > .knopf, :is(.parameter, .zeile, .block, .zaehler) > .knopf:disabled { background: var(--reglerflaeche); box-shadow: none; }
+:is(.parameter, .zeile, .block, .zaehler) > .knopf:active { transform: none; background: var(--mulde); }
+@media (hover: hover) and (pointer: fine) { :is(.parameter, .zeile, .block, .zaehler) > .knopf:not(:disabled):hover { background: #fff; } }
+:is(.parameter, .zeile, .block) > .knopf:has(+ .regler), .zaehler > .knopf:first-child { border-radius: var(--radius) 0 0 var(--radius); }
+:is(.parameter, .zeile, .block) > .regler + .knopf, .zaehler > .knopf:last-child { border-radius: 0 var(--radius) var(--radius) 0; }
+.zaehler output { height: 48px; line-height: 48px; background: var(--reglerflaeche); }
+:is(.parameter, .zeile, .block, .zaehler) > :focus-visible { z-index: 1; position: relative; }
+/* Eine zweizeilige Beschriftung links braucht Abstand zum Regler. */
+.zeile > .kopf + .knopf { position: relative; left: 8px; }
+.zeile > .kopf ~ .regler { width: calc(100% - 8px); margin-left: 8px; }
+
+/* Der Knopf ist 28 px groß; 2 px Innenabstand halten seine Mitte auf den Marken der Skala. */
+.regler { padding: 0 2px; }
+.regler::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: var(--rand); }
+.regler::-moz-range-track { height: 4px; border-radius: 2px; background: var(--rand); }
+.regler::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -12px; border: 0; border-radius: 50%; background: var(--ton, var(--tinte)); box-shadow: 0 1px 2px rgb(24 32 44 / 0.16), 0 4px 10px rgb(24 32 44 / 0.28); }
+.regler::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: var(--ton, var(--tinte)); box-shadow: 0 1px 2px rgb(24 32 44 / 0.16), 0 4px 10px rgb(24 32 44 / 0.28); }
+
+/* Gesperrt: keine Fläche, blasse Spur, flacher grauer Knopf */
+:is(.parameter, .zeile, .block):has(> .regler:disabled) > :is(.regler, .knopf) { background: transparent; }
+.regler:disabled::-webkit-slider-runnable-track { background: var(--aus-linie); }
+.regler:disabled::-moz-range-track { background: var(--aus-linie); }
+.regler:disabled::-webkit-slider-thumb { background: var(--aus-flaeche); box-shadow: none; }
+.regler:disabled::-moz-range-thumb { background: var(--aus-flaeche); box-shadow: none; }
+
+/* ---------- Eingabe ---------- */
+.eingabe { border-color: transparent; background: rgb(255 255 255 / 0.82); box-shadow: inset 0 0 0 1px var(--rand); }
+.eingabe:focus-within { border-color: transparent; box-shadow: inset 0 0 0 2px var(--blau); }
+.tastatur .zeichen { background: var(--mulde); box-shadow: none; }
+
+/* Schmales Bedienfeld im Querformat, z. B. geteilter Bildschirm */
+@media (min-width: 561px) and (max-width: 860px) and (min-height: 501px) and (orientation: landscape) {
+  :is(.paar, .halb, .schalterfeld) .knopf.schalter { gap: 6px; padding: 0 5px; }
+  :is(.paar, .halb, .schalterfeld) .haken { width: 30px; height: 18px; }
+  .paar #loeschen { padding: 0 5px; }
+}
+/* ---------- Handy ---------- */
+@media (max-width: 640px), (max-height: 500px) and (orientation: landscape) {
+  .bedienung :is(.parameter, .zeile, .block) > .regler { height: 44px; }
+  .zaehler output { height: 44px; line-height: 44px; }
+  .knopf.schalter { gap: 6px; padding: 0 8px; }
+  .paar .knopf.schalter, .paar #loeschen { padding: 0 5px; }
+  [aria-pressed] .haken { width: 30px; height: 18px; }
+}
+@media (max-width: 350px) { .knopf.schalter { gap: 5px; padding: 0 4px; } }
+@media (prefers-reduced-motion: reduce) {
+  [aria-pressed] .haken rect { transition: none; }
+  :is(.beispiele, .wahl, .auswahl)::after { transition: opacity 140ms ease; }
+}

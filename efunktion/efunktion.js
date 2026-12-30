@@ -98,12 +98,12 @@
     // Ab iPad-Größe wächst alles mit, damit es am Beamer lesbar bleibt.
     const m = Math.max(1, Math.min(1.8, innerWidth / 1180, innerHeight / 720));
     document.documentElement.style.setProperty('--m', m.toFixed(3));
-    const w = graph.clientWidth, h = graph.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const { w, h, W, H } = zeichenflaeche(graph), dpr = Math.min(window.devicePixelRatio || 1, 3);
     if (!w || !h) return;
-    graph.width = Math.round(w * dpr); graph.height = Math.round(h * dpr);
+    graph.width = Math.round(W * dpr); graph.height = Math.round(H * dpr);
     const c = graph.getContext('2d');
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g = { w, h, c, m, u: g.u };
+    g = { w, h, W, H, c, m, u: g.u };
     zeichne();
   }
   function male() { if (!takt) takt = requestAnimationFrame(zeichne); }
@@ -117,7 +117,7 @@
     if (!g.w) return;
     g.u = Math.min(g.w / 11, g.h / 8.2) * z.sicht.zoom;
     const c = g.c, m = g.m, k = Math.log(z.a);
-    c.clearRect(0, 0, g.w, g.h);
+    c.clearRect(0, 0, g.W, g.H);
     c.lineJoin = c.lineCap = 'round';
     const st = achsen(c);
     kurve(c, (x) => z.a ** x, F.f, 5 * m);
@@ -135,7 +135,7 @@
   function kurve(c, fn, farbe, breite) {
     c.strokeStyle = farbe; c.lineWidth = breite;
     c.beginPath();
-    for (let i = 0; i <= g.w; i += 0.5) {
+    for (let i = 0; i <= g.W; i += 0.5) {
       const y = Math.max(-1e4, Math.min(1e4, py(fn(xBei(i)))));
       if (i) c.lineTo(i, y); else c.moveTo(i, y);
     }
@@ -153,17 +153,17 @@
 
   function achsen(c) {
     const s = teilung(50), kante = (p) => Math.round(p) + 0.5, l = 11 * g.m;
-    const st = { s, kx: vielfache(xBei(0), xBei(g.w), s), ky: vielfache(z.sicht.y - g.h / 2 / g.u, z.sicht.y + g.h / 2 / g.u, s) };
+    const st = { s, kx: vielfache(xBei(0), xBei(g.W), s), ky: vielfache(z.sicht.y - (g.H - g.h / 2) / g.u, z.sicht.y + g.h / 2 / g.u, s) };
     c.strokeStyle = 'rgba(24,32,44,0.12)'; c.lineWidth = 1;
     c.beginPath();
-    for (const k of st.kx) { c.moveTo(kante(px(k * s)), 0); c.lineTo(kante(px(k * s)), g.h); }
-    for (const k of st.ky) { c.moveTo(0, kante(py(k * s))); c.lineTo(g.w, kante(py(k * s))); }
+    for (const k of st.kx) { c.moveTo(kante(px(k * s)), 0); c.lineTo(kante(px(k * s)), g.H); }
+    for (const k of st.ky) { c.moveTo(0, kante(py(k * s))); c.lineTo(g.W, kante(py(k * s))); }
     c.stroke();
     c.strokeStyle = c.fillStyle = F.tinte; c.lineWidth = 1.5 * g.m;
     const ax = py(0), ay = px(0);
     const spitze = (...p) => { c.beginPath(); p.forEach(([x, y]) => c.lineTo(x, y)); c.closePath(); c.fill(); };
     if (ax > -20 && ax < g.h + 20) { c.beginPath(); c.moveTo(0, ax); c.lineTo(g.w - 3, ax); c.stroke(); spitze([g.w - 1, ax], [g.w - 1 - l, ax - l / 2], [g.w - 1 - l, ax + l / 2]); }
-    if (ay > -20 && ay < g.w + 20) { c.beginPath(); c.moveTo(ay, g.h); c.lineTo(ay, 3); c.stroke(); spitze([ay, 1], [ay - l / 2, 1 + l], [ay + l / 2, 1 + l]); }
+    if (ay > -20 && ay < g.w + 20) { c.beginPath(); c.moveTo(ay, g.H); c.lineTo(ay, 3); c.stroke(); spitze([ay, 1], [ay - l / 2, 1 + l], [ay + l / 2, 1 + l]); }
     return st;
   }
   function achsenzahlen(c, st) {
@@ -277,5 +277,5 @@
   spielknopf();
   texte();
   messe();
-  new ResizeObserver(messe).observe(graph);
+  new ResizeObserver(messe).observe(graph.parentElement);
 })();

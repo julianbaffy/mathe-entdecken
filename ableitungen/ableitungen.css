@@ -21,13 +21,13 @@
 .satz b { font-weight: 650; }
 .satz i { font-family: math, "STIX Two Math", "Cambria Math", serif; font-size: 1.05em; margin-right: 0.1em; }
 
-.zeichnung { position: relative; min-width: 0; min-height: 0; overflow: hidden; background: var(--flaeche); }
+.zeichnung { position: relative; min-width: 0; min-height: 0; background: var(--flaeche); }
 .zeichnung canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: ew-resize; }
 .stand { position: absolute; left: 0; top: 0; zoom: var(--m, 1); padding: 1px 8px; border-radius: 6px; background: rgba(255, 255, 255, 0.88); font-size: 1.0625rem; white-space: nowrap; pointer-events: none; }
 .stand .hinweis { font-size: 0.89em; font-weight: 500; }
 .ansicht { position: absolute; right: 12px; top: 12px; }
 
-.bedienung { zoom: var(--m, 1); display: flex; flex-direction: column; gap: 14px; min-height: 0; overflow-y: auto; padding: 14px 16px; background: var(--flaeche); border-left: 1px solid var(--linie); }
+.bedienung { zoom: var(--m, 1); display: flex; flex-direction: column; gap: 14px; min-height: 0; overflow-y: auto; }
 .spalte { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .schalterfeld { gap: 8px; }
 
@@ -37,23 +37,21 @@
 /* Während der Eingabe gehört das Bedienfeld den Tasten; die Graphen bleiben sichtbar. */
 .tippt .spalte > :not(.funktion), .tippt .spalte + .spalte { display: none; }
 
-.zeile { display: grid; grid-template-columns: 92px 48px minmax(0, 1fr) 48px; column-gap: 6px; align-items: center; }
+.zeile { display: grid; grid-template-columns: 92px 48px minmax(0, 1fr) 48px; align-items: center; }
 .wert { font-size: 1.0625rem; font-weight: 600; white-space: nowrap; }
 
 .paar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .spurzeile { grid-template-columns: minmax(0, 1fr) auto; }
 .schalter.f1 { --ton: var(--f1); } .schalter.f2 { --ton: var(--f2); }
-.schalter:disabled .haken { opacity: 0.45; }
 
 /* Schmales Querformat, z. B. geteilter Bildschirm */
 @media (max-width: 860px) {
   .applet { grid-template-columns: minmax(0, 1fr) 328px; }
-  .bedienung { padding: 12px; }
 }
 /* Hochformat: Graphen oben, die beiden Spalten nebeneinander darunter */
 @media (max-width: 960px) and (orientation: portrait), (max-width: 560px) {
   .applet { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
-  .bedienung { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 28px; padding: 14px 16px; border-left: 0; border-top: 1px solid var(--linie); }
+  .bedienung { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 28px; }
   h1 { grid-column: 1 / -1; }
   .tippt .spalte:first-of-type { grid-column: 1 / -1; }
 }
@@ -62,8 +60,8 @@
   /* Reicht der Platz für alles, füllt die Zeichnung den Rest. */
   .applet { grid-template-rows: minmax(min-content, 1fr) auto; }
   .tippt .applet { grid-template-rows: min-content minmax(0, 1fr); }
-  .buehne { grid-template-rows: auto minmax(50vh, 1fr); border-bottom: 1px solid var(--linie); }
-  .bedienung { display: flex; gap: 12px; padding: 12px; border-top: 0; }
+  .buehne { grid-template-rows: auto minmax(50vh, 1fr); }
+  .bedienung { display: flex; gap: 12px; }
   .spalte { gap: 12px; }
   .schalterfeld { gap: 8px; }
   .zeile { grid-template-columns: 84px 44px minmax(0, 1fr) 44px; }
@@ -72,7 +70,6 @@
 /* Geringe Höhe, z. B. Handy quer */
 @media (max-height: 500px) and (min-width: 561px) {
   .bedienung, .spalte { gap: 8px; }
-  .bedienung { padding: 8px 12px; }
   h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 
@@ -83,8 +80,4 @@
   .satz { height: 60px; font-size: 0.9375rem; line-height: 20px; }
   .satz.klein { font-size: 0.8125rem; line-height: 15px; }
   .stand { font-size: 0.9375rem; padding: 0 6px; }
-}
-@media (max-width: 350px) {
-  .bedienung { padding: 14px 12px; }
-  .knopf.schalter, #loeschen { padding: 0 8px; }
 }

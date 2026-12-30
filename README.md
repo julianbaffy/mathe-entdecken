@@ -64,6 +64,10 @@ Die Übersicht öffnet jede App in der Rahmenseite `app/ordnername/` mit Navigat
 
 Der Knopf „Teilen“ in der Leiste zeigt genau diese Adresse samt Einstellung, kopiert sie und erzeugt dazu einen QR-Code als PNG-Datei. Der Code entsteht im Browser (`app/qr.js`), ohne fremden Dienst.
 
+### Aussehen der eigenen Applets
+
+`shared/applet.css` enthält Farben und Grundlagen, `shared/bedienung.css` das Bedienfeld mit Schaltern, Auswahlen und Reglern. `bedienung.css` wird nach der CSS-Datei des Applets eingebunden, `shared/bedienung.js` vor seinem Skript. Zeigt ein Schalter ein Element, das in der Zeichnung eine Farbe hat, bekommt er sie als `--ton`; sonst bleibt er dunkel.
+
 ### Eine App nur verlinken
 
 Lege den Ordner unter `extern/` an. Er enthält nur das Vorschaubild und die `app.json`, zusätzlich mit `"url": "https://…"`. Das Feld `lizenz` ist hier freiwillig.

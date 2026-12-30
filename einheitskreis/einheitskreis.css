@@ -12,14 +12,18 @@
 .anzeige { zoom: var(--m, 1); display: grid; grid-template-columns: 1.3fr 1fr 1fr 1.3fr; align-items: center; gap: 0 20px; height: 68px; padding: 0 20px; border-bottom: 1px solid var(--linie); font-size: 1.375rem; font-weight: 500; white-space: nowrap; }
 
 .anzeige { grid-area: 1 / 1; } .zeichnung { grid-area: 2 / 1; } .bedienung { grid-area: 3 / 1; }
-.zeichnung { position: relative; min-height: 0; overflow: hidden; }
+.zeichnung { position: relative; min-height: 0; }
 .zeichnung canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
 /* Unsichtbar über P: für Tastatur und Vorlesen. Gezogen wird auf der Zeichenfläche. */
 .griff { position: absolute; left: 0; top: 0; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; pointer-events: none; }
 
-.bedienung { zoom: var(--m, 1); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; padding: 12px 20px; background: var(--flaeche); border-top: 1px solid var(--linie); }
+.bedienung { zoom: var(--m, 1); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; }
 .gruppe { display: flex; gap: 8px; }
 .funktionen .knopf { min-width: 88px; font-size: 1.125rem; font-weight: 600; }
+/* Das Bedienfeld liegt in jeder Größe unten. */
+main.applet { --feldrand: 0 12px 12px; --feldluft: 12px; }
+@media (max-width: 680px) and (orientation: portrait), (max-width: 560px) { main.applet { --feldrand: 0; --feldluft: 14px 12px 24px; } }
+@media (max-height: 500px) and (orientation: landscape) { main.applet { --feldrand: 0 6px 6px; --feldluft: 6px 10px 12px; } }
 /* Das Winkelmaß wird selten gewechselt: klein in der freien Ecke über dem Kreis. */
 .wahl { zoom: var(--m, 1); grid-area: 2 / 1; place-self: start; z-index: 1; margin: 10px 0 0 10px; }
 .wahl .knopf { min-height: 44px; padding: 0 10px; font-size: 0.875rem; }
@@ -30,7 +34,7 @@
   h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 @media (max-width: 1000px) {
-  .bedienung { gap: 10px 12px; padding: 12px 14px; }
+  .bedienung { gap: 10px 12px; }
   .gruppe, #zurueck { width: 100%; }
   .gruppe .knopf { flex: 1 1 auto; padding: 0 8px; }
   .funktionen .knopf { min-height: 52px; font-size: 1.25rem; }
@@ -45,7 +49,7 @@
   .spur #auto { order: -1; }
   .lang { display: none; }
   .anzeige { height: 72px; }
-  .bedienung { gap: 8px; padding: 12px; }
+  .bedienung { gap: 8px; }
   .funktionen .knopf { min-height: 44px; font-size: 1.125rem; }
 }
 /* Handy hoch: Über dem Kreis ist kein Platz, deshalb setzt das Skript das Winkelmaß im Bedienfeld neben „Spur löschen“.
@@ -60,7 +64,7 @@
 @media (max-height: 500px) and (orientation: landscape) {
   .anzeige { height: 44px; font-size: 1.125rem; grid-template-columns: 1.3fr 1fr 1fr 1.3fr; padding-right: 180px; }
   .wahl { grid-area: 1 / 1; place-self: center end; margin: 0 8px 0 0; }
-  .applet > .bedienung { padding: 6px 12px 12px; gap: 6px 10px; }
+  .applet > .bedienung { gap: 6px 10px; }
   .gruppe, #zurueck { width: auto; }
   .spur { display: flex; }
   .spur #auto { order: 0; }
@@ -86,3 +90,4 @@
   .spur .knopf { gap: 5px; padding: 0 4px; font-size: 0.8125rem; }
   .wahl .knopf { font-size: 0.8125rem; }
 }
+@media (max-width: 350px) { .bedienung #auto { font-size: 0.75rem; } }

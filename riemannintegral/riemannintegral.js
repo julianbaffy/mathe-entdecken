@@ -125,11 +125,11 @@
   // schaerfe: Die Verlaufskurve liegt im vergrößerten Bedienfeld und braucht entsprechend mehr Bildpunkte.
   function messe(c, schaerfe = 1) {
     const r = c.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 3) * schaerfe;
-    const w = c.clientWidth || r.width, h = c.clientHeight || r.height;
-    c.width = Math.round(w * d); c.height = Math.round(h * d);
+    const { w, h, W } = c === graph ? zeichenflaeche(c, false) : { w: c.clientWidth || r.width, h: c.clientHeight || r.height, W: c.clientWidth || r.width };
+    c.width = Math.round(W * d); c.height = Math.round(h * d);
     const ctx = c.getContext('2d');
     ctx.setTransform(d, 0, 0, d, 0, 0);
-    return { w, h, ctx };
+    return { w, h, W, ctx };
   }
   function male() { if (!bild) bild = requestAnimationFrame(zeichne); }
 
@@ -160,9 +160,9 @@
 
   function maleGraph(e) {
     const c = g.ctx, m = g.m, { x0, x1, y0, y1 } = z.sicht, ok = !!z.s;
-    c.clearRect(0, 0, g.w, g.h);
+    c.clearRect(0, 0, g.W, g.h);
     c.save();
-    c.beginPath(); c.rect(0, 0, g.w, g.h - FUSS); c.clip();
+    c.beginPath(); c.rect(0, 0, g.W, g.h - FUSS); c.clip();
     const n = z.n, dx = (z.b - z.a) / n, alt = z.anim && z.anim.alt;
     const xs = (i) => X(z.a + i * dx), breite = xs(1) - xs(0), null0 = grenze(Y(0));
     const hoehe = (art) => (i) => {
@@ -193,8 +193,8 @@
     c.lineWidth = 1; c.strokeStyle = 'rgba(24,32,44,0.12)';
     c.beginPath();
     const kante = (p) => Math.round(p) + 0.5;
-    for (let k = Math.ceil(x0 / sx); k * sx <= x1; k++) { c.moveTo(kante(X(k * sx)), 0); c.lineTo(kante(X(k * sx)), g.h - FUSS); }
-    for (let k = Math.ceil(y0 / sy); k * sy <= y1; k++) { c.moveTo(0, kante(Y(k * sy))); c.lineTo(g.w, kante(Y(k * sy))); }
+    for (let k = Math.ceil(x0 / sx); X(k * sx) <= g.W; k++) { c.moveTo(kante(X(k * sx)), 0); c.lineTo(kante(X(k * sx)), g.h - FUSS); }
+    for (let k = Math.ceil(y0 / sy); k * sy <= y1; k++) { c.moveTo(0, kante(Y(k * sy))); c.lineTo(g.W, kante(Y(k * sy))); }
     c.stroke();
 
     if (ok) {
@@ -248,7 +248,7 @@
     c.lineWidth = 3 * m; c.lineJoin = 'round'; c.lineCap = 'round';
     c.beginPath();
     let stift = false, vor = 0;
-    for (let p = 0; p <= g.w; p += 1) {
+    for (let p = 0; p <= g.W; p += 1) {
       const y = Y(z.term.f(x0 + (p / g.w) * (x1 - x0)));
       if (!Number.isFinite(y)) { stift = false; continue; }
       const q = grenze(y), sprung = stift && Math.abs(q - vor) > 2 * g.h && (q < 0) !== (vor < 0);
@@ -616,6 +616,6 @@
   }
   vermesse();
   const beobachter = new ResizeObserver(vermesse);
-  beobachter.observe(graph);
+  beobachter.observe(graph.parentElement);
   beobachter.observe(verlauf);
 })();

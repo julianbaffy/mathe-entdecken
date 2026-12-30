@@ -19,14 +19,14 @@
 .volumen { font-size: 1.125rem; line-height: 1.4; color: var(--tinte-2); }
 .volumen.voll { color: var(--tinte); font-weight: 600; }
 
-.zeichnung { position: relative; min-height: 0; overflow: hidden; }
+.zeichnung { position: relative; min-height: 0; }
 .zeichnung svg { position: absolute; inset: 0; width: 100%; height: 100%; font-family: var(--schrift); }
 
-.bedienung { zoom: var(--m, 1); display: flex; flex-direction: column; gap: clamp(10px, 3.2vh, 28px); min-height: 0; overflow-y: auto; padding: 14px 16px; background: var(--flaeche); border-left: 1px solid var(--linie); }
+.bedienung { zoom: var(--m, 1); display: flex; flex-direction: column; gap: clamp(10px, 3.2vh, 28px); min-height: 0; overflow-y: auto; }
 h2 { line-height: 1.5; }
 .gruppe { display: grid; gap: clamp(4px, 1.4vh, 12px); min-width: 0; }
 .wuerfel { display: grid; gap: clamp(10px, 2.6vh, 22px); min-width: 0; }
-.zeile { display: grid; grid-template-columns: 104px 48px minmax(0, 1fr) 48px; column-gap: 8px; align-items: center; min-width: 0; }
+.zeile { display: grid; grid-template-columns: 104px 48px minmax(0, 1fr) 48px; align-items: center; min-width: 0; }
 .kopf { display: grid; line-height: 1.25; }
 .name { font-size: 0.9375rem; white-space: nowrap; }
 .wert { color: var(--ton); font-size: 1.1875rem; font-weight: 650; white-space: nowrap; }
@@ -37,14 +37,13 @@ h2 { line-height: 1.5; }
 /* Schmales Querformat, z. B. geteilter Bildschirm */
 @media (max-width: 860px) {
   .applet { grid-template-columns: minmax(0, 1fr) 344px; }
-  .bedienung { padding: 12px; }
-  .zeile { grid-template-columns: 98px 48px minmax(0, 1fr) 48px; column-gap: 4px; }
+  .zeile { grid-template-columns: 98px 48px minmax(0, 1fr) 48px; }
   .name { font-size: 0.875rem; }
 }
 /* Hochformat: Zeichnung oben, Quader und Würfel nebeneinander darunter */
 @media (max-width: 960px) and (orientation: portrait), (max-width: 560px) {
   .applet { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
-  .bedienung { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 32px; align-items: start; padding: 14px 16px; border-left: 0; border-top: 1px solid var(--linie); }
+  .bedienung { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 32px; align-items: start; }
   h1 { align-self: center; }
   .aktionen { grid-row: 1; grid-column: 2; margin: 0; }
 }
@@ -52,19 +51,19 @@ h2 { line-height: 1.5; }
 @media (max-width: 680px) and (orientation: portrait), (max-width: 560px) {
   /* Reicht der Platz für alles, füllt die Zeichnung den Rest. */
   .applet { grid-template-rows: minmax(min-content, 1fr) auto; }
-  .buehne { grid-template-rows: auto minmax(38vh, 1fr); border-bottom: 1px solid var(--linie); }
-  .bedienung { display: flex; gap: 12px; align-items: stretch; padding: 12px; border-top: 0; }
+  .buehne { grid-template-rows: auto minmax(38vh, 1fr); }
+  .bedienung { display: flex; gap: 12px; align-items: stretch; }
   .zeile { grid-template-columns: 98px 44px minmax(0, 1fr) 44px; }
   .regler { touch-action: pan-y; }
 }
 @media (max-width: 370px) {
-  .zeile { grid-template-columns: 90px 44px minmax(0, 1fr) 44px; column-gap: 3px; }
+  .zeile { grid-template-columns: 90px 44px minmax(0, 1fr) 44px; }
   .name { font-size: 0.8125rem; }
 }
 /* Geringe Höhe, z. B. Handy quer */
 @media (max-height: 500px) and (min-width: 561px) {
   .applet { grid-template-columns: minmax(0, 1fr) min(392px, 60vw); }
-  .bedienung { gap: 10px; padding: 8px 12px; }
+  .bedienung { gap: 10px; }
   h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .gruppe { gap: 2px; }
   .wuerfel { gap: 10px; }

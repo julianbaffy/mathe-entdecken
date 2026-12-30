@@ -19,20 +19,20 @@
 .scheitelname { color: var(--tinte-2); font-size: 0.9375rem; }
 .punkt { font-size: 1.375rem; line-height: 1.35; font-weight: 550; }
 
-.zeichnung { position: relative; min-height: 0; overflow: hidden; }
+.zeichnung { position: relative; min-height: 0; }
 .zeichnung canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 
-.bedienung { zoom: var(--m, 1); display: flex; flex-direction: column; justify-content: space-between; gap: 14px; min-height: 0; overflow-y: auto; padding: 16px; background: var(--flaeche); border-left: 1px solid var(--linie); }
+.bedienung { zoom: var(--m, 1); display: flex; flex-direction: column; justify-content: space-between; gap: 14px; min-height: 0; overflow-y: auto; }
 .titel { display: grid; gap: 6px; justify-items: start; }
 .form { font-size: 1.375rem; }
 
-.parameter { --ton: var(--tinte); min-width: 0; display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; column-gap: 8px; align-items: center; }
+.parameter { --ton: var(--tinte); min-width: 0; display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; }
 .parameter > .knopf { padding: 0; }
 .parameter.a { --ton: var(--fa); } .parameter.d { --ton: var(--fd); } .parameter.e { --ton: var(--fe); }
 .wert { grid-column: 1 / -1; margin-bottom: 4px; color: var(--ton); font-size: 1.5rem; font-weight: 600; white-space: nowrap; }
 
 /* Die Marken stehen unter der Mitte des Reglerknopfs (32 px breit). */
-.skala { grid-column: 2; position: relative; height: 18px; margin-top: 0; color: var(--tinte-2); font-size: 0.875rem; line-height: 18px; }
+.skala { grid-column: 2; position: relative; height: 18px; margin-top: 5px; color: var(--tinte-2); font-size: 0.875rem; line-height: 18px; }
 .skala span { position: absolute; left: calc(16px + var(--t) * (100% - 32px)); transform: translateX(-50%); }
 .skala span::before { content: ""; position: absolute; left: 50%; top: -5px; width: 1.5px; height: 6px; margin-left: -0.75px; background: var(--rand); }
 .skala .null { color: var(--tinte); font-weight: 600; }
@@ -46,7 +46,6 @@
 .aktionen { display: grid; grid-template-columns: auto 1fr; gap: 8px; }
 .aktionen .knopf:not(.schalter) { padding: 0 8px; }
 #zeigeWirkung { grid-column: 1 / -1; }
-.schalter:disabled .haken { opacity: 0.5; }
 
 /* Schmale Bühne: Term und Scheitelpunkt untereinander */
 @container buehne (max-width: 580px) {
@@ -68,16 +67,16 @@
 }
 /* Schmales Querformat, z. B. geteilter Bildschirm */
 @media (max-width: 860px) {
-  .applet { grid-template-columns: minmax(0, 1fr) 320px; }
+  .applet { grid-template-columns: minmax(0, 1fr) 332px; }
   .aktionen .knopf { padding: 0 6px; }
-  .bedienung { gap: 8px; padding: 12px 16px; }
+  .bedienung { gap: 8px; }
   .wirkung { margin-top: 2px; font-size: 0.875rem; }
 }
 
 /* Hochformat: Zeichnung oben, die drei Regler nebeneinander darunter */
 @media (max-width: 960px) and (orientation: portrait), (max-width: 560px) {
   .applet { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
-  .bedienung { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 20px; border-left: 0; border-top: 1px solid var(--linie); }
+  .bedienung { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 20px; }
   .titel, .aktionen { grid-column: 1 / -1; }
   .titel { display: flex; align-items: baseline; justify-content: space-between; }
   .skala { font-size: 0.8125rem; }
@@ -89,12 +88,12 @@
 @media (max-width: 640px) and (orientation: portrait), (max-width: 560px) {
   /* Reicht der Platz für alles, füllt die Zeichnung den Rest. */
   .applet { grid-template-rows: minmax(min-content, 1fr) auto; }
-  .buehne { grid-template-rows: auto minmax(40vh, 1fr); border-bottom: 1px solid var(--linie); }
+  .buehne { grid-template-rows: auto minmax(40vh, 1fr); }
   .anzeige { height: 72px; }
-  .bedienung { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 12px; border-top: 0; }
+  .bedienung { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .form { font-size: 1.1875rem; }
   /* Jeder Parameter in einer Zeile, die Skala darunter */
-  .parameter { grid-template-columns: 82px 44px minmax(0, 1fr) 44px; column-gap: 6px; }
+  .parameter { grid-template-columns: 82px 44px minmax(0, 1fr) 44px; }
   .wert { grid-column: 1; grid-row: 1; margin: 0; font-size: 1.25rem; }
   .skala { grid-column: 3; font-size: 0.8125rem; }
   .regler { touch-action: pan-y; }
@@ -111,10 +110,10 @@
 @media (max-height: 500px) and (min-width: 561px) {
   .applet { grid-template-columns: minmax(0, 1fr) min(400px, 62vw); }
   .anzeige { height: 64px; }
-  .bedienung { gap: 8px; padding: 10px 12px; }
+  .bedienung { gap: 8px; }
   .titel { display: flex; align-items: baseline; justify-content: space-between; }
   .form { font-size: 1.125rem; }
-  .parameter { grid-template-columns: 82px 44px minmax(0, 1fr) 44px; column-gap: 6px; }
+  .parameter { grid-template-columns: 82px 44px minmax(0, 1fr) 44px; }
   .wert { grid-column: 1; grid-row: 1; margin: 0; font-size: 1.25rem; }
   .skala { display: none; }
   .wirkung { display: none; grid-column: 1 / -1; min-height: 1.4em; margin-top: 0; }

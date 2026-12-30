@@ -97,9 +97,9 @@
     // Ab iPad-Größe wächst alles mit, damit es am Beamer lesbar bleibt.
     const m = Math.max(1, Math.min(1.8, innerWidth / 1180, innerHeight / 720));
     document.documentElement.style.setProperty('--m', m.toFixed(3));
-    const w = graph.clientWidth, h = graph.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const { w, h, W, H } = zeichenflaeche(graph), dpr = Math.min(window.devicePixelRatio || 1, 3);
     if (!w || !h) return;
-    graph.width = Math.round(w * dpr); graph.height = Math.round(h * dpr);
+    graph.width = Math.round(W * dpr); graph.height = Math.round(H * dpr);
     const c = graph.getContext('2d');
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     const schmal = w < 600, links = (schmal ? 48 : 52) * m, luecke = (schmal ? 58 : 96) * m, rechts = (schmal ? 26 : 44) * m;
@@ -110,7 +110,7 @@
     if (schmal) { r = Math.min(platz * 0.225, h / 2.5, h / 2 - 26 * m); e = (platz - 2 * r) / (2 * Math.PI); }
     const rest = Math.max(0, platz - 2 * r - 2 * Math.PI * e) / 2;
     const mx = links + rest + r;
-    g = { w, h, c, m, r, e, schmal, eng: schmal || h < 300, mx, my: Math.round(h / 2), ox: mx + r + luecke };
+    g = { w, h, W, H, c, m, r, e, schmal, eng: schmal || h < 300, mx, my: Math.round(h / 2), ox: mx + r + luecke };
     zeichne();
   }
   function male() { if (!takt) takt = requestAnimationFrame(zeichne); }
@@ -158,25 +158,25 @@
     const { c, m, r, e, mx, my, ox } = g, b = rad(z.w);
     const co = wert('cos', z.w), si = wert('sin', z.w), hatTan = z.tan && definiert('tan', z.w), ta = hatTan ? wert('tan', z.w) : 0;
     const px = mx + co * r, py = my - si * r, gx = ox + b * e;
-    c.clearRect(0, 0, g.w, g.h);
+    c.clearRect(0, 0, g.W, g.H);
     belegt = [];
     c.lineCap = 'round'; c.lineJoin = 'round';
 
     /* Koordinatensystem: Gitter, Achsen */
-    const ende = ox + 2 * Math.PI * e, hoehe = Math.max(1, Math.floor((g.h / 2 - 14 * m) / r));
+    const ende = ox + 2 * Math.PI * e, hoehe = Math.max(1, Math.floor((g.h / 2 - 14 * m) / r)), tief = Math.ceil((g.H - my) / r);
     c.lineCap = 'butt';
-    for (let k = 1; k <= 4; k++) linie('rgba(24,32,44,0.12)', 1, [ox + (k * Math.PI * e) / 2, 0], [ox + (k * Math.PI * e) / 2, g.h]);
-    for (let k = 1; k <= hoehe; k++) for (const y of [my - k * r, my + k * r]) linie('rgba(24,32,44,0.12)', 1, [ox, y], [ende, y]);
+    for (let k = 1; k <= 4; k++) linie('rgba(24,32,44,0.12)', 1, [ox + (k * Math.PI * e) / 2, 0], [ox + (k * Math.PI * e) / 2, g.H]);
+    for (let k = 1; k <= tief; k++) for (const y of k > hoehe ? [my + k * r] : [my - k * r, my + k * r]) linie('rgba(24,32,44,0.12)', 1, [ox, y], [ende, y]);
     const xe = Math.min(g.w - 3 * m, ende + 34 * m), l = 11 * m;
     linie(F.tinte, 1.5, [mx - r - 8 * m, my], [xe - l, my]);
     flaeche(F.tinte, [xe, my], [xe - l, my - l / 2], [xe - l, my + l / 2]);
-    linie(F.tinte, 1.5, [ox, g.h], [ox, l]);
+    linie(F.tinte, 1.5, [ox, g.H], [ox, l]);
     flaeche(F.tinte, [ox, 1], [ox - l / 2, 1 + l], [ox + l / 2, 1 + l]);
 
     /* Kreis */
     linie(F.tinte, 1.5, [mx, my - r - 6 * m], [mx, my + r + 6 * m]);
     c.beginPath(); c.arc(mx, my, r, 0, 7); c.strokeStyle = F.tinte; c.lineWidth = 2 * m; c.stroke();
-    if (z.tan) linie('rgba(24,32,44,0.35)', 1.2, [mx + r, 0], [mx + r, g.h]);
+    if (z.tan) linie('rgba(24,32,44,0.35)', 1.2, [mx + r, 0], [mx + r, g.H]);
 
     /* Winkel im Gradmaß, Bogen im Bogenmaß */
     if (z.bogen) {
@@ -331,5 +331,5 @@
   lies();
   texte();
   messe();
-  new ResizeObserver(messe).observe(graph);
+  new ResizeObserver(messe).observe(graph.parentElement);
 })();

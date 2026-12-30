@@ -181,12 +181,12 @@
     // Ab iPad-Größe wächst alles mit, damit es am Beamer lesbar bleibt.
     const m = Math.max(1, Math.min(1.8, innerWidth / 1180, innerHeight / 720));
     document.documentElement.style.setProperty('--m', m.toFixed(3));
-    const w = graph.clientWidth, h = graph.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const { w, h, W, H } = zeichenflaeche(graph), dpr = Math.min(window.devicePixelRatio || 1, 3);
     if (!w || !h) return;
-    graph.width = Math.round(w * dpr); graph.height = Math.round(h * dpr);
+    graph.width = Math.round(W * dpr); graph.height = Math.round(H * dpr);
     const c = graph.getContext('2d');
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g = { w, h, c, m, u: g.u };
+    g = { w, h, W, H, c, m, u: g.u };
     passeTermeEin();
     cancelAnimationFrame(takt);
     zeichne(performance.now());
@@ -210,7 +210,7 @@
       if (t < 1) male(); else z.anim = null;
     }
     const c = g.c, m = g.m;
-    c.clearRect(0, 0, g.w, g.h);
+    c.clearRect(0, 0, g.W, g.H);
     c.lineJoin = c.lineCap = 'round';
     belegt = [];
     const st = achsen(c);
@@ -274,17 +274,17 @@
 
   function achsen(c) {
     const st = { x: teilung(z.fkt.trig ? 62 : 34, z.fkt.trig), y: teilung(34, false) }, kante = (p) => Math.round(p) + 0.5, l = 11 * g.m;
-    st.kx = vielfache(xBei(0), xBei(g.w), st.x);
-    st.ky = vielfache(z.sicht.y - g.h / 2 / g.u, z.sicht.y + g.h / 2 / g.u, st.y);
+    st.kx = vielfache(xBei(0), xBei(g.W), st.x);
+    st.ky = vielfache(z.sicht.y - (g.H - g.h / 2) / g.u, z.sicht.y + g.h / 2 / g.u, st.y);
     c.strokeStyle = 'rgba(24,32,44,0.12)'; c.lineWidth = 1;
     c.beginPath();
-    for (const k of st.kx) { c.moveTo(kante(X(k * st.x)), 0); c.lineTo(kante(X(k * st.x)), g.h); }
-    for (const k of st.ky) { c.moveTo(0, kante(Y(k * st.y))); c.lineTo(g.w, kante(Y(k * st.y))); }
+    for (const k of st.kx) { c.moveTo(kante(X(k * st.x)), 0); c.lineTo(kante(X(k * st.x)), g.H); }
+    for (const k of st.ky) { c.moveTo(0, kante(Y(k * st.y))); c.lineTo(g.W, kante(Y(k * st.y))); }
     c.stroke();
     c.strokeStyle = c.fillStyle = F.tinte; c.lineWidth = 1.5 * g.m;
     const ax = Y(0), ay = X(0);
     if (ax > -20 && ax < g.h + 20) { c.beginPath(); c.moveTo(0, ax); c.lineTo(g.w - 3, ax); c.stroke(); spitze(c, g.w - 1, ax, 1, 0, l, l / 2); }
-    if (ay > -20 && ay < g.w + 20) { c.beginPath(); c.moveTo(ay, g.h); c.lineTo(ay, 3); c.stroke(); spitze(c, ay, 1, 0, -1, l, l / 2); }
+    if (ay > -20 && ay < g.w + 20) { c.beginPath(); c.moveTo(ay, g.H); c.lineTo(ay, 3); c.stroke(); spitze(c, ay, 1, 0, -1, l, l / 2); }
     return st;
   }
 
@@ -316,7 +316,7 @@
   function kurve(c, fn, f, breite) {
     c.strokeStyle = f; c.lineWidth = breite;
     c.beginPath();
-    for (let i = 0; i <= g.w; i += 0.5) { const y = grenze(Y(fn(xBei(i)))); if (i) c.lineTo(i, y); else c.moveTo(i, y); }
+    for (let i = 0; i <= g.W; i += 0.5) { const y = grenze(Y(fn(xBei(i)))); if (i) c.lineTo(i, y); else c.moveTo(i, y); }
     c.stroke();
   }
 
@@ -573,7 +573,7 @@
   lies();
   texte();
   messe();
-  new ResizeObserver(messe).observe(graph);
+  new ResizeObserver(messe).observe(graph.parentElement);
   new ResizeObserver(passeTermeEin).observe(document.querySelector('.terme')); // z. B. wenn der X-Knopf im Vollbild Platz braucht
   setTimeout(() => document.body.classList.add('bereit'), 100); // beim Laden nichts einblenden
 })();

@@ -119,13 +119,13 @@
     // Ab iPad-Größe wächst alles mit, damit es am Beamer lesbar bleibt.
     const m = Math.max(1, Math.min(1.8, innerWidth / 1180, innerHeight / 720));
     document.documentElement.style.setProperty('--m', m.toFixed(3));
-    const w = graph.clientWidth, h = graph.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const { w, h, W, H } = zeichenflaeche(graph), dpr = Math.min(window.devicePixelRatio || 1, 3);
     if (!w || !h) return;
-    graph.width = Math.round(w * dpr); graph.height = Math.round(h * dpr);
+    graph.width = Math.round(W * dpr); graph.height = Math.round(H * dpr);
     const c = graph.getContext('2d');
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     // Gleiche Einheiten auf beiden Achsen; jeder einstellbare Scheitelpunkt bleibt im Bild.
-    g = { w, h, c, m, u: Math.min(w / 14, h / 12) };
+    g = { w, h, W, H, c, m, u: Math.min(w / 14, h / 12) };
     cancelAnimationFrame(bild);
     zeichne(performance.now());
   }
@@ -144,7 +144,7 @@
       if (t < 1) male(); else z.anim = null;
     }
     const c = g.c, m = g.m;
-    c.clearRect(0, 0, g.w, g.h);
+    c.clearRect(0, 0, g.W, g.H);
     c.lineJoin = c.lineCap = 'round';
     belegt = [];
     achsen(c);
@@ -191,14 +191,14 @@
   }
 
   function achsen(c) {
-    const nx = Math.ceil(g.w / 2 / g.u), ny = Math.ceil(g.h / 2 / g.u), kante = (p) => Math.round(p) + 0.5, l = 11 * g.m;
+    const nx = Math.ceil((g.W - g.w / 2) / g.u), ny = Math.ceil((g.H - g.h / 2) / g.u), kante = (p) => Math.round(p) + 0.5, l = 11 * g.m;
     c.strokeStyle = 'rgba(24,32,44,0.12)'; c.lineWidth = 1;
     c.beginPath();
-    for (let k = -nx; k <= nx; k++) { c.moveTo(kante(X(k)), 0); c.lineTo(kante(X(k)), g.h); }
-    for (let k = -ny; k <= ny; k++) { c.moveTo(0, kante(Y(k))); c.lineTo(g.w, kante(Y(k))); }
+    for (let k = -nx; k <= nx; k++) { c.moveTo(kante(X(k)), 0); c.lineTo(kante(X(k)), g.H); }
+    for (let k = -ny; k <= ny; k++) { c.moveTo(0, kante(Y(k))); c.lineTo(g.W, kante(Y(k))); }
     c.stroke();
     c.strokeStyle = c.fillStyle = F.tinte; c.lineWidth = 1.5 * g.m;
-    c.beginPath(); c.moveTo(0, Y(0)); c.lineTo(g.w - 3, Y(0)); c.moveTo(X(0), g.h); c.lineTo(X(0), 3); c.stroke();
+    c.beginPath(); c.moveTo(0, Y(0)); c.lineTo(g.w - 3, Y(0)); c.moveTo(X(0), g.H); c.lineTo(X(0), 3); c.stroke();
     spitze(c, g.w - 1, Y(0), 1, 0, l, l / 2); spitze(c, X(0), 1, 0, -1, l, l / 2);
   }
 
@@ -223,7 +223,7 @@
   function kurve(c, p, f, breite) {
     c.strokeStyle = f; c.lineWidth = breite;
     c.beginPath();
-    for (let i = 0; i <= g.w; i++) {
+    for (let i = 0; i <= g.W; i++) {
       const y = Math.max(-1e4, Math.min(1e4, wertY(p, i)));
       if (i) c.lineTo(i, y); else c.moveTo(i, y);
     }
@@ -307,5 +307,5 @@
   lies();
   texte();
   messe();
-  new ResizeObserver(messe).observe(graph);
+  new ResizeObserver(messe).observe(graph.parentElement);
 })();

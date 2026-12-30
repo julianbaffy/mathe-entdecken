@@ -23,7 +23,7 @@
 .zahl { font-size: 1.5rem; line-height: 1.3; font-weight: 550; white-space: nowrap; }
 .zahl math { font-size: 1em; }
 
-.zeichnung { position: relative; min-height: 0; overflow: hidden; }
+.zeichnung { position: relative; min-height: 0; }
 .zeichnung canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
 .zeichnung canvas:active { cursor: grabbing; }
 .funktionsname { position: absolute; left: 16px; top: 12px; font-size: calc(1.375rem * var(--m, 1)); pointer-events: none; padding: 2px 8px; border-radius: 6px; background: rgb(255 255 255 / 0.88); }
@@ -43,7 +43,7 @@
 .grenze.a::before { right: 0; } .grenze.b::before { left: 0; }
 .grenze.zieht { background: #3a4659; }
 
-.bedienung { zoom: var(--m, 1); display: flex; flex-direction: column; gap: 18px; min-height: 0; overflow-y: auto; padding: 16px; background: var(--flaeche); border-left: 1px solid var(--linie); }
+.bedienung { zoom: var(--m, 1); display: flex; flex-direction: column; gap: 18px; min-height: 0; overflow-y: auto; }
 .block { display: flex; flex-direction: column; gap: 10px; }
 .funktion { position: relative; }
 .beispiele { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -66,11 +66,13 @@
 /* Hochformat: Zeichnung oben, Bedienung in zwei Spalten darunter */
 @media (max-width: 960px) {
   .applet { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
-  .bedienung { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; row-gap: 12px; align-items: start; border-left: 0; border-top: 1px solid var(--linie); }
+  .bedienung { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; row-gap: 12px; align-items: start; }
   h1 { align-self: center; }
   #zurueck { grid-row: 1; grid-column: 2; }
   .verlauf { flex: none; height: 180px; }
 }
+/* Hier steht das Bedienfeld auch im Querformat unter der Zeichnung. */
+@media (min-width: 561px) and (max-width: 960px) and (min-height: 501px) and (orientation: landscape) { main.applet { --feldrand: 0 12px 12px; --feldluft: 14px 12px; } }
 /* Zu niedrig für beides übereinander: Die Seite scrollt, die Zeichnung behält ihre Höhe. */
 @media (min-width: 641px) and (max-width: 960px) and (max-height: 600px) {
   .applet { height: auto; grid-template-rows: auto auto; }
@@ -94,7 +96,7 @@
   .grenze { bottom: 4px; height: 38px; min-width: 64px; padding: 0 8px; font-size: 0.875rem; }
   .hinweis { bottom: 56px; }
 
-  .bedienung { display: flex; align-items: stretch; gap: 14px; padding: 12px; }
+  .bedienung { display: flex; align-items: stretch; gap: 14px; }
   .block { gap: 8px; }
   .beispiele { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .beispiele .knopf { min-width: 0; min-height: 48px; padding: 0 2px; font-size: 0.875rem; }
@@ -106,8 +108,7 @@
 /* Handy hoch: Kette und Zeichnung bleiben beim Blättern stehen. Reicht der Platz für alles, füllt die Zeichnung den Rest. */
 @media (max-width: 640px) and (orientation: portrait) {
   .applet { grid-template-rows: minmax(min-content, 1fr) auto; }
-  .buehne { grid-template-rows: auto minmax(max(220px, 40vh), 1fr); border-bottom: 1px solid var(--linie); background: var(--grund); }
-  .bedienung { border-top: 0; }
+  .buehne { grid-template-rows: auto minmax(max(220px, 40vh), 1fr); background: var(--grund); }
   .regler { touch-action: pan-y; }
 }
 /* Handy quer: Zeichnung links, Bedienung rechts daneben */
@@ -115,7 +116,7 @@
   .applet { height: 100vh; height: 100dvh; grid-template-columns: minmax(0, 1fr) clamp(280px, 40vw, 330px); grid-template-rows: minmax(0, 1fr); }
   .buehne { grid-template-rows: auto minmax(0, 1fr); }
   .zeichnung canvas { touch-action: none; }
-  .bedienung { overflow-y: auto; border-top: 0; border-left: 1px solid var(--linie); }
+  .bedienung { overflow-y: auto; }
   /* Für „Breite“ neben dem Zähler ist es zu schmal: eigene Zeile */
   .anzahl { display: grid; grid-template-columns: 1fr auto; }
   .anzahl > div:first-child { display: contents; }

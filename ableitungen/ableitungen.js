@@ -128,7 +128,7 @@
 
   /* ---------- Zeichnen ---------- */
   const graph = $('graph');
-  let c = null, B = 0, H = 0, m = 1, u = 1, takt = 0, felder = [];
+  let W = 0, c = null, B = 0, H = 0, m = 1, u = 1, takt = 0, felder = [];
   const px = (x) => (x - z.a) * u;
   const xBei = (p) => p / u + z.a;
   const py = (v, y) => v.unten - ((y - v.von) / (v.bis - v.von)) * (v.unten - v.oben);
@@ -138,9 +138,9 @@
     document.documentElement.style.setProperty('--m', m.toFixed(3));
     passeEin();
     const dpr = Math.min(window.devicePixelRatio || 1, 3);
-    B = graph.clientWidth; H = graph.clientHeight;
+    ({ w: B, h: H, W } = zeichenflaeche(graph, false));
     if (!B || !H) return;
-    graph.width = Math.round(B * dpr); graph.height = Math.round(H * dpr);
+    graph.width = Math.round(W * dpr); graph.height = Math.round(H * dpr);
     c = graph.getContext('2d');
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     zeichne();
@@ -164,11 +164,11 @@
   /* Kurven und Höhen hängen nur von Term und Fenster ab und werden dafür nur einmal berechnet. */
   let vorrat = {};
   function kurvenpunkte(i) {
-    const schluessel = [z.text, z.a, z.b, B].join();
+    const schluessel = [z.text, z.a, z.b, B, W].join();
     if (vorrat.schluessel !== schluessel) vorrat = { schluessel };
     if (!vorrat[i]) {
       const p = [];
-      for (let k = 0; k <= B; k++) p.push(g(i, xBei(k)));
+      for (let k = 0; k <= W; k++) p.push(g(i, xBei(k)));
       vorrat[i] = { p, h: hoehen(i) };
     }
     return vorrat[i];
@@ -179,7 +179,7 @@
     takt = 0;
     if (!c) return;
     u = B / (z.b - z.a);
-    c.clearRect(0, 0, B, H);
+    c.fillStyle = '#f2f4f7'; c.fillRect(0, 0, W, H);
     const da = sichtbar(), luecke = 8 * m, frei = H - luecke * (da.length - 1), teile = da.map((i) => (i ? 1 : 1.25)), summe = teile.reduce((p, q) => p + q);
     let y = 0;
     felder = da.map((i, k) => {
@@ -192,14 +192,14 @@
       el.hidden = !v;
       if (v) el.style.transform = `translate(${8}px, ${v.oben / m + 6}px)`;
     }
-    for (const v of felder) feld(v, () => { c.fillStyle = '#fff'; c.fillRect(0, v.oben, B, v.unten - v.oben); v.st = achsen(v); });
+    for (const v of felder) feld(v, () => { c.fillStyle = '#fff'; c.fillRect(0, v.oben, W, v.unten - v.oben); v.st = achsen(v); });
     if (z.punkte) stellenlinien();
     const a = px(z.x);
     linie([[a, 0], [a, H]], F.tinte, 1.5, [5, 5]);
     for (const v of felder) feld(v, () => inhalt(v));
     for (const v of felder) feld(v, () => achsenzahlen(v));
   }
-  function feld(v, tu) { c.save(); c.beginPath(); c.rect(0, v.oben, B, v.unten - v.oben); c.clip(); tu(); c.restore(); }
+  function feld(v, tu) { c.save(); c.beginPath(); c.rect(0, v.oben, W, v.unten - v.oben); c.clip(); tu(); c.restore(); }
   function linie(p, farbe, breite, muster) {
     c.strokeStyle = farbe; c.lineWidth = breite * m; c.lineCap = 'butt';
     c.setLineDash((muster || []).map((s) => s * m));
@@ -235,7 +235,7 @@
       const q = Math.max(v.oben - weit, Math.min(v.unten + weit, py(v, w)));
       // Von einem Bildrand zum gegenüberliegenden: Polstelle, keine Verbindung. Ein Sprung der Ableitung am Knick auch nicht.
       const pol = vor !== null && ((vor < v.oben && q > v.unten) || (vor > v.unten && q < v.oben));
-      const sprung = vor !== null && v.i && Math.abs(q - vor) > 24 * m && k > 1 && k < B && Math.abs(v.p[k - 1] - v.p[k - 2]) < 0.1 * Math.abs(w - v.p[k - 1]) && Math.abs(v.p[k + 1] - w) < 0.1 * Math.abs(w - v.p[k - 1]);
+      const sprung = vor !== null && v.i && Math.abs(q - vor) > 24 * m && k > 1 && k < W && Math.abs(v.p[k - 1] - v.p[k - 2]) < 0.1 * Math.abs(w - v.p[k - 1]) && Math.abs(v.p[k + 1] - w) < 0.1 * Math.abs(w - v.p[k - 1]);
       if (vor === null || pol || sprung) c.moveTo(k, q); else c.lineTo(k, q);
       vor = q;
     });
@@ -493,6 +493,6 @@
   lies();
   texte();
   messe();
-  new ResizeObserver(messe).observe(graph);
+  new ResizeObserver(messe).observe(graph.parentElement);
   new ResizeObserver(passeEin).observe($('term-f')); // im Vollbild rückt die Zeile ein
 })();

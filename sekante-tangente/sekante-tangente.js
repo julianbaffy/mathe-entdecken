@@ -184,12 +184,12 @@
   const py = (v, y) => v.h / 2 - (y - v.my) * v.u;
   const xBei = (v, p) => (p - v.w / 2) / v.u + v.mx;
   function flaeche(canvas) {
-    const w = canvas.clientWidth, h = canvas.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const { w, h, W, H } = canvas === graph ? zeichenflaeche(graph) : { w: canvas.clientWidth, h: canvas.clientHeight, W: canvas.clientWidth, H: canvas.clientHeight }, dpr = Math.min(window.devicePixelRatio || 1, 3);
     if (!w || !h) return null;
-    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     const c = canvas.getContext('2d');
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    return { c, w, h, u: 1, mx: 0, my: 0 };
+    return { c, w, h, W, H, u: 1, mx: 0, my: 0 };
   }
   function messe() {
     // Ab iPad-Größe wächst alles mit, damit es am Beamer lesbar bleibt.
@@ -209,7 +209,7 @@
     v.u = Math.min(v.w / 7.5, v.h / 6.5) * z.sicht.zoom;
     v.mx = z.sicht.x; v.my = z.sicht.y;
     const y = f(z.x), da = Number.isFinite(y);
-    v.c.clearRect(0, 0, v.w, v.h);
+    v.c.clearRect(0, 0, v.W, v.H);
     const st = achsen(v, teilung(v, 46), true);
     if (l && da) rahmen(v, y);
     if (z.spur) maleSpur(v, y);
@@ -262,7 +262,7 @@
     c.strokeStyle = farbe; c.lineWidth = breite; c.lineJoin = c.lineCap = 'round';
     c.beginPath();
     let vor = null;
-    for (let i = 0; i <= 2 * v.w; i++) {
+    for (let i = 0; i <= 2 * v.W; i++) {
       const p = i / 2, w = f(xBei(v, p));
       if (!Number.isFinite(w)) { vor = null; continue; }
       const q = Math.max(-weit, Math.min(v.h + weit, py(v, w)));
@@ -343,17 +343,17 @@
   const vielfache = (von, bis, s) => { const r = []; for (let k = Math.ceil(von / s); k * s <= bis; k++) r.push(k); return r; };
   function achsen(v, s, pfeile) {
     const c = v.c, kante = (p) => Math.round(p) + 0.5, n = 11 * m;
-    const st = { s, kx: vielfache(xBei(v, 0), xBei(v, v.w), s), ky: vielfache(v.my - v.h / 2 / v.u, v.my + v.h / 2 / v.u, s) };
+    const st = { s, kx: vielfache(xBei(v, 0), xBei(v, v.W), s), ky: vielfache(v.my - (v.H - v.h / 2) / v.u, v.my + v.h / 2 / v.u, s) };
     c.strokeStyle = 'rgba(24,32,44,0.12)'; c.lineWidth = 1;
     c.beginPath();
-    for (const k of st.kx) { c.moveTo(kante(px(v, k * s)), 0); c.lineTo(kante(px(v, k * s)), v.h); }
-    for (const k of st.ky) { c.moveTo(0, kante(py(v, k * s))); c.lineTo(v.w, kante(py(v, k * s))); }
+    for (const k of st.kx) { c.moveTo(kante(px(v, k * s)), 0); c.lineTo(kante(px(v, k * s)), v.H); }
+    for (const k of st.ky) { c.moveTo(0, kante(py(v, k * s))); c.lineTo(v.W, kante(py(v, k * s))); }
     c.stroke();
     c.strokeStyle = c.fillStyle = F.tinte; c.lineWidth = 1.5 * m;
     const ax = py(v, 0), ay = px(v, 0);
     const spitze = (...p) => { if (!pfeile) return; c.beginPath(); p.forEach(([x, y]) => c.lineTo(x, y)); c.closePath(); c.fill(); };
     if (ax > -20 && ax < v.h + 20) { c.beginPath(); c.moveTo(0, ax); c.lineTo(v.w - (pfeile ? 3 : 0), ax); c.stroke(); spitze([v.w - 1, ax], [v.w - 1 - n, ax - n / 2], [v.w - 1 - n, ax + n / 2]); }
-    if (ay > -20 && ay < v.w + 20) { c.beginPath(); c.moveTo(ay, v.h); c.lineTo(ay, pfeile ? 3 : 0); c.stroke(); spitze([ay, 1], [ay - n / 2, 1 + n], [ay + n / 2, 1 + n]); }
+    if (ay > -20 && ay < v.w + 20) { c.beginPath(); c.moveTo(ay, v.H); c.lineTo(ay, pfeile ? 3 : 0); c.stroke(); spitze([ay, 1], [ay - n / 2, 1 + n], [ay + n / 2, 1 + n]); }
     return st;
   }
   function achsenzahlen(v, st) {
@@ -615,6 +615,6 @@
   texte();
   messe();
   const beobachter = new ResizeObserver(messe);
-  beobachter.observe(graph); beobachter.observe(lupe);
+  beobachter.observe(graph.parentElement); beobachter.observe(lupe);
   new ResizeObserver(passeEin).observe(document.querySelector('.oben')); // Breite der Anzeige; im Vollbild rückt die Zeile ein
 })();

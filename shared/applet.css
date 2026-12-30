@@ -55,21 +55,10 @@ math { font-size: 1.12em; }
 .knopf:disabled { color: #8a94a3; background: transparent; cursor: default; transform: none; }
 .knopf svg { width: 20px; height: 20px; flex: none; }
 
-/* Schalter: Kästchen links, Text daneben. Das Kästchen nimmt mit --ton die Farbe dessen an, was es einblendet. */
-.knopf.schalter { justify-content: flex-start; padding: 0 14px; }
-[aria-pressed] .haken { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--tinte-2); stroke-width: 1.8; }
-[aria-pressed] .haken path { stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
-[aria-pressed="true"] .haken { stroke: var(--ton, var(--tinte)); }
-[aria-pressed="true"] .haken rect { fill: var(--ton, var(--tinte)); }
-[aria-pressed="true"] .haken path { opacity: 1; }
-
-/* Auswahl „eins von beiden“: zwei verbundene Knöpfe, der gewählte ist umrandet */
+/* Aussehen von Schaltern, Auswahlen, Reglern und Bedienfeld: shared/bedienung.css */
+.knopf.schalter { justify-content: flex-start; }
 .wahl { display: flex; }
 .wahl .knopf { white-space: nowrap; }
-.wahl .knopf:first-child { border-radius: var(--radius) 0 0 var(--radius); }
-.wahl .knopf:last-child { margin-left: -1px; border-radius: 0 var(--radius) var(--radius) 0; }
-.wahl .knopf[aria-pressed="true"] { z-index: 1; }
-.wahl .knopf:disabled[aria-pressed="true"] { border-color: var(--linie); box-shadow: none; }
 
 /* Funktionsterm: Eingabefeld, Beispiele und eigene Tastatur */
 .eingabe { display: flex; align-items: center; gap: 6px; height: 48px; padding: 0 12px; background: #fff; border: 1px solid var(--rand); border-radius: var(--radius); }
@@ -82,7 +71,6 @@ math { font-size: 1.12em; }
 .tastatur { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
 .tastatur .knopf { min-width: 0; padding: 0; font-size: 1.0625rem; }
 .tastatur .fertig { grid-column: span 2; }
-.tastatur .zeichen { background: #e4e8ee; }
 
 /* Nur für Vorleseprogramme */
 .ansage { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -109,11 +97,6 @@ math { font-size: 1.12em; }
 }
 
 .regler { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 44px; margin: 0; background: transparent; touch-action: none; cursor: pointer; }
-.regler::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--rand); }
-.regler::-moz-range-track { height: 6px; border-radius: 3px; background: var(--rand); }
-.regler::-webkit-slider-thumb { -webkit-appearance: none; width: 32px; height: 32px; margin-top: -13px; border: 0; border-radius: 50%; background: var(--ton, var(--tinte)); }
-.regler::-moz-range-thumb { width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--ton, var(--tinte)); }
-.regler:disabled { opacity: 0.35; cursor: default; }
 .regler:focus-visible { outline-offset: -4px; border-radius: var(--radius); }
 
 @media (prefers-reduced-motion: reduce) {
@@ -125,13 +108,12 @@ math { font-size: 1.12em; }
 .bedienung { overscroll-behavior: contain; }
 /* Ein Bereich federt nur, wenn er sich scrollen lässt. Am Touchscreen ragt deshalb immer 1 px über, auch wenn alles hineinpasst. */
 @media (hover: none) and (pointer: coarse) {
-  .bedienung { position: relative; overflow-y: auto; }
+  .bedienung { overflow-y: auto; }
   .bedienung::after { content: ""; position: absolute; top: 0; left: 0; width: 1px; height: calc(100% + 1px); pointer-events: none; }
 }
 
-/* Handy, hoch oder quer: Bedienfeld kompakter, unten etwas Luft. Der Name steht schon in der Leiste der Rahmenseite. */
+/* Handy, hoch oder quer: Bedienfeld kompakter. Der Name steht schon in der Leiste der Rahmenseite. */
 @media (max-width: 640px), (max-height: 500px) and (orientation: landscape) {
-  .applet > .bedienung { position: relative; padding-bottom: 24px; }
   .applet > .bedienung > * { flex-shrink: 0; }
   .bedienung h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .bedienung .knopf { min-width: 44px; min-height: 44px; }
