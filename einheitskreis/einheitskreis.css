@@ -48,14 +48,12 @@
   .bedienung { gap: 8px; padding: 12px; }
   .funktionen .knopf { min-height: 44px; font-size: 1.125rem; }
 }
-/* Handy hoch: Über dem Kreis ist kein Platz, deshalb steht das Winkelmaß im Bedienfeld neben „Spur löschen“:
-   Es liegt dort in der freien Hälfte der Zeile über „Zurücksetzen“ (44 px hoch, 8 px Abstand, 24 px Rand unten).
-   Werte und Zeichnung bleiben beim Blättern stehen; reicht der Platz für alles, füllt die Zeichnung den Rest. */
+/* Handy hoch: Über dem Kreis ist kein Platz, deshalb setzt das Skript das Winkelmaß im Bedienfeld neben „Spur löschen“.
+   Reicht der Platz für alles, füllt die Zeichnung den Rest, sonst scrollt das Bedienfeld. Gleiche Bedingung wie in der JS-Datei. */
 @media (max-width: 640px) and (orientation: portrait) {
-  .applet { height: auto; min-height: 100vh; min-height: 100dvh; grid-template-rows: auto minmax(max(200px, 36vh), 1fr) auto; }
-  .anzeige, .zeichnung { position: sticky; z-index: 1; background: var(--grund); }
-  .anzeige { top: 0; } .zeichnung { top: 72px; }
-  .wahl { grid-area: 3 / 1; place-self: end; position: relative; z-index: auto; isolation: isolate; width: calc(50% - 16px); margin: 0 12px 76px 0; }
+  .applet { grid-template-rows: auto minmax(max(200px, 36vh), 1fr) auto; }
+  .bedienung { overflow-y: auto; }
+  .wahl { grid-area: auto; place-self: stretch; margin: 0; }
   .wahl .knopf { flex: 1 1 auto; min-width: 0; padding: 0 4px; font-size: 0.9375rem; }
 }
 /* Geringe Höhe, z. B. Handy quer */

@@ -121,9 +121,18 @@ math { font-size: 1.12em; }
   .knopf:active { transform: none; }
 }
 
+/* Das Bedienfeld scrollt für sich und federt an beiden Enden zurück (iPhone, iPad, Mac); die Zeichnung bleibt dabei stehen. */
+.bedienung { overscroll-behavior: contain; }
+/* Ein Bereich federt nur, wenn er sich scrollen lässt. Am Touchscreen ragt deshalb immer 1 px über, auch wenn alles hineinpasst. */
+@media (hover: none) and (pointer: coarse) {
+  .bedienung { position: relative; overflow-y: auto; }
+  .bedienung::after { content: ""; position: absolute; top: 0; left: 0; width: 1px; height: calc(100% + 1px); pointer-events: none; }
+}
+
 /* Handy, hoch oder quer: Bedienfeld kompakter, unten etwas Luft. Der Name steht schon in der Leiste der Rahmenseite. */
 @media (max-width: 640px), (max-height: 500px) and (orientation: landscape) {
   .applet > .bedienung { position: relative; padding-bottom: 24px; }
+  .applet > .bedienung > * { flex-shrink: 0; }
   .bedienung h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .bedienung .knopf { min-width: 44px; min-height: 44px; }
   .applet .eingabe { height: 44px; }
