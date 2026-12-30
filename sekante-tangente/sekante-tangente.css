@@ -55,11 +55,12 @@
 .aus .wert { opacity: 0.5; }
 
 .paar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
-.wahl .knopf { padding: 0 11px; gap: 5px; }
+.halb { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.halb .knopf { padding: 0 8px; white-space: nowrap; }
+.halb .knopf.schalter { padding: 0 12px; }
+.wahl .knopf { flex: 1 1 auto; min-width: 0; gap: 5px; }
 
 .schalter.t { --ton: var(--t); } .schalter.s { --ton: var(--s); }
-.aktionen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.aktionen .knopf { padding: 0 6px; }
 
 /* Schmales Querformat, z. B. geteilter Bildschirm */
 @media (max-width: 860px) {
@@ -75,6 +76,7 @@
   .bedienung { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 28px; padding: 14px 16px; border-left: 0; border-top: 1px solid var(--linie); }
   h1 { grid-column: 1 / -1; }
   .spalte { gap: 10px; }
+  #loeschen { padding: 0 12px; }
   .tippt .spalte:first-of-type { grid-column: 1 / -1; }
 }
 /* Handy: Die Zeichnung bleibt beim Blättern zu den Knöpfen sichtbar. */
