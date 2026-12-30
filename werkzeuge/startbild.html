@@ -2,15 +2,18 @@
 <html lang="de">
 <!-- Vorlage für shared/startbild.png, das Vorschaubild der Startseite beim Teilen (1200 × 630).
      Neu erzeugen: node werkzeuge/teilbilder.mjs --startbild
+     Schrift und Farben wie im Kopf der Übersicht (uebersicht/uebersicht.css).
      Alles Wichtige steht in der Mitte: WhatsApp zeigt manchmal nur das mittlere Quadrat. -->
 <meta charset="utf-8">
 <style>
-  body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #fff; color: #18202c; }
+  @font-face { font-family: Lato; font-weight: 900; font-display: block; src: url(../uebersicht/schriften/lato-900.woff2) format("woff2"); }
+  body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #eaf2fd; color: #18202c; }
   svg { position: absolute; inset: 0; }
-  p { position: absolute; left: 0; right: 0; bottom: 56px; margin: 0; text-align: center; font: 700 76px/1 system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: -0.02em; }
+  p { position: absolute; left: 0; right: 0; bottom: 66px; margin: 0; text-align: center; font: 900 74px/1 Lato, sans-serif; letter-spacing: -0.01em; }
+  b { font-weight: inherit; color: #b84e05; }
 </style>
 <svg id="bild" width="1200" height="630" viewBox="0 0 1200 630" fill="none"></svg>
-<p>Mathe erforschen</p>
+<p>Mathe <b>erforschen</b></p>
 <script>
   // Der Graph des Logos, f(x) = −x⁴ + 2x² + 1/2, im Koordinatensystem
   const ux = 150, uy = 210, ox = 600, oy = 424, f = (x) => -(x ** 4) + 2 * x * x + 0.5;
@@ -23,10 +26,11 @@
     d += `${d ? 'L' : 'M'}${X(x).toFixed(1)} ${Y(f(x)).toFixed(1)}`; }
   document.getElementById('bild').innerHTML = `
     <clipPath id="oben"><path d="M0 0H1200V${oy}H0z"/></clipPath>
+    <path d="M0 0H1200V${oy}H0z" fill="#fff"/>
     <path d="${gitter}" stroke="#e6e9ee" stroke-width="2"/>
     <path d="${d}Z" fill="#b9d3f5" clip-path="url(#oben)"/>
     <path d="${d}" stroke="#18202c" stroke-width="16" stroke-linejoin="round" clip-path="url(#oben)"/>
     <path d="M0 ${oy}H1200M${ox} 0V${oy}" stroke="#18202c" stroke-width="3"/>
-    <circle cx="${X(1)}" cy="${Y(1.5)}" r="25" fill="#c2560b" stroke="#fff" stroke-width="9"/>`;
+    <circle cx="${X(1)}" cy="${Y(1.5)}" r="25" fill="#b84e05" stroke="#fff" stroke-width="9"/>`;
 </script>
 </html>
