@@ -1,7 +1,7 @@
 /* Schriftgrößen und Abstände für alle Applets, eingebunden nach shared/bedienung.css.
    Abstände: 8 px gehört zusammen, --block trennt. Schriften haben Rollen statt eigener Größen je Applet. */
 :root {
-  --block: 16px; --innen: 8px;
+  --block: 16px; --innen: 8px; --luft: 8px;
   --t-term: 1.625rem;   /* der Term im Kopf */
   --t-neben: 1.125rem;  /* zweite Zeile im Kopf, Titel, Wert in der Reglerzeile */
   --t-wert: 1.25rem;    /* Wert über dem Regler, Messwerte im Kopf */
@@ -20,6 +20,8 @@
 .knopf.schalter { gap: 8px; }
 .eingabe { gap: 8px; padding: 0 16px; }
 .tastatur { gap: 8px; }
+/* Feine Linie zwischen Abschnitten; --luft kommt oben und unten zum Abstand der Zeilen dazu */
+.trenner { flex: none; height: 1px; margin: var(--luft) 0; border: 0; background: rgb(24 32 44 / 0.13); }
 .fehler, .breite { font-size: var(--t-klein); line-height: 16px; }
 .aktionen { margin-top: 0; }
 
