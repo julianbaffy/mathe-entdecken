@@ -313,7 +313,7 @@
     c.strokeStyle = 'rgba(255,255,255,0.9)'; c.lineWidth = 4 * m; c.strokeText(t, x, y);
     c.fillStyle = farbe; c.fillText(t, x, y);
   }
-  /* Der Ausschnitt der Lupe im großen Bild, mit Linien hinüber zur Lupe */
+  /* Der Ausschnitt der Lupe im großen Bild, mit Linien zu den nächsten Ecken der Lupe */
   function rahmen(v, y) {
     const feld = $('lupenfeld'), grund = graph.parentElement, ecke = { x: feld.offsetLeft - grund.offsetLeft, y: feld.offsetTop - grund.offsetTop };
     const c = v.c, a = px(v, z.x), b = py(v, y), klein = Math.min(l.w, l.h) / z.zoom < 26 * m;
@@ -324,7 +324,10 @@
     c.stroke();
     c.strokeStyle = '#c3cbd6'; c.lineWidth = 1.5 * m;
     c.beginPath();
-    if (a + bw < v.w) { c.moveTo(a + (klein ? 0 : bw), b - bh); c.lineTo(ecke.x, ecke.y); c.moveTo(a + (klein ? 0 : bw), b + bh); c.lineTo(ecke.x, ecke.y + feld.offsetHeight); }
+    if (ecke.y >= v.h) { // Lupe unter der Zeichnung: untere Ecken des Ausschnitts zu den oberen der Lupe
+      const unten = b + (klein ? 0 : bh);
+      if (b + bh < v.h) { c.moveTo(a - bw, unten); c.lineTo(ecke.x, ecke.y); c.moveTo(a + bw, unten); c.lineTo(ecke.x + feld.offsetWidth, ecke.y); }
+    } else if (a + bw < v.w) { c.moveTo(a + (klein ? 0 : bw), b - bh); c.lineTo(ecke.x, ecke.y); c.moveTo(a + (klein ? 0 : bw), b + bh); c.lineTo(ecke.x, ecke.y + feld.offsetHeight); }
     c.stroke();
   }
   function massstab(s) {
