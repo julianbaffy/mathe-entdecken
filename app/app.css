@@ -60,10 +60,9 @@ body:has(.klappmenue[open])::after { opacity: 1; transition-duration: 200ms; }
 .leiste .mehr { display: none; }
 .leiste .mehr svg { stroke-width: 3.2; }
 .eintraege a, .eintraege button {
-  display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border: 0; border-radius: var(--radius); background: none;
+  display: flex; align-items: center; min-height: 48px; padding: 0 12px; border: 0; border-radius: var(--radius); background: none;
   color: var(--tinte); font: 400 1rem var(--schrift); text-align: left; text-decoration: none; cursor: pointer; touch-action: manipulation; transition: background-color 140ms ease;
 }
-.eintraege svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .eintraege a:active, .eintraege button:active { background: #d0e0f7; }
 @media (hover: hover) and (pointer: fine) { .eintraege a:hover, .eintraege button:hover { background: var(--flaeche); } }
 .eintraege :focus-visible { outline-offset: -3px; }
@@ -112,6 +111,15 @@ body:has(.klappmenue[open])::after { opacity: 1; transition-duration: 200ms; }
   .leiste nav, .leiste .infoknopf, .leiste .teilen { display: none; }
   .leiste .mehr { display: inline-flex; }
 }
+/* Handy: größere Schrift und Icons bei gleicher Höhe der Leiste. Oben stehen nur Icons und „Alle“, die Wörter dazu stehen im Menü. */
+@media (max-width: 600px) {
+  .leiste { gap: 2px; font-size: 1.0625rem; }
+  .leiste a, .leiste button { min-width: 48px; }
+  .leiste svg { width: 22px; height: 22px; }
+  .titel { padding: 0 2px; font-size: 1rem; }
+  .eintraege a, .eintraege button { font-size: 1.0625rem; }
+}
+@media (max-width: 350px) { .titel { font-size: 0.9375rem; } }
 
 /* Übergang Karte ↔ Applet, gleich in uebersicht.css und app.css */
 @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
