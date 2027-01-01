@@ -113,10 +113,13 @@ body:has(.klappmenue[open])::after { opacity: 1; transition-duration: 200ms; }
 }
 /* Handy: größere Schrift und Icons bei gleicher Höhe der Leiste. Oben stehen nur Icons und „Alle“, die Wörter dazu stehen im Menü. */
 @media (max-width: 600px) {
-  .leiste { gap: 2px; font-size: 1.0625rem; }
-  .leiste a, .leiste button { min-width: 48px; }
+  .leiste { gap: 0; font-size: 1.0625rem; }
+  /* Abstände nach dem Sichtbaren: Der Pfeil steht dicht an „Alle“; Titel, Vollbild und drei Punkte haben gleich viel Luft. */
+  .leiste .zurueck { gap: 1px; }
+  .leiste .mehr { position: relative; min-width: 40px; }
+  .leiste .mehr::after { content: ""; position: absolute; inset: 0 -8px 0 0; } /* tippbar bis zum Bildschirmrand */
   .leiste svg { width: 22px; height: 22px; }
-  .titel { padding: 0 2px; font-size: 1rem; }
+  .titel { padding: 0 18px 0 10px; font-size: 1rem; }
   .eintraege a, .eintraege button { font-size: 1.0625rem; }
 }
 @media (max-width: 350px) { .titel { font-size: 0.9375rem; } }
