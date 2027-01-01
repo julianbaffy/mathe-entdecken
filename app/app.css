@@ -116,10 +116,10 @@ body:has(.klappmenue[open])::after { opacity: 1; transition-duration: 200ms; }
   .leiste { gap: 0; font-size: 1.0625rem; }
   /* Abstände nach dem Sichtbaren: Der Pfeil steht dicht an „Alle“; Titel, Vollbild und drei Punkte haben gleich viel Luft. */
   .leiste .zurueck { gap: 1px; }
-  .leiste .mehr { position: relative; min-width: 40px; }
-  .leiste .mehr::after { content: ""; position: absolute; inset: 0 -8px 0 0; } /* tippbar bis zum Bildschirmrand */
+  .leiste .mehr { position: relative; min-width: 42px; margin-right: -3px; }
+  .leiste .mehr::after { content: ""; position: absolute; inset: 0 -5px 0 0; } /* tippbar bis zum Bildschirmrand */
   .leiste svg { width: 22px; height: 22px; }
-  .titel { padding: 0 18px 0 10px; font-size: 1rem; }
+  .titel { padding: 0 20px 0 10px; font-size: 1rem; }
   .eintraege a, .eintraege button { font-size: 1.0625rem; }
 }
 @media (max-width: 350px) { .titel { font-size: 0.9375rem; } }
