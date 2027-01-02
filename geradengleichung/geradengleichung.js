@@ -155,10 +155,11 @@
   /* ---------- Zeichnen ---------- */
   const graph = $('graph');
   let g = { w: 0, h: 0, u: 1, m: 1 }, bild = 0;
-  let mitte = 0; // y-Wert in der Bildmitte
+  let mitteX = 0, mitte = 0; // x- und y-Wert in der Bildmitte
+  let sicht = null; // selbst gewählte Ansicht { x, y, zoom }, sonst passt sich der Ausschnitt an
   // Schritte der Treppe, links von der y-Achse negativ. Ohne Punkt und bei x = 0 zeigt ein Schritt nach rechts, was m bedeutet.
   const schritte = () => z.x || 1;
-  let gezeigt = { m: z.m, b: z.b, n: 1, p: null }; // p: Stelle von P // zuletzt gezeichneter Stand, von dort geht jede Bewegung weiter
+  let gezeigt = { m: z.m, b: z.b, n: 1, p: null }; // p: Stelle von P, blick: Ausschnitt; zuletzt gezeichneter Stand, von dort geht jede Bewegung weiter
   let belegt = []; // Flächen von Pfeilen und Beschriftungen, denen weitere Beschriftungen ausweichen
 
   function messe() {
@@ -180,38 +181,43 @@
     zeichne(performance.now());
   }
   function male() { if (!bild) bild = requestAnimationFrame(zeichne); }
-  const X = (x) => g.w / 2 + x * g.u;
+  const X = (x) => g.w / 2 + (x - mitteX) * g.u;
   const Y = (y) => g.h / 2 - (y - mitte) * g.u;
   /* Bestimmt Maßstab und Bildmitte. Läge das Ende der Treppe außerhalb, rückt der Ausschnitt gerade so weit mit.
      Passt sie mit der x-Achse nicht ins Bild oder neben ihr die Beschriftung nicht, wird die Einheit kleiner. */
+  const einheit = () => Math.min(g.w / 14, g.h / 14.6);
   function ausschnitt({ m, b, n }) {
-    g.u = Math.min(g.w / 14, g.h / 14.6);
-    mitte = 0;
-    if (!z.pfeile && z.x === null) return;
+    let u = einheit();
+    if (sicht) return { x: sicht.x, y: sicht.y, u: u * sicht.zoom };
+    if (!z.pfeile && z.x === null) return { x: 0, y: 0, u };
     const ende = m * n + b, hoehe = Math.max(0, b, ende) - Math.min(0, b, ende), luft = 34 * g.m; // oben und unten frei für „y“ und Beschriftungen
     const breit = (g.w / 2 - (n < 0 ? 117 : 95) * g.m) / Math.abs(n || 1);
-    g.u = Math.min(g.u, (g.h - 2 * luft) / Math.max(hoehe, 1), Math.max(breit, Math.min(0.6 * g.u, (g.w / 2 - 12 * g.m) / Math.abs(n || 1))));
-    const rand = (g.h / 2 - luft) / g.u;
-    mitte = Math.max(0, ende - rand) + Math.min(0, ende + rand);
+    u = Math.min(u, (g.h - 2 * luft) / Math.max(hoehe, 1), Math.max(breit, Math.min(0.6 * u, (g.w / 2 - 12 * g.m) / Math.abs(n || 1))));
+    const rand = (g.h / 2 - luft) / u;
+    return { x: 0, y: Math.max(0, ende - rand) + Math.min(0, ende + rand), u };
   }
-  const wertY = (p, i) => Y(p.m * ((i - g.w / 2) / g.u) + p.b);
+  const xBei = (i) => (i - g.w / 2) / g.u + mitteX;
+  const yBei = (i) => (g.h / 2 - i) / g.u + mitte;
+  const wertY = (p, i) => Y(p.m * xBei(i) + p.b);
 
   function zeichne(jetzt) {
     bild = 0;
     if (!g.w) return;
     const ziel = { m: z.m, b: z.b, n: schritte(), p: z.x };
+    ziel.blick = ausschnitt(ziel);
     let s = ziel;
     if (z.anim) {
       const t = Math.min(1, Math.max(0, (jetzt - z.anim.start) / 280)), k = 1 - (1 - t) ** 3, v = z.anim.von;
       s = { m: v.m + (z.m - v.m) * k, b: v.b + (z.b - v.b) * k, n: v.n + (ziel.n - v.n) * k, p: z.x === null || v.p === null ? z.x : v.p + (z.x - v.p) * k };
+      s.blick = Object.fromEntries(['x', 'y', 'u'].map((i) => [i, v.blick[i] + (ziel.blick[i] - v.blick[i]) * k]));
       if (t < 1) male(); else { z.anim = null; s = ziel; }
     }
     gezeigt = s;
-    ausschnitt(s);
+    ({ x: mitteX, y: mitte, u: g.u } = s.blick);
     const c = g.c, m = g.m;
     c.clearRect(0, 0, g.W, g.H);
     c.lineJoin = c.lineCap = 'round';
-    belegt = [];
+    belegt = sicht ? [knopfFlaeche()] : [];
     achsen(c);
     c.strokeStyle = F.tinte; c.lineWidth = 3.5 * m;
     c.beginPath(); c.moveTo(-9, wertY(s, -9)); c.lineTo(g.W + 9, wertY(s, g.W + 9)); c.stroke();
@@ -222,11 +228,17 @@
     if (s.p !== null) lote(c, s);
     achsenzahlen(c); // zuletzt, damit keine Zahl durchgestrichen wird
   }
+  // Beschriftungen weichen auch dem Knopf „Ansicht zurücksetzen“ aus.
+  function knopfFlaeche() {
+    const k = $('ansicht');
+    return [k.offsetLeft - 4, k.offsetTop - 4, k.offsetLeft + k.offsetWidth + 4, k.offsetTop + k.offsetHeight + 4];
+  }
   // Lote von P auf die Achsen: Dort lassen sich die Koordinaten ablesen. Pfeile und Beschriftungen bleiben frei.
   function lote(c, { m, b, p }) {
     const x = X(p), y = Y(m * p + b);
     c.save();
-    for (const [l, o, r, u] of belegt) { c.beginPath(); c.rect(0, 0, g.W, g.H); c.rect(l, o, r - l, u - o); c.clip('evenodd'); }
+    const quert = (k) => trifft(k, [x - 2, Math.min(y, Y(0)), x + 2, Math.max(y, Y(0))]) || trifft(k, [Math.min(x, X(0)), y - 2, Math.max(x, X(0)), y + 2]);
+    for (const [l, o, r, u] of belegt.filter(quert)) { c.beginPath(); c.rect(0, 0, g.W, g.H); c.rect(l, o, r - l, u - o); c.clip('evenodd'); }
     c.strokeStyle = F.grau; c.lineWidth = 2 * g.m; c.setLineDash([6 * g.m, 5 * g.m]); c.lineCap = 'butt';
     c.beginPath(); c.moveTo(x, y); c.lineTo(x, Y(0));
     if (zehntel(m) && Math.abs(y - Y(0)) > 1) { c.moveTo(x, y); c.lineTo(X(0), y); } // sonst läge es auf der Geraden oder der Achse
@@ -283,12 +295,20 @@
     schreibe(c, text, beste.x, beste.y, f, beste.al);
   }
 
+  // Abstand der Zahlen an den Achsen und der Gitterlinien, passend zur Vergrößerung
+  function teilung() {
+    const passt = (s) => s * g.u >= (s === 1 || s === 2 ? 34 : 50);
+    const zahlen = [0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50].find(passt) || 100;
+    return { zahlen, gitter: String(zahlen).includes('2') ? zahlen / 2 : zahlen };
+  }
+  const vielfache = (von, bis, s) => { const l = []; for (let k = Math.ceil(von / s); k * s <= bis; k++) l.push(k); return l; };
+
   function achsen(c) {
-    const nx = Math.ceil((g.W - g.w / 2) / g.u), ny = Math.ceil((g.H - g.h / 2) / g.u + Math.abs(mitte)), kante = (p) => Math.round(p) + 0.5, l = 11 * g.m;
+    const { gitter: s } = teilung(), kante = (p) => Math.round(p) + 0.5, l = 11 * g.m;
     c.strokeStyle = 'rgba(24,32,44,0.12)'; c.lineWidth = 1;
     c.beginPath();
-    for (let k = -nx; k <= nx; k++) { c.moveTo(kante(X(k)), 0); c.lineTo(kante(X(k)), g.H); }
-    for (let k = -ny; k <= ny; k++) { c.moveTo(0, kante(Y(k))); c.lineTo(g.W, kante(Y(k))); }
+    for (const k of vielfache(xBei(0), xBei(g.W), s)) { c.moveTo(kante(X(k * s)), 0); c.lineTo(kante(X(k * s)), g.H); }
+    for (const k of vielfache(yBei(g.H), yBei(0), s)) { c.moveTo(0, kante(Y(k * s))); c.lineTo(g.W, kante(Y(k * s))); }
     c.stroke();
     c.strokeStyle = c.fillStyle = F.tinte; c.lineWidth = 1.5 * g.m;
     c.beginPath(); c.moveTo(0, Y(0)); c.lineTo(g.w - 3, Y(0)); c.moveTo(X(0), g.H); c.lineTo(X(0), 3); c.stroke();
@@ -296,21 +316,27 @@
   }
 
   function achsenzahlen(c) {
-    const m = g.m, nx = Math.ceil(g.w / 2 / g.u), ny = Math.ceil(g.h / 2 / g.u + Math.abs(mitte)), weite = g.u < 34 ? 2 : 1;
+    const m = g.m, { zahlen: s } = teilung(), text = (k) => zahl(hundertstel(k * s));
+    // Liegt eine Achse außerhalb des Bildes, stehen ihre Zahlen am Rand.
+    const unten = Math.max(12 * m, Math.min(g.h - 14 * m, Y(0) + 15 * m)), oben = Y(0) > 30 * m && Y(0) < g.h ? Y(0) - 14 * m : unten;
+    const rechts = X(0) < 40 * m, spalte = rechts ? Math.max(6 * m, X(0) + 10 * m) : Math.min(g.w - 8 * m, X(0) - 8 * m);
     // Eine verdeckte Zahl rückt auf die andere Seite der Achse oder entfällt; neben ihrer Stelle wäre sie falsch.
     const zeige = (text, orte) => {
       const ort = orte.find(([x, y, al]) => { const k = kiste(c, text, x, y, al, 15); k[0] -= 4 * m; k[2] += 4 * m; return !belegt.some((b) => trifft(k, b)); });
       if (ort) schreibe(c, text, ort[0], ort[1], F.tinte, ort[2]);
     };
     schrift(c, '500', 15);
-    for (let k = -nx; k <= nx; k++) {
-      const x = X(k), y = Y(0) + 15 * m;
-      if (k && k % weite === 0 && x > 14 * m && x < g.w - 30 * m) zeige(zahl(k), [[x, y, 'center'], [x, Y(0) - 14 * m, 'center']]);
+    for (const k of vielfache(xBei(0), xBei(g.w), s)) {
+      const x = X(k * s);
+      if (k && x > 14 * m && x < g.w - 30 * m) zeige(text(k), [[x, unten, 'center'], [x, oben, 'center']]);
     }
-    for (let k = -ny; k <= ny; k++) if (k && k % weite === 0 && Y(k) > 28 * m && Y(k) < g.h - 12 * m) zeige(zahl(k), [[X(0) - 8 * m, Y(k), 'right'], [X(0) - 14 * m, Y(k), 'right']]);
+    for (const k of vielfache(yBei(g.h), yBei(0), s)) {
+      const y = Y(k * s);
+      if (k && y > 28 * m && y < g.h - 12 * m) zeige(text(k), [[spalte, y, rechts ? 'left' : 'right'], [spalte + (rechts ? 6 : -6) * m, y, rechts ? 'left' : 'right']]);
+    }
     schrift(c, 'italic 500', 18);
-    schreibe(c, 'x', g.w - 12 * m, Y(0) + 17 * m, F.tinte, 'center');
-    schreibe(c, 'y', X(0) - 16 * m, 12 * m, F.tinte, 'center');
+    if (Y(0) > 0 && Y(0) < g.h) schreibe(c, 'x', g.w - 12 * m, Y(0) + (Y(0) < g.h - 28 * m ? 17 : -17) * m, F.tinte, 'center');
+    if (X(0) > 0 && X(0) < g.w) schreibe(c, 'y', X(0) + (X(0) > 28 * m ? -16 : 16) * m, 12 * m, F.tinte, 'center');
   }
 
   function spitze(c, x, y, rx, ry, l, b) {
@@ -335,6 +361,11 @@
   /* b führt vom Ursprung zum Schnittpunkt mit der y-Achse. Von dort führt eine Treppe zum gewählten Punkt:
      je Schritt 1 nach rechts und m nach oben, links der y-Achse 1 nach links und m zurück.
      Zeichnet die Pfeile und gibt ihre Beschriftungen mit möglichen Stellen zurück, die wichtigsten zuerst. */
+  // Mitte des Teils, der im Bild liegt
+  function halb(p, q) {
+    const im = (y) => Math.max(20 * g.m, Math.min(g.h - 20 * g.m, y));
+    return im(p) === im(q) ? (p + q) / 2 : (im(p) + im(q)) / 2;
+  }
   function pfeile(c, { m: steigung, b, n }) {
     const m = g.m, px = g.u < 26 ? 14 : 17, t = [], einser = [];
     const seite = n < 0 ? -1 : 1, r = steigung * seite < 0 ? -1 : 1, hoehe = (x) => Y(steigung * x + b);
@@ -351,7 +382,7 @@
         const xs = X(x1) + seite * 12 * m, wert = hundertstel(teil * steigung), lang = `${zahl(teil)} · m = ${zahl(wert)}`;
         const platz = (seite > 0 ? g.w - xs : xs) - c.measureText(lang).width * (px + 1) / (px - 1) - 4 * m;
         const text = voll ? ganz : g.u < 28 * m || platz < 0 ? mitZeichen(wert) : lang;
-        const ym = r * Math.max(r * (y0 + y1) / 2, r * (y1 + r * 16 * m)); // bei kurzen Pfeilen weg von der Geraden
+        const ym = r * Math.max(r * halb(y0, y1), r * (y1 + r * 16 * m)); // bei kurzen Pfeilen weg von der Geraden
         t.unshift([text, F.m, px + 1, [[xs, ym, al], [xs, ym + r * 8 * m, al], [X(x1), y0 + r * 18 * m, seite > 0 ? 'right' : 'left']], true]);
         const xe = X((x0 + x1) / 2) - seite * 2 * m;
         const weg = mitZeichen(voll ? seite : teil);
@@ -361,7 +392,7 @@
     }
     if (zehntel(b)) {
       pfeil(c, X(0), Y(0), X(0), Y(b), F.b);
-      const links = X(0) - 11 * m, y = Y(b / 2);
+      const links = X(0) - 11 * m, y = halb(Y(0), Y(b));
       einser.push([`b = ${zahl(zehntel(b))}`, F.b, px + 1, [[X(0) + 11 * m, y, 'left'], [links, y, 'right'], [links - 16 * m, y, 'right'], [links, Y(0) + (b > 0 ? 16 : -14) * m, 'right']]]);
     }
     return [...t, ...einser];
@@ -420,25 +451,82 @@
   }
   $('tabelle').addEventListener('click', (ev) => {
     const zelle = ev.target.closest('td');
-    if (zelle) waehle(STELLEN[zelle.cellIndex - 1]);
+    if (!zelle) return;
+    const x = STELLEN[zelle.cellIndex - 1];
+    holeInsBild(x, z.m * x + z.b);
+    waehle(x);
   });
   // Stelle auf der Geraden, die dem Tipp am nächsten liegt, in Zehnteln; neben der Geraden undefined
   function getroffen(ev) {
-    const { m, b } = gezeigt, x = (ev.offsetX - g.w / 2) / g.u, y = (g.h / 2 - ev.offsetY) / g.u + mitte;
+    const { m, b } = gezeigt, x = xBei(ev.offsetX), y = yBei(ev.offsetY);
     if (Math.abs(m * x + b - y) / Math.hypot(1, m) * g.u > 24 * g.m) return undefined;
     const fuss = (x + m * (y - b)) / (1 + m * m), ganz = Math.round(fuss);
     // Die Punkte der Tabelle sind leichter zu treffen.
     if (z.tabelle && STELLEN.includes(ganz) && Math.abs(fuss - ganz) * Math.hypot(1, m) * g.u < 10 * g.m) return ganz || 0;
-    return zehntel(fuss);
+    return zehntel(Math.max(-20, Math.min(20, fuss)));
   }
   // Ein Tipp auf die Gerade setzt P, ein Tipp daneben entfernt P. Regler und Schalter lassen P stehen, es wandert mit der Geraden.
   document.querySelector('.buehne').addEventListener('click', (ev) => {
-    if ($('tabelle').contains(ev.target)) return;
+    if (gezogen || ev.target.closest('#tabelle, button')) return;
     const x = ev.target === graph ? getroffen(ev) : undefined;
     if (x === undefined) entferneP(); else waehle(x);
   });
   addEventListener('keydown', (ev) => { if (ev.key === 'Escape') entferneP(); });
-  graph.addEventListener('pointermove', (ev) => { if (ev.pointerType === 'mouse') graph.style.cursor = getroffen(ev) === undefined ? '' : 'pointer'; });
+
+  /* ---------- Ansicht: mit einem Finger verschieben, mit zweien oder dem Mausrad zoomen ---------- */
+  const finger = new Map();
+  let gezogen = false; // erst nach ein paar Pixeln, damit ein Tipp ein Tipp bleibt
+  addEventListener('pointerdown', () => { if (!finger.size) gezogen = false; }, true);
+  graph.addEventListener('pointerdown', (ev) => {
+    if (finger.size >= 2 || ev.button) return;
+    graph.setPointerCapture(ev.pointerId);
+    finger.set(ev.pointerId, { x: ev.offsetX, y: ev.offsetY });
+    if (finger.size > 1) gezogen = true;
+  });
+  graph.addEventListener('pointermove', (ev) => {
+    if (!finger.has(ev.pointerId)) {
+      if (ev.pointerType === 'mouse') graph.classList.toggle('trifft', getroffen(ev) !== undefined);
+      return;
+    }
+    const ort = { x: ev.offsetX, y: ev.offsetY }, start = finger.get(ev.pointerId);
+    if (!gezogen) {
+      if (Math.hypot(ort.x - start.x, ort.y - start.y) < (ev.pointerType === 'mouse' ? 4 : 10)) return;
+      gezogen = true;
+      graph.classList.add('zieht');
+      finger.set(ev.pointerId, ort); // ab hier folgt das Bild, ohne zu springen
+      return;
+    }
+    const lage = () => { const [p, q = p] = [...finger.values()]; return { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2, d: Math.hypot(p.x - q.x, p.y - q.y) }; };
+    const vor = lage();
+    finger.set(ev.pointerId, ort);
+    const nach = lage();
+    zoome(vor, nach, finger.size > 1 && vor.d > 10 && nach.d > 10 ? nach.d / vor.d : 1);
+  });
+  for (const art of ['pointerup', 'pointercancel']) graph.addEventListener(art, (ev) => { finger.delete(ev.pointerId); graph.classList.remove('zieht'); });
+  graph.addEventListener('wheel', (ev) => {
+    ev.preventDefault();
+    const p = { x: ev.offsetX, y: ev.offsetY };
+    zoome(p, p, Math.exp(-Math.max(-60, Math.min(60, ev.deltaY)) * 0.003));
+  }, { passive: false });
+  const begrenzt = (v, l) => Math.max(-l, Math.min(l, v));
+  // Was bei p lag, liegt danach bei q, um den Faktor k vergrößert.
+  function zoome(p, q, k) {
+    if (!g.w || (k === 1 && p.x === q.x && p.y === q.y)) return;
+    const jetzt = g.u / einheit(), zoom = Math.max(Math.min(0.4, jetzt), Math.min(8, jetzt * k));
+    const x = xBei(p.x), y = yBei(p.y), u = einheit() * zoom;
+    z.anim = null;
+    sicht = { x: begrenzt(x - (q.x - g.w / 2) / u, 20), y: begrenzt(y + (q.y - g.h / 2) / u, 20), zoom };
+    ({ x: mitteX, y: mitte } = sicht); g.u = u; // die nächste Bewegung kann noch vor dem Zeichnen kommen
+    $('ansicht').hidden = false;
+    male();
+  }
+  // In einer selbst gewählten Ansicht rückt ein Punkt der Tabelle gerade so weit herein, dass er zu sehen ist.
+  function holeInsBild(x, y) {
+    if (!sicht) return;
+    const u = einheit() * sicht.zoom, rx = Math.max(0, g.w / 2 - 48 * g.m) / u, ry = Math.max(0, g.h / 2 - 56 * g.m) / u;
+    sicht = { ...sicht, x: Math.max(x - rx, Math.min(x + rx, sicht.x)), y: Math.max(y - ry, Math.min(y + ry, sicht.y)) };
+  }
+  $('ansicht').addEventListener('click', () => { sicht = null; $('ansicht').hidden = true; bewege({}); });
   addEventListener('hashchange', () => { lies(); ohneP = null; texte(); zeigeSpalte(z.x); messe(); });
   addEventListener('resize', messe);
   handyQuer.addEventListener('change', () => { ordne(); messe(); });

@@ -17,7 +17,10 @@
 .punkt { font-weight: 550; }
 
 .zeichnung { position: relative; min-height: 0; }
-.zeichnung canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.zeichnung canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.zeichnung canvas.trifft { cursor: pointer; }
+.zeichnung canvas.zieht { cursor: grabbing; }
+.ansicht { position: absolute; }
 
 /* ---------- Wertetabelle: unter der Zeichnung, am Handy quer im Bedienfeld ---------- */
 /* Fünf Spalten sind ganz zu sehen, die übrigen erreicht man durch Wischen. Am Rand schauen die nächsten ein Stück hervor (--rest). */

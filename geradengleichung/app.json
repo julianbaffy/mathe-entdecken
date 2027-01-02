@@ -11,7 +11,7 @@
   "published": "2027-01-02",
   "stand": "2027-01-02",
   "info": {
-    "text": "Mit zwei Schiebereglern lässt sich entdecken, wie m und b den Verlauf einer Geraden verändern. Auf Wunsch zeigen Pfeile im Koordinatensystem ihre Bedeutung: b führt vom Ursprung zum Schnittpunkt mit der y-Achse, m zeigt die Änderung bei einem Schritt nach rechts. Tippt man auf die Gerade oder in eine Spalte der Wertetabelle, erscheint dort ein Punkt P mit seinen Koordinaten, und die Pfeile führen Schritt für Schritt wie eine Treppe zu ihm. Die Wertetabelle zeigt zu festen x-Werten die Rechnung, in der m und b dieselben Farben haben wie in der Gleichung und an den Pfeilen. Alle Einstellungen werden in der URL gespeichert, sodass sie beim Teilen erhalten bleiben.",
+    "text": "Mit zwei Schiebereglern lässt sich entdecken, wie m und b den Verlauf einer Geraden verändern. Auf Wunsch zeigen Pfeile im Koordinatensystem ihre Bedeutung: b führt vom Ursprung zum Schnittpunkt mit der y-Achse, m zeigt die Änderung bei einem Schritt nach rechts. Tippt man auf die Gerade oder in eine Spalte der Wertetabelle, erscheint dort ein Punkt P mit seinen Koordinaten, und die Pfeile führen Schritt für Schritt wie eine Treppe zu ihm. Das Koordinatensystem lässt sich verschieben und zoomen. Die Wertetabelle zeigt zu festen x-Werten die Rechnung, in der m und b dieselben Farben haben wie in der Gleichung und an den Pfeilen. Alle Einstellungen werden in der URL gespeichert, sodass sie beim Teilen erhalten bleiben.",
     "fragen": [
       "Stelle eine fallende Gerade ein, die die y-Achse bei 3 schneidet.",
       "Um wie viel ändert sich der y-Wert in der Wertetabelle von Spalte zu Spalte? Vergleiche mit m.",
