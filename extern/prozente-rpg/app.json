@@ -1,0 +1,17 @@
+{
+  "titel": "Prozentrechnung als Rollenspiel",
+  "kurz": "Eigene Lösungen zum analogen Rollenspiel-Material digital kontrollieren.",
+  "beschreibung": "Prozentrechnung als Rollenspiel: Waffen, Rüstung und Zaubergegenstände kombinieren, den Schaden berechnen und das Ergebnis überprüfen.",
+  "autor": ["J. Baldauf"],
+  "stufen": [7],
+  "thema": "Zahlen und Rechnen",
+  "schlagwoerter": ["Prozente", "Prozentrechnung", "Prozentwert", "Prozentsatz", "Grundwert", "Wachstumsfaktor", "prozentuale Veränderung", "Zinseszins", "Zinsen", "Rollenspiel", "RPG", "Spiel", "Fantasy", "Schadensrechner"],
+  "bild": "vorschau.webp",
+  "lizenz": "MIT",
+  "url": "https://julianbaffy.github.io/prozente-rpg-engine/web/",
+  "published": "2027-01-01",
+  "stand": "2027-01-01",
+  "info": {
+    "text": "Die Anwendung gehört zu umfangreichem analogem Material. Mit diesem digitalen Tool können individuelle Lösungen kontrolliert werden. Lernende stellen aus Waffen, Rüstungen und Zaubergegenständen eine Ausrüstung zusammen und berechnen mit Prozenten, wie viel Schaden sie pro Angriff macht. Der Schadensrechner zeigt das Ergebnis Schritt für Schritt, sodass sie ihre eigene Rechnung überprüfen können. Der Rechenweg lässt sich umschalten: zuerst mit dem Bonus (Prozentwert), später mit dem Faktor. Gegner mit Widerständen und Waffen, deren Schaden mit jedem Angriff wächst, führen bis zum Zinseszins. Die Ausrüstung wird in der URL gespeichert und lässt sich so als Link weitergeben."
+  }
+}
