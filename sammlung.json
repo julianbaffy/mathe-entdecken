@@ -12,6 +12,7 @@
     "Stochastik"
   ],
   "links": [
+    { "text": "Über die Seite", "url": "ueber/" },
     { "text": "Impressum & Datenschutz", "url": "impressum/" }
   ]
 }

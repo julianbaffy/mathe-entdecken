@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { BREITE, HOEHE, teilbild } from './teilbilder.mjs';
 
 const WURZEL = resolve(process.env.SAMMLUNG_WURZEL || join(dirname(fileURLToPath(import.meta.url)), '..'));
-const KEINE_APPS = new Set(['shared', 'uebersicht', 'app', 'impressum', 'datenschutz', 'werkzeuge', 'extern', 'node_modules']);
+const KEINE_APPS = new Set(['shared', 'uebersicht', 'app', 'impressum', 'datenschutz', 'ueber', 'werkzeuge', 'extern', 'node_modules']);
 const PFLICHT = ['titel', 'kurz', 'autor', 'stufen', 'thema', 'schlagwoerter', 'bild', 'published', 'stand'];
 const ERLAUBT = new Set([...PFLICHT, 'lizenz', 'url', 'ausschnitt', 'beschreibung', 'info']);
 const AUSSCHNITTE = ['oben', 'mitte', 'unten'];
@@ -232,6 +232,7 @@ async function schreibeVorschau(ziel) {
   ergaenze(join('app', 'index.html'), { titel, kurz, pfad: '', ohneSuche: true, ...START }); // ohne ?id= leer
   const recht = { titel: `Impressum & Datenschutz – ${titel}`, kurz: kurzVon('impressum'), pfad: 'impressum/', ...START };
   for (const ordner of ['impressum', 'datenschutz']) ergaenze(join(ordner, 'index.html'), recht); // datenschutz/ leitet nur weiter
+  ergaenze(join('ueber', 'index.html'), { titel: `Über die Seite – ${titel}`, kurz: kurzVon('ueber'), pfad: 'ueber/', ...START });
 }
 
 /* ---------- Sitemap für Suchmaschinen ---------- */
@@ -239,7 +240,7 @@ async function schreibeVorschau(ziel) {
    mit ihrer Adresse im Rahmen. Verlinkte Apps aus extern/ gehören zu anderen Websites und fehlen hier. */
 function schreibeSitemap(ziel) {
   const eigene = apps.filter((a) => !a.extern);
-  const seiten = [{ pfad: '', stand: eigene.map((a) => a.stand).sort().at(-1) }, ...eigene.map((a) => ({ pfad: a.seite, stand: a.stand }))];
+  const seiten = [{ pfad: '', stand: eigene.map((a) => a.stand).sort().at(-1) }, { pfad: 'ueber/' }, ...eigene.map((a) => ({ pfad: a.seite, stand: a.stand }))];
   const eintrag = (s) => `  <url>\n    <loc>${geschuetzt(new URL(s.pfad, sammlung.adresse).href)}</loc>\n${s.stand ? `    <lastmod>${s.stand}</lastmod>\n` : ''}  </url>\n`;
   writeFileSync(join(ziel, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${seiten.map(eintrag).join('')}</urlset>\n`);
   writeFileSync(join(ziel, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${new URL('sitemap.xml', sammlung.adresse).href}\n`);
@@ -252,7 +253,7 @@ if (!nurPruefen) {
     rmSync(ziel, { recursive: true, force: true });
     mkdirSync(ziel);
     const filter = (p) => !basename(p).startsWith('.');
-    for (const o of ['index.html', 'favicon.ico', 'shared', 'uebersicht', 'app', 'impressum', 'datenschutz', ...appOrdner]) cpSync(join(WURZEL, o), join(ziel, o), { recursive: true, filter });
+    for (const o of ['index.html', 'favicon.ico', 'shared', 'uebersicht', 'app', 'impressum', 'datenschutz', 'ueber', ...appOrdner]) cpSync(join(WURZEL, o), join(ziel, o), { recursive: true, filter });
     if (existsSync(join(WURZEL, 'extern'))) cpSync(join(WURZEL, 'extern'), join(ziel, 'extern'), { recursive: true, filter });
     for (const a of apps) a.seite = `app/${encodeURIComponent(a.id)}/`;
     await schreibeVorschau(ziel);
