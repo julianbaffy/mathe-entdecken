@@ -189,7 +189,7 @@
       k.type = 'button';
       k.dataset.text = text;
       k.setAttribute('aria-label', label);
-      k.addEventListener('click', () => { klick(); gleite(zeige); inAdresse(); });
+      k.addEventListener('click', () => { klick(); gleite(zeige); inAdresse(); holeInsBild(k, true); });
       return k;
     };
     $(ort).replaceChildren(knopf('Alle', alleName, () => setze([])), ...werte.map((w) => {
@@ -252,6 +252,56 @@
     auswahlfeld(z).focus();
   });
 
+  /* ---------- Filterzeilen seitlich scrollen ---------- */
+  /* Ab Tablet stehen die Filterknöpfe in einer Zeile. Passt sie nicht, blendet sie dort aus, wo noch etwas liegt, und ein Pfeil führt weiter. */
+  const BLENDE = 56, LEER = 18; // px; so viel vor dem ersten und nach dem letzten Wort ist leer, dort fehlt also noch nichts
+  function scrolle(liste, left, sanft) {
+    liste.scrollTo({ left, behavior: sanft && !ruhig.matches ? 'smooth' : 'instant' });
+  }
+  function holeInsBild(k, sanft) {
+    const liste = k.parentElement;
+    if (schmal.matches || liste.scrollWidth <= liste.clientWidth) return;
+    const l = liste.getBoundingClientRect(), r = k.getBoundingClientRect();
+    const links = r.left - l.left - BLENDE, rechts = r.right - l.right + BLENDE;
+    if (links < 0) scrolle(liste, liste.scrollLeft + links, sanft);
+    else if (rechts > 0) scrolle(liste, liste.scrollLeft + Math.min(rechts, links), sanft);
+  }
+  function zeigeAuswahl() {
+    for (const z of zeilen) {
+      const k = z.querySelector('.filterknoepfe [aria-pressed="true"]');
+      if (k) holeInsBild(k, false);
+    }
+  }
+  for (const z of zeilen) {
+    const liste = z.querySelector('.filterknoepfe');
+    const pfeile = [-1, 1].map((richtung) => {
+      const k = knoten('button', richtung < 0 ? 'weiter davor' : 'weiter');
+      k.type = 'button';
+      k.hidden = true;
+      k.tabIndex = -1; // mit Tastatur und Vorleseprogramm erreicht man die Filterknöpfe direkt
+      k.setAttribute('aria-hidden', 'true');
+      k.innerHTML = '<svg viewBox="0 0 20 20"><path d="M8 5.5l4.5 4.5L8 14.5"/></svg>';
+      k.addEventListener('mousedown', (ev) => ev.preventDefault()); // nimmt den Fokus nicht an sich
+      k.addEventListener('click', () => scrolle(liste, liste.scrollLeft + richtung * 0.7 * liste.clientWidth, true));
+      return k;
+    });
+    liste.after(...pfeile);
+    const raender = () => {
+      const rest = liste.scrollWidth - liste.clientWidth - liste.scrollLeft;
+      [liste.scrollLeft, rest].forEach((fehlt, i) => {
+        const breite = Math.max(0, Math.min(BLENDE, 2 * (fehlt - LEER)));
+        liste.style.setProperty(i ? '--rechts' : '--links', `${breite}px`);
+        pfeile[i].hidden = !breite;
+        pfeile[i].style.opacity = breite / BLENDE;
+      });
+    };
+    liste.addEventListener('scroll', raender, { passive: true });
+    liste.addEventListener('focusin', (ev) => { if (ev.target.matches(':focus-visible')) holeInsBild(ev.target, false); });
+    const groesse = new ResizeObserver(raender); // auch die Knöpfe: Sie ändern sich, wenn die Schrift geladen ist
+    new MutationObserver(() => { groesse.disconnect(); for (const k of [liste, ...liste.children]) groesse.observe(k); }).observe(liste, { childList: true });
+  }
+  schmal.addEventListener('change', zeigeAuswahl);
+
   /* ---------- Bewegung beim Filtern ---------- */
   /* Orte vorher merken, Liste ändern, Orte nachher messen: Jede Karte startet optisch am alten Ort und gleitet
      an den neuen. Bewegt wird nur `transform`, deshalb muss der Browser das Layout nicht ständig neu berechnen. */
@@ -301,6 +351,7 @@
     feld.value = ''; gewaehlt = []; gewaehlteThemen = [];
     gleite(zeige);
     inAdresse();
+    zeigeAuswahl();
   });
 
   /* ---------- Übergang zum Applet und zurück ---------- */
@@ -333,6 +384,8 @@
       filterknoepfe();
       zeige();
       $('themenzeile').hidden = themen.length < 2;
+      zeigeAuswahl();
+      document.fonts.ready.then(zeigeAuswahl); // mit der fertigen Schrift stimmen die Breiten
       if (ankunft) {
         [...$('karten').children].forEach((li, i) => li.style.setProperty('--platz', Math.min(i, 8)));
         $('karten').classList.add('ankunft');

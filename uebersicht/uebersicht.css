@@ -60,7 +60,7 @@ h2 { font-weight: 700; }
 .kopf, .fuss { --flaeche: #eaf2fd; }
 .kopf { overflow-x: clip; background: var(--flaeche); padding: calc(18px + env(safe-area-inset-top)) 0 14px; }
 /* Breit: links Titel und Suche, rechts daneben die beiden Filterzeilen. Bis 960 px stehen sie unter der Suche. */
-.kopf .innen { display: grid; grid-template-columns: minmax(260px, 1fr) auto; gap: 8px 40px; align-items: center; }
+.kopf .innen { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(0, auto); gap: 8px 40px; align-items: center; }
 .filter { display: contents; }
 .suchfeld { grid-area: 2 / 1; }
 .stufen { grid-area: 1 / 2; }
@@ -80,7 +80,32 @@ h2 { font-weight: 700; }
 
 /* Filter treten zurück: feine Schrift ohne Fläche, nur die Auswahl ist dunkel und fett. */
 .stufen { display: grid; grid-template-columns: 3.75rem minmax(0, 1fr); gap: 8px; align-items: center; }
-.filterknoepfe { display: flex; flex-wrap: wrap; gap: 0 2px; }
+.filterknoepfe { display: flex; gap: 0 2px; }
+/* Ab Tablet: eine Zeile, die seitlich scrollt, wenn der Platz nicht reicht. Die Beschriftung links bleibt stehen.
+   Der Innenabstand hält den Fokusrahmen frei, der negative Außenabstand gleicht ihn aus.
+   uebersicht.js setzt --links und --rechts: So breit blendet die Zeile an der Seite aus, auf der noch etwas liegt. */
+.weiter { display: none; }
+@media (min-width: 600.02px) {
+  .stufen { min-width: 0; }
+  .filterknoepfe {
+    grid-area: 1 / 2; min-width: 0; margin: -6px; padding: 6px;
+    overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: none;
+    --maske: linear-gradient(to right, transparent calc(0.4 * var(--links, 0px)), #000 var(--links, 0px), #000 calc(100% - var(--rechts, 0px)), transparent calc(100% - 0.4 * var(--rechts, 0px)));
+    -webkit-mask-image: var(--maske); mask-image: var(--maske);
+  }
+  .filterknoepfe::-webkit-scrollbar { display: none; }
+  .filterknoepfe .knopf { flex: none; white-space: nowrap; }
+  /* Kleiner Pfeil am Rand, auch für Mäuse, die nicht seitlich scrollen können */
+  .weiter {
+    grid-area: 1 / 2; justify-self: end; display: flex; align-items: center; justify-content: flex-end;
+    width: 40px; height: 48px; margin: 0 -6px; padding: 0; border: 0; background: none; color: var(--tinte-2);
+    cursor: pointer; touch-action: manipulation;
+  }
+  .weiter[hidden] { display: none; }
+  .weiter.davor { justify-self: start; transform: scaleX(-1); }
+  .weiter svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+}
+@media (min-width: 600.02px) and (hover: hover) and (pointer: fine) { .weiter:hover { color: var(--tinte); } }
 /* Zu sehen sind 40 px, antippbar bleiben 48 px: Der durchsichtige Rand oben und unten gehört zum Knopf. */
 .filterknoepfe .knopf {
   flex-direction: column; gap: 0; padding: 0; font-weight: 400;
@@ -153,7 +178,7 @@ h2 { font-weight: 700; }
 
 @media (max-width: 960px) {
   .kopf .innen { display: block; }
-  .filter { display: grid; margin-top: 12px; }
+  .filter { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: 12px; }
   .suchfeld, .stufen { grid-area: auto; }
   .suchfeld { margin-bottom: 8px; }
 }
