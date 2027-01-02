@@ -1,0 +1,140 @@
+/* m und b haben überall dieselbe Farbe: am Regler, in der Gleichung, an den Pfeilen und in der Wertetabelle. */
+:root { --fm: var(--gruen); --fb: var(--orange); }
+.fm { color: var(--fm); } .fb { color: var(--fb); }
+
+.applet {
+  display: grid;
+  /* --m vergrößert Gleichung, Tabelle und Bedienfeld auf großen Bildschirmen, z. B. am Beamer (gesetzt im Skript). */
+  grid-template-columns: minmax(0, 1fr) calc(368px * var(--m, 1));
+  height: 100vh; height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+/* Die Spalte darf nie breiter werden als die Bühne, sonst ragt die Zeichnung unter das Bedienfeld. */
+.buehne { container: buehne / inline-size; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; min-width: 0; min-height: 0; background: var(--grund); }
+
+.anzeige { zoom: var(--m, 1); display: flex; align-items: center; justify-content: space-between; height: 84px; border-bottom: 1px solid var(--linie); white-space: nowrap; }
+
+.punkt { font-weight: 550; }
+
+.zeichnung { position: relative; min-height: 0; }
+.zeichnung canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* ---------- Wertetabelle: unter der Zeichnung, am Handy quer im Bedienfeld ---------- */
+/* Fünf Spalten sind ganz zu sehen, die übrigen erreicht man durch Wischen. Am Rand schauen die nächsten ein Stück hervor (--rest). */
+.tabellenfeld { --kopf: 40px; --rest: 28px; zoom: var(--m, 1); position: relative; min-width: 0; background: var(--grund); }
+.schiene { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-left: calc(var(--kopf) + var(--rest)); }
+.schiene::-webkit-scrollbar { display: none; }
+.tabelle { width: calc(var(--kopf) + (100% - var(--kopf) - 2 * var(--rest)) * 9 / 5); border-collapse: separate; border-spacing: 0; table-layout: fixed; text-align: center; white-space: nowrap; }
+.tabelle :is(th, td) { padding: 0; border: 0 solid var(--linie); border-top-width: 1px; }
+.tabelle th { position: sticky; left: 0; z-index: 1; width: var(--kopf); border-right-width: 1px; background: var(--grund); font-weight: 500; }
+.tabelle td { scroll-snap-align: start; }
+.tabelle td + td { border-left-width: 1px; }
+/* Blättern mit der Maus; am Ende der Tabelle verschwindet der Knopf */
+.blaettern { position: absolute; z-index: 1; top: 1px; bottom: 0; display: flex; align-items: center; justify-content: center; width: var(--rest); padding: 0; border: 0; color: var(--tinte-2); cursor: pointer; touch-action: manipulation; transition: opacity 160ms ease, visibility 0s; }
+.blaettern svg { width: 16px; height: 16px; flex: none; }
+.blaettern.links { left: var(--kopf); background: linear-gradient(to right, var(--grund) 80%, transparent); }
+.blaettern.rechts { right: 0; background: linear-gradient(to left, var(--grund) 80%, transparent); }
+.blaettern.ende { opacity: 0; visibility: hidden; transition: opacity 160ms ease, visibility 0s 160ms; }
+/* Ganz am Ende ist auf der anderen Seite der doppelte Rest zu sehen. */
+.tabellenfeld:has(.rechts.ende) .links, .tabellenfeld:has(.links.ende) .rechts { width: calc(2 * var(--rest)); }
+@media (hover: hover) and (pointer: fine) { .blaettern:hover { color: var(--tinte); } }
+#zeile-x > * { height: 32px; font-weight: 500; }
+#zeile-y > * { height: 64px; }
+/* Ein Tipp in eine Spalte führt die Pfeile zu diesem Punkt. Die ganze Spalte ist antippbar, der Knopf in der Kopfzeile dient der Tastatur. */
+.tabelle td { cursor: pointer; transition: background-color 160ms ease; }
+.tabelle td button { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; letter-spacing: inherit; cursor: pointer; touch-action: manipulation; }
+.tabelle td button:focus-visible { outline-offset: -3px; }
+@media (hover: hover) and (pointer: fine) { .tabelle td:hover { background: var(--flaeche); } }
+.tabelle .gewaehlt, .tabelle .gewaehlt:hover { background: #e6eaf0; }
+.rechnung, .ergebnis { display: block; line-height: 24px; }
+.ergebnis { font-weight: 600; }
+.rechnung .fm, .rechnung .fb { font-weight: 600; }
+
+.bedienung { zoom: var(--m, 1); display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
+.titel { display: grid; justify-items: start; }
+
+.parameter { --ton: var(--tinte); min-width: 0; display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; }
+.parameter > .knopf { padding: 0; }
+.parameter.m { --ton: var(--fm); } .parameter.b { --ton: var(--fb); }
+.wert { grid-column: 1 / -1; color: var(--ton); font-weight: 600; white-space: nowrap; }
+
+/* Die Marken stehen unter der Mitte des Reglerknopfs (32 px breit). */
+.skala { grid-column: 2; position: relative; color: var(--tinte-2); }
+.skala span { position: absolute; left: calc(16px + var(--t) * (100% - 32px)); transform: translateX(-50%); }
+.skala span::before { content: ""; position: absolute; left: 50%; top: -5px; width: 1.5px; height: 6px; margin-left: -0.75px; background: var(--rand); }
+.skala .null { color: var(--tinte); font-weight: 600; }
+.skala .null::before { top: -8px; width: 2px; height: 9px; margin-left: -1px; background: var(--tinte); }
+
+/* Die Erklärung gehört zu den Pfeilen. Ihr Platz bleibt frei, damit beim Einblenden nichts verrutscht. */
+.wirkung { grid-column: 1 / -1; font-weight: 500; opacity: 0; visibility: hidden; transition: opacity 160ms ease, visibility 0s 160ms; }
+.mit-pfeilen .wirkung { opacity: 1; visibility: visible; transition: opacity 160ms ease, visibility 0s; }
+.applet .parameter > .wirkung { margin-left: 104px; } /* „m = −2,5“ ist breiter als die Werte der Scheitelpunktform */
+
+.aktionen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#zurueck { grid-column: 1 / -1; }
+
+/* Schmale Bühne: die Rechnung in der Tabelle auf zwei Zeilen */
+@container buehne (max-width: 720px) {
+  .tabelle { font-size: 0.9375rem; }
+  #zeile-x > * { height: 24px; }
+  #zeile-y > * { height: 72px; }
+  .teil { display: block; }
+  .rechnung, .ergebnis { line-height: 20px; }
+}
+@container buehne (max-width: 600px) { .tabellenfeld { --kopf: 24px; } .tabelle { font-size: 0.875rem; } }
+/* Wenig Platz: Hier wird gewischt, die Knöpfe entfallen. */
+@container buehne (max-width: 460px) { .tabellenfeld { --kopf: 18px; --rest: 11px; } .tabelle { font-size: 0.78125rem; } .blaettern { display: none; } }
+@container buehne (max-width: 350px) { .tabelle { font-size: 0.6875rem; letter-spacing: -0.02em; } }
+
+/* Schmales Querformat, z. B. geteilter Bildschirm */
+@media (max-width: 860px) {
+  .applet { grid-template-columns: minmax(0, 1fr) 332px; }
+  .aktionen .knopf.schalter { gap: 6px; }
+}
+/* Hochformat: Zeichnung oben, die beiden Regler nebeneinander darunter */
+@media (max-width: 960px) and (max-aspect-ratio: 5/6), (max-width: 620px) and (min-height: 501px), (max-width: 560px) {
+  .applet { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+  .bedienung { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .titel, .aktionen { grid-column: 1 / -1; }
+}
+@media (min-width: 681px) and (max-width: 960px) and (max-aspect-ratio: 5/6) {
+  .applet > .bedienung:has(> .titel) > .aktionen { grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #zurueck { grid-column: auto; }
+}
+/* Handy: Die Zeichnung bleibt beim Blättern zu den Reglern sichtbar. */
+@media (max-width: 680px) and (max-aspect-ratio: 5/6), (max-width: 620px) and (min-height: 501px), (max-width: 560px) {
+  /* Reicht der Platz für alles, füllt die Zeichnung den Rest. */
+  .applet { grid-template-rows: minmax(min-content, 1fr) auto; }
+  .buehne { grid-template-rows: auto minmax(40vh, 1fr) auto; }
+  .anzeige { height: 48px; }
+  .bedienung { grid-template-columns: minmax(0, 1fr); }
+  .regler { touch-action: pan-y; }
+}
+/* Handy, hoch oder quer: jeder Parameter in einer Zeile, die Erklärung darunter */
+@media (max-width: 680px) and (max-aspect-ratio: 5/6), (max-width: 620px) and (min-height: 501px), (max-width: 560px), (max-height: 500px) and (orientation: landscape) {
+  .applet .parameter > .wirkung { display: none; margin-left: 0; }
+  .applet.mit-pfeilen .parameter > .wirkung { display: block; }
+  .applet .parameter { grid-template-columns: 96px 44px minmax(0, 1fr) 44px; }
+  .skala { grid-column: 3; }
+  /* Alle drei Knöpfe in einer Zeile */
+  .aktionen { grid-template-columns: auto auto 1fr; }
+  #zurueck { grid-column: auto; }
+}
+/* Geringe Höhe, z. B. Handy quer */
+@media (max-height: 500px) and (min-width: 561px) {
+  .applet { grid-template-columns: minmax(0, 1fr) min(400px, 62vw); }
+  .anzeige { height: 48px; }
+  .titel { display: flex; align-items: baseline; justify-content: space-between; }
+  .skala { display: none; }
+  .bedienung .tabellenfeld { --kopf: 18px; --rest: 11px; flex: none; border-radius: 8px; overflow: hidden; }
+  .bedienung .tabelle { font-size: 0.71875rem; }
+  .bedienung .tabelle tr:first-child > * { border-top: 0; }
+  .blaettern { display: none; }
+  .bedienung #zeile-x > * { height: 24px; }
+  .bedienung #zeile-y > * { height: 64px; }
+  .bedienung .teil { display: block; }
+  .bedienung :is(.rechnung, .ergebnis) { line-height: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wirkung, .mit-pfeilen .wirkung { transition: none; }
+}

@@ -1,0 +1,22 @@
+{
+  "titel": "Geradengleichung",
+  "kurz": "Mit Schiebereglern erkunden, wie m und b den Verlauf einer Geraden verändern.",
+  "beschreibung": "Geradengleichung y = m·x + b erkunden: Regler für Steigung und y-Achsenabschnitt, Pfeile im Koordinatensystem und eine Wertetabelle mit Rechnung.",
+  "autor": ["J. Baldauf"],
+  "stufen": [8],
+  "thema": "Funktionen",
+  "schlagwoerter": ["Gerade", "lineare Funktion", "Steigung", "y-Achsenabschnitt", "Steigungsdreieck", "Wertetabelle", "Parameter", "proportional"],
+  "bild": "vorschau.svg",
+  "lizenz": "CC BY-SA 4.0",
+  "published": "2027-01-02",
+  "stand": "2027-01-02",
+  "info": {
+    "text": "Mit zwei Schiebereglern lässt sich entdecken, wie m und b den Verlauf einer Geraden verändern. Auf Wunsch zeigen Pfeile im Koordinatensystem ihre Bedeutung: b führt vom Ursprung zum Schnittpunkt mit der y-Achse, m zeigt die Änderung bei einem Schritt nach rechts. Tippt man auf die Gerade oder in eine Spalte der Wertetabelle, erscheint dort ein Punkt P mit seinen Koordinaten, und die Pfeile führen Schritt für Schritt wie eine Treppe zu ihm. Die Wertetabelle zeigt zu festen x-Werten die Rechnung, in der m und b dieselben Farben haben wie in der Gleichung und an den Pfeilen. Alle Einstellungen werden in der URL gespeichert, sodass sie beim Teilen erhalten bleiben.",
+    "fragen": [
+      "Stelle eine fallende Gerade ein, die die y-Achse bei 3 schneidet.",
+      "Um wie viel ändert sich der y-Wert in der Wertetabelle von Spalte zu Spalte? Vergleiche mit m.",
+      "Für welche Werte von m und b verläuft die Gerade durch den Punkt (2 | 1)? Finde mehrere Möglichkeiten."
+    ],
+    "verwandt": ["scheitelpunktform"]
+  }
+}
